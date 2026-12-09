@@ -73,17 +73,25 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .wa-chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--wa2);cursor:pointer;margin:0}
 .wa-chk input{width:17px;height:17px;accent-color:var(--wa);cursor:pointer}
 
-/* نافذة باركود واتساب */
-.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.65);backdrop-filter:blur(2px);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
-.modal-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:440px;width:100%;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:12px}
+/* نافذة باركود البطاقة المصورة */
+.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+.modal-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:760px;width:100%;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px;margin:auto}
 .modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:8px}
 .modal-head h3{margin:0;font-size:16.5px;color:var(--pri)}
+.modal-split{display:grid;grid-template-columns:1.25fr .85fr;gap:14px;align-items:center}
+@media (max-width:680px){.modal-split{grid-template-columns:1fr}}
+.card-img-box{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.card-img-box img{width:100%;max-width:390px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:block}
 .qr-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;padding:16px;border-radius:12px;border:2px dashed #86efac;text-align:center}
-#sm-qr-box{display:flex;align-items:center;justify-content:center;min-height:220px}
+#sm-qr-box{display:flex;align-items:center;justify-content:center;min-height:200px}
 #sm-qr-box img,#sm-qr-box canvas{display:block;margin:0 auto}
-.qr-hint{font-size:13px;color:#14532d;font-weight:700;line-height:1.5}
-.msg-preview{background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:11px;font-size:13px;white-space:pre-line;max-height:185px;overflow-y:auto;line-height:1.65;color:var(--tx)}
-.modal-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.qr-hint{font-size:12.5px;color:#14532d;font-weight:700;line-height:1.55}
+.modal-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;border-top:1px solid var(--bd);padding-top:10px}
+
+/* شاشة عرض البطاقة المصورة عند فتحها من الجوال عبر الباركود */
+.mobile-card-view{max-width:460px;margin:20px auto;padding:16px;background:var(--card);border-radius:18px;box-shadow:0 12px 35px rgba(0,0,0,.15);text-align:center;display:flex;flex-direction:column;gap:14px;border:1px solid var(--bd)}
+.mobile-card-view img{width:100%;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.mobile-card-view p{margin:0;font-size:13.5px;color:var(--mut);font-weight:600;line-height:1.6}
 
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.bar input{max-width:240px}
 .cnt{color:var(--mut);font-size:13px;margin-inline-start:auto;font-weight:600}
@@ -222,21 +230,25 @@ footer strong{color:var(--pri)}
 <body>
 <div id="toast"></div>
 
-<!-- نافذة باركود واتساب -->
+<!-- نافذة باركود بطاقة المناقشة -->
 <div id="share-modal" class="modal-back hide">
   <div class="modal-box">
     <div class="modal-head">
-      <h3 id="sm-title">باركود إرسال المناقشة عبر واتساب</h3>
+      <h3 id="sm-title">بطاقة المناقشة وباركود الإرسال</h3>
       <button type="button" class="sm sec" id="sm-close">إغلاق</button>
     </div>
-    <div class="qr-wrap">
-      <div id="sm-qr-box"></div>
-      <div class="qr-hint">وجّه كاميرا الجوال نحو الباركود ليفتح واتساب مباشرة وتختار الشخص الذي تريد إرسال البيانات إليه</div>
+    <div class="modal-split">
+      <div class="card-img-box">
+        <img id="sm-card-img" alt="بطاقة بيانات المناقشة">
+      </div>
+      <div class="qr-wrap">
+        <div id="sm-qr-box"></div>
+        <div class="qr-hint">وجّه كاميرا جوالك نحو الباركود لتظهر لك هذه البطاقة جاهزة على جوالك وترسلها عبر واتساب لمن تريد</div>
+      </div>
     </div>
-    <div class="msg-preview" id="sm-text"></div>
     <div class="modal-btns">
-      <button type="button" class="sm" id="sm-copy">نسخ نص الرسالة</button>
-      <button type="button" class="sm wa" id="sm-open-wa">فتح واتساب مباشرة (من الجوال)</button>
+      <button type="button" class="sm wa" id="sm-dl-img">حفظ البطاقة كصورة (PNG)</button>
+      <button type="button" class="sm sec" id="sm-share-btn">مشاركة الصورة مباشرة</button>
     </div>
   </div>
 </div>
@@ -257,7 +269,7 @@ footer strong{color:var(--pri)}
   </div>
 </header>
 
-<main>
+<main id="main-app">
   <!-- بطاقات الإحصائيات -->
   <section class="stats" aria-label="إحصائيات المناقشات">
     <div class="stat-card active" id="st-all" title="عرض جميع المناقشات">
@@ -306,17 +318,17 @@ footer strong{color:var(--pri)}
       <div style="grid-column:1/-1"><label>الملاحظات</label><textarea id="note" rows="2"></textarea></div>
     </div>
 
-    <!-- خيار إظهار باركود واتساب تلقائياً عند الحفظ -->
+    <!-- خيار إظهار باركود البطاقة تلقائياً عند الحفظ -->
     <div class="qr-opt-bar">
       <label class="wa-chk">
-        <input type="checkbox" id="wa-auto" checked> إظهار باركود واتساب تلقائياً بعد حفظ أي مناقشة جديدة (باستثناء شطر الطالبات بدون مناقشين)
+        <input type="checkbox" id="wa-auto" checked> إظهار بطاقة الباركود تلقائياً بعد حفظ أي مناقشة جديدة (باستثناء شطر الطالبات بدون مناقشين)
       </label>
     </div>
 
     <div id="warn"></div>
     <div class="row">
       <button id="save">حفظ الحجز</button>
-      <button class="wa" id="save-wa" type="button">حفظ وإظهار باركود واتساب</button>
+      <button class="wa" id="save-wa" type="button">حفظ وإظهار باركود البطاقة</button>
       <button class="sec hide" id="cancel">إلغاء التعديل</button>
     </div>
   </section>
@@ -397,59 +409,239 @@ $("wa-auto").onchange=()=>{try{localStorage.setItem(WA_AUTO_KEY,$("wa-auto").che
 const isFemaleRoom=room=>/شطر الطالبات|105/.test(room||"");
 const isFemaleWithoutExaminers=r=>isFemaleRoom(r.room) && !r.hasExaminers;
 
-function buildMessageText(r){
-  const stTxt=txs(r)==="pending"?"لم تصل المعاملة بعد":"وصلت المعاملة";
-  const femTxt=isFemaleRoom(r.room)?(r.hasExaminers?"مناقشو شطر الطالبات: يوجد مناقشون":"مناقشو شطر الطالبات: لا يوجد مناقشون"):"";
-  return [
-    "موعد مناقشة علمية",
-    "━━━━━━━━━━━━━━",
-    "الباحث: "+r.name,
-    "الدرجة العلمية: "+r.deg,
-    "القسم: "+(r.dept||"غير محدد"),
-    "اليوم: "+dayName(r.date),
-    "التاريخ الميلادي: "+greg(r.date)+" م",
-    "التاريخ الهجري: "+hijri(r.date),
-    "الوقت: "+r.time,
-    "القاعة: "+r.room,
-    femTxt,
-    "المشرف العلمي: "+(r.sup||"—"),
-    "حالة المعاملة: "+stTxt,
-    r.note?("ملاحظات: "+r.note):""
-  ].filter(Boolean).join("\n");
+/* ===== رسم البطاقة المصورة عالية الدقة (Canvas) مطابقة لتصميم البطاقة ===== */
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
 }
 
+function wrapTextLines(ctx,text,maxW){
+  const words=String(text||"—").split(/\s+/);
+  const lines=[];
+  let cur="";
+  for(const w of words){
+    const test=cur?(cur+" "+w):w;
+    if(ctx.measureText(test).width>maxW && cur){
+      lines.push(cur);
+      cur=w;
+    }else{
+      cur=test;
+    }
+  }
+  if(cur) lines.push(cur);
+  return lines.length?lines:["—"];
+}
+
+function generateCardDataURL(r){
+  const isPhd=r.deg==="دكتوراه";
+  const isPend=txs(r)==="pending";
+  const accent=isPhd?"#7c3aed":"#0284c7";
+  const bgTop="#ffffff";
+  const bgBot=isPhd?"#f5f3ff":"#f0f9ff";
+  const bdCol=isPhd?"#ddd6fe":"#bae6fd";
+
+  const W=760;
+  const noteLines=r.note?wrapTextLines(document.createElement("canvas").getContext("2d"),r.note,620):[];
+  const H=630+(r.note?(48+noteLines.length*28):0);
+
+  const c=document.createElement("canvas");
+  c.width=W;
+  c.height=H;
+  const ctx=c.getContext("2d");
+  ctx.direction="rtl";
+
+  // خلفية البطاقة المتدرجة
+  const grad=ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,bgTop);
+  grad.addColorStop(1,bgBot);
+  roundRect(ctx,8,8,W-16,H-16,24);
+  ctx.fillStyle=grad;
+  ctx.fill();
+  ctx.lineWidth=3;
+  ctx.strokeStyle=bdCol;
+  ctx.stroke();
+
+  // الشريط العلوي الملون
+  ctx.save();
+  roundRect(ctx,8,8,W-16,H-16,24);
+  ctx.clip();
+  ctx.fillStyle=accent;
+  ctx.fillRect(8,8,W-16,12);
+  ctx.restore();
+
+  // شارة الدرجة العلمية (يمين)
+  ctx.font="bold 20px 'Segoe UI', Tahoma, Arial";
+  const degTxt="الدرجة: "+r.deg;
+  const degW=ctx.measureText(degTxt).width+34;
+  roundRect(ctx,W-36-degW,38,degW,40,20);
+  ctx.fillStyle=isPhd?"#ede9fe":"#e0f2fe";
+  ctx.fill();
+  ctx.fillStyle=isPhd?"#6d28d9":"#0369a1";
+  ctx.textAlign="center";
+  ctx.fillText(degTxt,W-36-degW/2,65);
+
+  // شارة حالة المعاملة (يسار)
+  const stTxt=isPend?"لم تصل المعاملة":"وصلت المعاملة ✓";
+  const stW=ctx.measureText(stTxt).width+34;
+  roundRect(ctx,36,38,stW,40,20);
+  ctx.fillStyle=isPend?"#fef3c7":"#dcfce7";
+  ctx.fill();
+  ctx.fillStyle=isPend?"#b45309":"#15803d";
+  ctx.fillText(stTxt,36+stW/2,65);
+
+  // اسم الباحث والقسم
+  ctx.textAlign="right";
+  ctx.fillStyle="#1b2433";
+  ctx.font="bold 32px 'Segoe UI', Tahoma, Arial";
+  ctx.fillText(r.name,W-36,132);
+
+  ctx.fillStyle="#5f6b7e";
+  ctx.font="600 21px 'Segoe UI', Tahoma, Arial";
+  ctx.fillText(r.dept||"غير محدد القسم",W-36,168);
+
+  // خط فاصل متقطع
+  ctx.save();
+  ctx.setLineDash([8,6]);
+  ctx.strokeStyle="rgba(0,0,0,0.14)";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(36,192);
+  ctx.lineTo(W-36,192);
+  ctx.stroke();
+  ctx.restore();
+
+  // دالة رسم مربعات التفاصيل
+  function drawBox(x,y,w,h,lbl,val){
+    roundRect(ctx,x,y,w,h,14);
+    ctx.fillStyle="rgba(255,255,255,0.88)";
+    ctx.fill();
+    ctx.lineWidth=1.5;
+    ctx.strokeStyle="rgba(0,0,0,0.08)";
+    ctx.stroke();
+
+    ctx.textAlign="right";
+    ctx.fillStyle="#5f6b7e";
+    ctx.font="600 17px 'Segoe UI', Tahoma, Arial";
+    ctx.fillText(lbl,x+w-18,y+30);
+
+    ctx.fillStyle="#1b2433";
+    ctx.font="bold 21px 'Segoe UI', Tahoma, Arial";
+    ctx.fillText(val||"—",x+w-18,y+64);
+  }
+
+  const colW=(W-88)/2;
+  const rightX=W-36-colW;
+  const leftX=36;
+
+  // الصف 1: اليوم والتاريخ الميلادي | التاريخ الهجري
+  drawBox(rightX,212,colW,84,"اليوم والتاريخ الميلادي",dayName(r.date)+" · "+greg(r.date));
+  drawBox(leftX,212,colW,84,"التاريخ الهجري",hijri(r.date));
+
+  // الصف 2: الوقت والمدة | جوال الباحث
+  const endTimeStr=okT(r.time)?" (حتى "+fmtT(tmin(r.time)+DUR(r))+")":"";
+  drawBox(rightX,310,colW,84,"الوقت والمدة",r.time+endTimeStr);
+  drawBox(leftX,310,colW,84,"جوال الباحث",r.tel||"—");
+
+  // الصف 3: القاعة (بعرض كامل)
+  drawBox(36,408,W-72,84,"القاعة",r.room);
+
+  // الصف 4: المشرف العلمي (بعرض كامل)
+  drawBox(36,506,W-72,84,"المشرف العلمي",r.sup||"—");
+
+  // الملاحظات إن وجدت
+  if(r.note){
+    const noteY=604;
+    ctx.font="600 19px 'Segoe UI', Tahoma, Arial";
+    const lines=wrapTextLines(ctx,r.note,W-116);
+    const noteH=34+lines.length*28;
+    roundRect(ctx,36,noteY,W-72,noteH,12);
+    ctx.fillStyle="#fffbeb";
+    ctx.fill();
+    ctx.fillStyle="#c59b27";
+    ctx.fillRect(W-44,noteY,8,noteH);
+
+    ctx.fillStyle="#1b2433";
+    ctx.textAlign="right";
+    lines.forEach((ln,idx)=>{
+      ctx.fillText(ln,W-56,noteY+30+idx*28);
+    });
+  }
+
+  // تذييل البطاقة
+  ctx.textAlign="center";
+  ctx.fillStyle="#64748b";
+  ctx.font="600 15px 'Segoe UI', Tahoma, Arial";
+  ctx.fillText("العلاقات العامة · نظام إدارة القاعات والمناقشات العلمية",W/2,H-22);
+
+  return c.toDataURL("image/png");
+}
+
+function buildCompactUrl(r){
+  const p=new URLSearchParams();
+  p.set("card","1");
+  p.set("d",r.date||"");
+  p.set("n",r.name||"");
+  p.set("g",r.deg||"");
+  p.set("dp",r.dept||"");
+  p.set("rm",r.room||"");
+  p.set("tm",r.time||"");
+  p.set("sp",r.sup||"");
+  p.set("tl",r.tel||"");
+  p.set("tx",txs(r));
+  if(r.note) p.set("nt",r.note);
+  const base=window.location.origin+window.location.pathname;
+  return base+"?"+p.toString();
+}
+
+let currentCardDataUrl="",currentCardName="";
+
 function openShareModal(r){
-  const msg=buildMessageText(r);
-  const waLink="https://api.whatsapp.com/send?text="+encodeURIComponent(msg);
+  currentCardDataUrl=generateCardDataURL(r);
+  currentCardName="بطاقة-مناقشة-"+(r.name||"باحث").replace(/\s+/g,"-")+".png";
 
-  $("sm-title").textContent="بيانات المناقشة — "+r.name;
-  $("sm-text").textContent=msg;
+  $("sm-title").textContent="بطاقة المناقشة — "+r.name;
+  $("sm-card-img").src=currentCardDataUrl;
 
+  const cardPageUrl=buildCompactUrl(r);
   const qrBox=$("sm-qr-box");
   qrBox.textContent="";
   if(typeof QRCode!=="undefined"){
     new QRCode(qrBox,{
-      text:waLink,
-      width:220,
-      height:220,
+      text:cardPageUrl,
+      width:210,
+      height:210,
       colorDark:"#0f172a",
       colorLight:"#ffffff",
-      correctLevel:QRCode.CorrectLevel.M
+      correctLevel:QRCode.CorrectLevel.L
     });
-  }else{
-    const img=document.createElement("img");
-    img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(waLink);
-    img.width=220;img.height=220;
-    qrBox.append(img);
   }
 
-  $("sm-copy").onclick=async()=>{
-    try{await navigator.clipboard.writeText(msg);toast("تم نسخ بيانات المناقشة بنجاح")}
-    catch(e){toast("حدد النص أعلاه وانسخه بالضغط على Ctrl+C")}
+  $("sm-dl-img").onclick=()=>{
+    const a=document.createElement("a");
+    a.href=currentCardDataUrl;
+    a.download=currentCardName;
+    document.body.append(a);
+    a.click();
+    a.remove();
   };
 
-  $("sm-open-wa").onclick=()=>{
-    window.open(waLink,"_blank","noopener");
+  $("sm-share-btn").onclick=async()=>{
+    try{
+      const res=await fetch(currentCardDataUrl);
+      const blob=await res.blob();
+      const file=new File([blob],currentCardName,{type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:"موعد مناقشة علمية: "+r.name});
+      }else{
+        $("sm-dl-img").click();
+        toast("تم تنزيل صورة البطاقة على جهازك — يمكنك إرفاقها مباشرة");
+      }
+    }catch(e){}
   };
 
   $("share-modal").classList.remove("hide");
@@ -680,8 +872,8 @@ function render(){
       const b1=el("button","sm sec","تعديل");
       b1.onclick=()=>edit(r);
 
-      const bWa=el("button","sm wa-sec","📲 باركود واتساب");
-      bWa.title="إظهار باركود لإرسال بيانات المناقشة عبر واتساب من الجوال";
+      const bWa=el("button","sm wa-sec","📲 باركود بطاقة");
+      bWa.title="إظهار بطاقة المناقشة المصورة مع باركود لإرسالها عبر واتساب";
       bWa.onclick=()=>openShareModal(r);
 
       const b2=el("button","sm del","حذف");
@@ -818,38 +1010,89 @@ $("rsf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{mergeIn(p
 (async()=>{const h=await kvGet("fh");if(h&&!window.CLOUD){fileHandle=h;$("fresume").classList.remove("hide");$("fst").textContent="الملف المرتبط سابقاً: «"+h.name+"». اضغط «استئناف الحفظ التلقائي» لتفعيله في هذه الجلسة."}
  try{if(navigator.storage&&navigator.storage.persist){const ok=await navigator.storage.persist();$("fst").textContent+=(ok?" · التخزين في المتصفح محمي من الحذف التلقائي ✓":"")}}catch(e){}
  remind()})();
-if(/^https?:\/\//.test(CFG.url)&&CFG.key&&!/^PASTE/.test(CFG.key)){
- window.CLOUD=true;let first=true;
- const H={apikey:CFG.key,"Content-Type":"application/json"};if(/^eyJ/.test(CFG.key))H.Authorization="Bearer "+CFG.key;
- const base=CFG.url.replace(/\/$/,"")+"/rest/v1/bookings";
- const pull=async()=>{try{const x=await fetch(base+"?select=data",{headers:H});if(!x.ok)throw 0;const rows=(await x.json()).map(o=>nrm(o.data));
-   if(first){first=false;if(!rows.length&&data.length){for(const r of data)await col.doc(String(r.id)).set(r);return}}
-   data=rows;render();setSt("متزامن بين جميع الأجهزة عبر الإنترنت ✓")}catch(e){setSt("تعذر الاتصال بقاعدة البيانات، تحقق من الإنترنت والإعدادات")}};
- col={doc:id=>({
-  set:async r=>{const x=await fetch(base,{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:String(r.id),data:r})});if(!x.ok)throw 0;await pull()},
-  delete:async()=>{const x=await fetch(base+"?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:H});if(!x.ok)throw 0;await pull()}})};
- ["fnew","fopen","fresume"].forEach(i=>$(i).classList.add("hide"));
- $("fst").textContent="الحجوزات محفوظة في قاعدة بيانات سحابية مشتركة. «نسخة احتياطية» تحفظ نسخة إضافية على جهازك.";
- pull();setInterval(pull,15000);
+
+/* ===== وضع عرض البطاقة المصورة عند المسح من الجوال ===== */
+const qp=new URLSearchParams(window.location.search);
+if(qp.get("card")==="1"){
+  const r={
+    date:qp.get("d")||"",
+    name:qp.get("n")||"",
+    deg:qp.get("g")||"",
+    dept:qp.get("dp")||"",
+    room:qp.get("rm")||"",
+    time:qp.get("tm")||"",
+    sup:qp.get("sp")||"",
+    tel:qp.get("tl")||"",
+    tx:qp.get("tx")||"arrived",
+    note:qp.get("nt")||""
+  };
+  const imgUrl=generateCardDataURL(r);
+  const fName="بطاقة-مناقشة-"+(r.name||"باحث").replace(/\s+/g,"-")+".png";
+  const mainEl=$("main-app");
+  mainEl.textContent="";
+  const box=el("div","mobile-card-view");
+  const img=document.createElement("img");
+  img.src=imgUrl;
+  img.alt="بطاقة المناقشة";
+  const hint=el("p","","اضغط على زر «مشاركة البطاقة عبر واتساب» أدناه لاختيار الشخص، أو اضغط مطولاً على الصورة لحفظها.");
+  const btnRow=el("div","row");
+  btnRow.style.justifyContent="center";
+
+  const bShare=el("button","wa","مشاركة البطاقة عبر واتساب");
+  bShare.onclick=async()=>{
+    try{
+      const res=await fetch(imgUrl);
+      const blob=await res.blob();
+      const file=new File([blob],fName,{type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:"موعد مناقشة: "+r.name});
+      }else{
+        const a=document.createElement("a");a.href=imgUrl;a.download=fName;a.click();
+      }
+    }catch(e){}
+  };
+
+  const bBack=el("button","sec","فتح النظام الكامل");
+  bBack.onclick=()=>{window.location.href=window.location.origin+window.location.pathname};
+
+  btnRow.append(bShare,bBack);
+  box.append(img,hint,btnRow);
+  mainEl.append(box);
+  setSt("بطاقة مناقشة جاهزة للمشاركة");
+}else{
+  if(/^https?:\/\//.test(CFG.url)&&CFG.key&&!/^PASTE/.test(CFG.key)){
+   window.CLOUD=true;let first=true;
+   const H={apikey:CFG.key,"Content-Type":"application/json"};if(/^eyJ/.test(CFG.key))H.Authorization="Bearer "+CFG.key;
+   const base=CFG.url.replace(/\/$/,"")+"/rest/v1/bookings";
+   const pull=async()=>{try{const x=await fetch(base+"?select=data",{headers:H});if(!x.ok)throw 0;const rows=(await x.json()).map(o=>nrm(o.data));
+     if(first){first=false;if(!rows.length&&data.length){for(const r of data)await col.doc(String(r.id)).set(r);return}}
+     data=rows;render();setSt("متزامن بين جميع الأجهزة عبر الإنترنت ✓")}catch(e){setSt("تعذر الاتصال بقاعدة البيانات، تحقق من الإنترنت والإعدادات")}};
+   col={doc:id=>({
+    set:async r=>{const x=await fetch(base,{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:String(r.id),data:r})});if(!x.ok)throw 0;await pull()},
+    delete:async()=>{const x=await fetch(base+"?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:H});if(!x.ok)throw 0;await pull()}})};
+   ["fnew","fopen","fresume"].forEach(i=>$(i).classList.add("hide"));
+   $("fst").textContent="الحجوزات محفوظة في قاعدة بيانات سحابية مشتركة. «نسخة احتياطية» تحفظ نسخة إضافية على جهازك.";
+   pull();setInterval(pull,15000);
+  }
+  setInterval(remind,6e4);
+  const LKEY="munaqashat-notified",SKEY="munaqashat-lead";
+  let notified=[];try{notified=JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){}
+  try{const l=localStorage.getItem(SKEY);if(l!==null)$("lead").value=l}catch(e){}
+  $("lead").onchange=()=>{try{localStorage.setItem(SKEY,$("lead").value)}catch(e){}};
+  function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.25;o.start();setTimeout(()=>{o.stop();c.close()},800)}catch(e){}}
+  function toast(msg){const d=document.createElement("div");d.className="tt";const t=document.createElement("span");t.textContent=msg;const x=document.createElement("button");x.className="sm";x.textContent="إغلاق";x.onclick=()=>d.remove();d.append(t,x);$("toast").append(d)}
+  function notify(r,lead){const msg="مناقشة "+(lead>0?"بعد "+lead+" دقيقة":"الآن")+": "+r.name+" · "+r.time+" · "+r.room;
+   toast(msg);beep();try{if("Notification" in window&&Notification.permission==="granted")new Notification("تنبيه مناقشة",{body:msg})}catch(e){}}
+  function check(){const lead=+$("lead").value,now=Date.now();
+   data.forEach(r=>{if(!r.date||!/\d+:\d+\s*(ص|م)/.test(r.time||""))return;
+    const d=parse(r.date);d.setHours(0,0,0,0);const at=d.getTime()+tmin(r.time)*6e4,trig=at-lead*6e4,k=r.id+"|"+r.date+"|"+r.time+"|"+lead;
+    if(now>=trig&&now<at+5*6e4&&!notified.includes(k)){notified.push(k);try{localStorage.setItem(LKEY,JSON.stringify(notified.slice(-300)))}catch(e){}notify(r,Math.max(0,Math.round((at-now)/6e4)))}})}
+  $("ntf").onclick=async()=>{let p="unsupported";try{if("Notification" in window)p=await Notification.requestPermission()}catch(e){}
+   $("ntfs").textContent=p==="granted"?"إشعارات الكمبيوتر مفعّلة ✓ (أبقِ الصفحة مفتوحة)":"إشعارات الكمبيوتر غير متاحة، سيظهر تنبيه داخل الصفحة مع صوت";
+   toast("تم تفعيل التنبيهات: سأنبّهك قبل كل مناقشة طالما الصفحة مفتوحة");beep()};
+  setInterval(check,20000);setTimeout(check,1500);
+  render();
 }
-setInterval(remind,6e4);
-const LKEY="munaqashat-notified",SKEY="munaqashat-lead";
-let notified=[];try{notified=JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){}
-try{const l=localStorage.getItem(SKEY);if(l!==null)$("lead").value=l}catch(e){}
-$("lead").onchange=()=>{try{localStorage.setItem(SKEY,$("lead").value)}catch(e){}};
-function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.25;o.start();setTimeout(()=>{o.stop();c.close()},800)}catch(e){}}
-function toast(msg){const d=document.createElement("div");d.className="tt";const t=document.createElement("span");t.textContent=msg;const x=document.createElement("button");x.className="sm";x.textContent="إغلاق";x.onclick=()=>d.remove();d.append(t,x);$("toast").append(d)}
-function notify(r,lead){const msg="مناقشة "+(lead>0?"بعد "+lead+" دقيقة":"الآن")+": "+r.name+" · "+r.time+" · "+r.room;
- toast(msg);beep();try{if("Notification" in window&&Notification.permission==="granted")new Notification("تنبيه مناقشة",{body:msg})}catch(e){}}
-function check(){const lead=+$("lead").value,now=Date.now();
- data.forEach(r=>{if(!r.date||!/\d+:\d+\s*(ص|م)/.test(r.time||""))return;
-  const d=parse(r.date);d.setHours(0,0,0,0);const at=d.getTime()+tmin(r.time)*6e4,trig=at-lead*6e4,k=r.id+"|"+r.date+"|"+r.time+"|"+lead;
-  if(now>=trig&&now<at+5*6e4&&!notified.includes(k)){notified.push(k);try{localStorage.setItem(LKEY,JSON.stringify(notified.slice(-300)))}catch(e){}notify(r,Math.max(0,Math.round((at-now)/6e4)))}})}
-$("ntf").onclick=async()=>{let p="unsupported";try{if("Notification" in window)p=await Notification.requestPermission()}catch(e){}
- $("ntfs").textContent=p==="granted"?"إشعارات الكمبيوتر مفعّلة ✓ (أبقِ الصفحة مفتوحة)":"إشعارات الكمبيوتر غير متاحة، سيظهر تنبيه داخل الصفحة مع صوت";
- toast("تم تفعيل التنبيهات: سأنبّهك قبل كل مناقشة طالما الصفحة مفتوحة");beep()};
-setInterval(check,20000);setTimeout(check,1500);
-render();
 </script>
 </body>
 </html>
