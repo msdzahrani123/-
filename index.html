@@ -317,7 +317,7 @@ footer strong{color:var(--pri)}
     </div>
     <div class="hdr-actions">
       <div class="hdr-badge" id="today-badge"></div>
-      <button type="button" class="btn-logout hide" id="logout-btn" title="تسجيل الخروج وقفل البيانات">🔒 تسجيل خروج</button>
+      <button type="button" class="btn-logout" id="logout-btn" title="تسجيل الخروج وقفل البيانات">🔒 تسجيل خروج</button>
     </div>
   </div>
 </header>
@@ -907,8 +907,22 @@ async function put(r){
  }
 }
 async function del(r){
- if(col){try{await col.doc(String(r.id)).delete()}catch(e){setSt("تعذر الحذف: تحقق من الجلسة أو الصلاحيات")}}
- else{data=data.filter(d=>d.id!==r.id);persist();render()}}
+ if(col){
+   try{
+     await col.doc(String(r.id)).delete();
+     toast("✓ تم حذف المناقشة بنجاح");
+   }catch(e){
+     const msg=(e&&e.message)?e.message:"تحقق من الجلسة أو صلاحيات قاعدة البيانات (RLS)";
+     setSt("تعذر الحذف: "+msg);
+     toast("⚠ تعذر حذف المناقشة: "+msg);
+   }
+ }else{
+   data=data.filter(d=>d.id!==r.id);
+   persist();
+   render();
+   toast("✓ تم حذف المناقشة");
+ }
+}
 setSt("محفوظ على هذا الجهاز · صدّر نسخة إلى Excel بشكل دوري");
 function fill(sel,arr,first,extra){sel.textContent="";if(first)sel.add(new Option(first,""));arr.forEach(v=>sel.add(new Option(v,v)));if(extra)sel.add(new Option(extra,"__x"))}
 fill($("dept"),DEPTS,"اختر…");fill($("room"),ROOMS,"اختر…","أخرى (اكتب رقم القاعة)…");fill($("time"),TIMES,"اختر…","أخرى (اكتب الوقت)…");fill($("fdept"),DEPTS,"كل الأقسام");
@@ -1533,9 +1547,16 @@ if(qp.get("card")==="1"){
       await pull();
     },
     delete:async()=>{
-      const x=await apiFetch(base+"?id=eq."+encodeURIComponent(id),{method:"DELETE"});
-      if(x.status===401||x.status===403){showLockScreen("لا تملك صلاحية الحذف، أعد تسجيل الدخول.");return}
-      if(!x.ok)throw 0;
+      const x=await apiFetch(base+"?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{Prefer:"return=minimal"}});
+      if(x.status===401||x.status===403){
+        showLockScreen("لا تملك صلاحية الحذف أو انتهت الجلسة، أعد تسجيل الدخول.");
+        throw new Error("غير مصرح بالحذف ("+x.status+")");
+      }
+      if(!x.ok){
+        let detail="";
+        try{const j=await x.json();detail=j.message||j.hint||j.details||""}catch(_){}
+        throw new Error(detail||("HTTP "+x.status));
+      }
       await pull();
     }
    })};
@@ -1609,6 +1630,15 @@ if(qp.get("card")==="1"){
   $("ntf").onclick=async()=>{let p="unsupported";try{if("Notification" in window)p=await Notification.requestPermission()}catch(e){}
    $("ntfs").textContent=p==="granted"?"إشعارات الكمبيوتر مفعّلة ✓ (أبقِ الصفحة مفتوحة)":"إشعارات الكمبيوتر غير متاحة، سيظهر تنبيه داخل الصفحة مع صوت";
    toast("تم تفعيل التنبيهات: سأنبّهك قبل كل مناقشة طالما الصفحة مفتوحة");beep()};
+  if(!$("logout-btn").dataset.bound){
+    $("logout-btn").dataset.bound="1";
+    $("logout-btn").onclick=()=>{
+      try{localStorage.removeItem(AUTH_KEY)}catch(e){}
+      $("main-app").classList.add("hide");
+      $("auth-box").classList.remove("hide");
+      setSt("مقفول · بانتظار تسجيل الدخول");
+    };
+  }
   setInterval(check,20000);setTimeout(check,1500);
   render();
 }
