@@ -21,7 +21,7 @@
       padding: 24px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.06);
     }
-    h1, h2 {
+    h1 {
       margin-top: 0;
       color: #1e3a8a;
     }
@@ -30,7 +30,7 @@
       margin: 12px 0 6px;
       font-weight: bold;
     }
-    input, textarea {
+    textarea {
       width: 100%;
       box-sizing: border-box;
       padding: 10px 12px;
@@ -47,9 +47,6 @@
       color: #fff;
       font-size: 14px;
       cursor: pointer;
-    }
-    button.secondary {
-      background: #475569;
     }
     button.danger {
       background: #dc2626;
@@ -75,16 +72,6 @@
       color: #1e40af;
       border: 1px solid #bfdbfe;
     }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid #e5e7eb;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-    }
     .booking-item {
       border: 1px solid #e2e8f0;
       border-radius: 8px;
@@ -95,9 +82,6 @@
       align-items: flex-start;
       gap: 12px;
       background: #f8fafc;
-    }
-    .hidden {
-      display: none;
     }
     pre {
       margin: 6px 0 0;
@@ -110,33 +94,9 @@
 </head>
 <body>
 
-  <!-- شاشة تسجيل الدخول -->
-  <div id="loginSection" class="box">
+  <div class="box">
     <h1>حجز مواعيد المناقشات العلمية</h1>
-    <p>سجّل الدخول بحسابك في Supabase لإدارة المواعيد.</p>
-
-    <form id="loginForm">
-      <label for="email">البريد الإلكتروني</label>
-      <input id="email" type="email" required placeholder="name@example.com" />
-
-      <label for="password">كلمة المرور</label>
-      <input id="password" type="password" required placeholder="••••••••" />
-
-      <button type="submit">دخول آمن</button>
-    </form>
-
-    <div id="loginMessage" class="alert"></div>
-  </div>
-
-  <!-- شاشة إدارة المناقشات بعد الدخول -->
-  <div id="appSection" class="box hidden">
-    <div class="topbar">
-      <div>
-        <h2>إدارة مواعيد المناقشات</h2>
-        <div id="userInfo" style="font-size:13px;color:#475569;"></div>
-      </div>
-      <button id="logoutBtn" type="button" class="secondary">تسجيل الخروج</button>
-    </div>
+    <p>إدارة المواعيد مباشرة دون تسجيل دخول أو كلمة مرور.</p>
 
     <form id="bookingForm">
       <label for="bookingText">تفاصيل المناقشة / الحجز</label>
@@ -151,70 +111,38 @@
   </div>
 
   <script>
-    // ضع هنا رابط المشروع ومفتاح anon العام من Supabase
     const SUPABASE_URL = "https://diiokllzgvxbxacbggqv.supabase.co";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    });
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const loginSection = document.getElementById("loginSection");
-    const appSection = document.getElementById("appSection");
-    const loginForm = document.getElementById("loginForm");
-    const logoutBtn = document.getElementById("logoutBtn");
     const bookingForm = document.getElementById("bookingForm");
     const bookingsList = document.getElementById("bookingsList");
-    const userInfo = document.getElementById("userInfo");
-    const loginMessage = document.getElementById("loginMessage");
     const appMessage = document.getElementById("appMessage");
 
-    function showAlert(el, type, text) {
-      el.className = "alert " + type;
-      el.textContent = text;
+    function showAlert(type, text) {
+      appMessage.className = "alert " + type;
+      appMessage.textContent = text;
     }
 
-    function clearAlert(el) {
-      el.className = "alert";
-      el.textContent = "";
+    function clearAlert() {
+      appMessage.className = "alert";
+      appMessage.textContent = "";
     }
 
     function formatErrorMessage(err) {
       const status = err?.status || err?.code || "";
       const msg = err?.message || "حدث خطأ غير متوقع";
 
-      // لا نعتبر 403 انتهاء جلسة؛ نوضح أنه رفض صلاحية من قاعدة البيانات أو Data API
       if (Number(status) === 403 || String(msg).toLowerCase().includes("forbidden") || String(msg).toLowerCase().includes("row-level security")) {
-        return `رفض صلاحية الوصول (403): الجلسة ما زالت قائمة ولم يتم إنهاءها، لكن قاعدة البيانات أو Data API رفضت العملية. السبب: ${msg}`;
-      }
-
-      if (Number(status) === 401) {
-        return `مشكلة في توثيق الطلب (401): ${msg}`;
+        return `رفض صلاحية الوصول (403): تأكد من وجود سياسة RLS تسمح للدور anon على جدول bookings. التفاصيل: ${msg}`;
       }
 
       return `تعذر إتمام الطلب${status ? " (" + status + ")" : ""}: ${msg}`;
     }
 
-    async function showAuthenticatedUI(session) {
-      loginSection.classList.add("hidden");
-      appSection.classList.remove("hidden");
-      clearAlert(loginMessage);
-      userInfo.textContent = `الحساب النشط: ${session.user.email} | المعرّف: ${session.user.id}`;
-      await loadBookings();
-    }
-
-    function showLoginUI() {
-      appSection.classList.add("hidden");
-      loginSection.classList.remove("hidden");
-      bookingsList.innerHTML = "";
-    }
-
     async function loadBookings() {
-      clearAlert(appMessage);
+      clearAlert();
       bookingsList.innerHTML = "جارٍ تحميل الحجوزات...";
 
       const { data, error } = await sb
@@ -223,9 +151,8 @@
         .order("id", { ascending: false });
 
       if (error) {
-        // ملاحظة: نبقي المستخدم داخل الصفحة ولا نقوم بتسجيل خروجه عند 403
-        showAlert(appMessage, "error", formatErrorMessage(error));
-        bookingsList.innerHTML = "تعذر جلب الحجوزات بسبب قيود الصلاحية أو الاتصال.";
+        showAlert("error", formatErrorMessage(error));
+        bookingsList.innerHTML = "تعذر جلب الحجوزات حالياً.";
         return;
       }
 
@@ -268,51 +195,31 @@
     }
 
     async function deleteBooking(id) {
-      clearAlert(appMessage);
+      clearAlert();
       const { error } = await sb
         .from("bookings")
         .delete()
         .eq("id", id);
 
       if (error) {
-        showAlert(appMessage, "error", formatErrorMessage(error));
+        showAlert("error", formatErrorMessage(error));
         return;
       }
 
-      showAlert(appMessage, "info", "تم حذف الحجز بنجاح.");
+      showAlert("info", "تم حذف الحجز بنجاح.");
       await loadBookings();
     }
 
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearAlert(loginMessage);
-
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-
-      if (error) {
-        showAlert(loginMessage, "error", `فشل تسجيل الدخول: ${error.message}`);
-        return;
-      }
-
-      if (data?.session) {
-        await showAuthenticatedUI(data.session);
-      }
-    });
-
     bookingForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      clearAlert(appMessage);
+      clearAlert();
 
       const textInput = document.getElementById("bookingText");
       const details = textInput.value.trim();
       if (!details) return;
 
-      const newId = "bkg_" + Date.now();
       const payload = {
-        id: newId,
+        id: "bkg_" + Date.now(),
         data: {
           details,
           createdAt: new Date().toISOString()
@@ -324,43 +231,16 @@
         .insert(payload);
 
       if (error) {
-        showAlert(appMessage, "error", formatErrorMessage(error));
+        showAlert("error", formatErrorMessage(error));
         return;
       }
 
       textInput.value = "";
-      showAlert(appMessage, "info", "تمت إضافة الحجز بنجاح.");
+      showAlert("info", "تمت إضافة الحجز بنجاح.");
       await loadBookings();
     });
 
-    logoutBtn.addEventListener("click", async () => {
-      await sb.auth.signOut();
-      showLoginUI();
-    });
-
-    // مراقبة حالة الجلسة وحفظها وتجديدها تلقائياً
-    sb.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session) {
-        showLoginUI();
-      } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
-        showAuthenticatedUI(session);
-      }
-    });
-
-    // التحقق من الجلسة الحالية عند فتح الصفحة
-    (async function init() {
-      const { data: { session }, error } = await sb.auth.getSession();
-      if (error) {
-        showAlert(loginMessage, "error", `تعذر قراءة الجلسة المحلية: ${error.message}`);
-        showLoginUI();
-        return;
-      }
-      if (session) {
-        await showAuthenticatedUI(session);
-      } else {
-        showLoginUI();
-      }
-    })();
+    loadBookings();
   </script>
 </body>
 </html>
