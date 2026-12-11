@@ -887,8 +887,25 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
 let col=null;
 const setSt=t=>{$("st").textContent=t};
 async function put(r){
- if(col){try{await col.doc(String(r.id)).set(r)}catch(e){setSt("تعذر الحفظ: تحقق من الجلسة أو الصلاحيات")}}
- else{data=data.filter(d=>d.id!==r.id);data.push(r);persist();render()}}
+ if(col){
+   try{
+     await col.doc(String(r.id)).set(r);
+     return true;
+   }catch(e){
+     const msg=(e&&e.message)?e.message:"تحقق من الجلسة أو صلاحيات قاعدة البيانات (RLS)";
+     setSt("تعذر الحفظ السحابي: "+msg);
+     toast("⚠ تعذر حفظ الحجز في قاعدة البيانات: "+msg);
+     return false;
+   }
+ }
+ else{
+   data=data.filter(d=>d.id!==r.id);
+   data.push(r);
+   persist();
+   render();
+   return true;
+ }
+}
 async function del(r){
  if(col){try{await col.doc(String(r.id)).delete()}catch(e){setSt("تعذر الحذف: تحقق من الجلسة أو الصلاحيات")}}
  else{data=data.filter(d=>d.id!==r.id);persist();render()}}
@@ -969,7 +986,8 @@ async function handleSave(forceShowQr){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)){w.textContent="صيغة التاريخ غير صحيحة.";w.style.display="block";return}
   const c=conflict(r);
   if(c){const st=okT(c.time)?tmin(c.time):0;w.textContent="⛔ لا يمكن الحجز لوجود حجز مسبق في نفس القاعة. مدة المناقشة "+(DUR(r)/60)+" ساعات لدرجة "+r.deg+". القاعة محجوزة يوم "+greg(c.date)+" من "+c.time+(okT(c.time)?" إلى "+fmtT(st+DUR(c)):"")+" للباحث «"+c.name+"». اختر وقتاً أو قاعة أو يوماً آخر.";w.style.display="block";w.scrollIntoView({behavior:"smooth",block:"center"});return}
-  await put(r);
+  const savedOk=await put(r);
+  if(!savedOk) return;
   clearForm();
 
   if(forceShowQr){
@@ -1489,8 +1507,13 @@ if(qp.get("card")==="1"){
            return;
          }
        }
-       data=rows;
-       try{localStorage.removeItem(KEY)}catch(e){}
+       if(rows.length){
+         try{localStorage.removeItem(KEY)}catch(e){}
+       }else if(data.length){
+         // Preserve local data if Supabase table is empty
+         try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+       }
+       data=rows.length?rows:data;
        render();
        setSt("متصل ومؤمّن بحسابك الشخصي ✓");
      }catch(e){
@@ -1501,8 +1524,12 @@ if(qp.get("card")==="1"){
    col={doc:id=>({
     set:async r=>{
       const x=await apiFetch(base,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:String(r.id),data:r})});
-      if(x.status===401||x.status===403){showLockScreen("لا تملك صلاحية الحفظ، أعد تسجيل الدخول.");return}
-      if(!x.ok)throw 0;
+      if(x.status===401||x.status===403){showLockScreen("لا تملك صلاحية الحفظ، أعد تسجيل الدخول.");throw new Error("غير مصرح بالكتابة")}
+      if(!x.ok){
+        let detail="";
+        try{const j=await x.json();detail=j.message||j.hint||j.details||""}catch(_){}
+        throw new Error(detail||("HTTP "+x.status));
+      }
       await pull();
     },
     delete:async()=>{
