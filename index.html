@@ -75,14 +75,12 @@ button.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
 button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 #warn{display:none;margin-top:10px;padding:10px;border-radius:8px;background:var(--badbg);color:var(--bad);font-weight:600}
 
-/* شريط نشر الإعلان وأيقونة الإعلان بجانبه */
+/* شريط نشر الإعلان وزر إضافة الاعلان */
 .colleague-box{margin-top:12px;padding:10px 13px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .colleague-box{background:#17253b;border-color:#2b446b}}
 .colleague-fields{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1}
 .colleague-fields label{margin:0;font-size:13px;font-weight:700;color:var(--pri);white-space:nowrap}
 .colleague-fields input{max-width:210px;padding:7px 10px;background:var(--card);font-weight:700}
-.ad-trigger-group{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid #c4b5fd;border-radius:9px;padding:3px 8px 3px 4px}
-.ad-trigger-ico{font-size:16px;line-height:1}
 .colleague-hint{font-size:12px;color:var(--mut);font-weight:600}
 
 /* مربع خيار مناقشي شطر الطالبات */
@@ -282,7 +280,7 @@ footer strong{color:var(--pri)}
 <div id="ad-modal" class="modal-back hide">
   <div class="modal-box">
     <div class="modal-head">
-      <h3 id="ad-title">الإعلان (JPG) وباركود الإرسال للمختص</h3>
+      <h3 id="ad-title">الإعلان (JPG) وباركود الإرسال</h3>
       <button type="button" class="sm sec" id="ad-close">إغلاق</button>
     </div>
     <div class="modal-split">
@@ -291,13 +289,13 @@ footer strong{color:var(--pri)}
       </div>
       <div class="qr-wrap">
         <div id="ad-qr-box"></div>
-        <div class="qr-hint" id="ad-qr-hint">امسح الباركود بكاميرا الجوال لفتح الإعلان JPG وإرساله للمختص مباشرة</div>
+        <div class="qr-hint" id="ad-qr-hint">صوّر الباركود بكاميرا الجوال لفتح الإعلان كصورة JPG وإرسالها عبر واتساب لأي شخص</div>
       </div>
     </div>
     <div class="modal-btns">
       <button type="button" class="sm ad-btn" id="ad-dl-btn">حفظ الإعلان (JPG)</button>
-      <button type="button" class="sm sec" id="ad-share-btn">مشاركة الإعلان مباشرة</button>
-      <button type="button" class="sm wa" id="ad-wa-colleague" style="display:none">📲 إرسال للمختص</button>
+      <button type="button" class="sm wa" id="ad-share-btn">إرسال عبر واتساب لأي شخص</button>
+      <button type="button" class="sm sec" id="ad-wa-colleague" style="display:none">📲 إرسال للرقم المحفوظ</button>
     </div>
   </div>
 </div>
@@ -391,16 +389,13 @@ footer strong{color:var(--pri)}
       <div style="grid-column:1/-1"><label>الملاحظات</label><textarea id="note" rows="2"></textarea></div>
     </div>
 
-    <!-- خانة نشر الإعلان وأيقونة الإعلان بجانبها مباشرة -->
+    <!-- خانة نشر الإعلان وزر إضافة الاعلان (مكان النص المحدد بالأزرق) -->
     <div class="colleague-box">
       <div class="colleague-fields">
         <label for="colleague-tel">📢 نشر الإعلان:</label>
         <input id="colleague-tel" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="05XXXXXXXX">
-        <div class="ad-trigger-group">
-          <span class="ad-trigger-ico" aria-hidden="true">🖼️</span>
-          <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF وتحويله تلقائياً إلى صورة JPG مع باركود للإرسال للمختص">الإعلان</button>
-        </div>
-        <span class="colleague-hint" id="colleague-st">يُحفظ تلقائياً ولا يتغير عند مسح الحقول</span>
+        <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF وتحويله تلقائياً إلى صورة JPG واضحة مع باركود">🖼️ إضافة الاعلان</button>
+        <span class="colleague-hint" id="colleague-st"></span>
       </div>
     </div>
 
@@ -515,7 +510,6 @@ try{
   const savedColTel=localStorage.getItem(COLLEAGUE_KEY)||"";
   if(savedColTel){
     $("colleague-tel").value=savedColTel;
-    $("colleague-st").textContent="✓ رقم المختص محفوظ: "+savedColTel;
   }
 }catch(e){}
 $("colleague-tel").oninput=()=>{
@@ -524,7 +518,6 @@ $("colleague-tel").oninput=()=>{
     if(v) localStorage.setItem(COLLEAGUE_KEY,v);
     else localStorage.removeItem(COLLEAGUE_KEY);
   }catch(e){}
-  $("colleague-st").textContent=v?("✓ رقم المختص محفوظ: "+v):"يُحفظ تلقائياً ولا يتغير عند مسح الحقول";
 };
 
 const isFemaleRoom=room=>/شطر الطالبات|105/.test(room||"");
@@ -715,13 +708,12 @@ function buildAdViewUrl(r,adSrc){
   const colTel=getColleagueTel();
   if(colTel) p.set("ct",colTel);
   const base=window.location.origin+window.location.pathname;
-  const full=base+"?"+p.toString();
-  if(adSrc && adSrc.length < 2400){
+  if(adSrc && adSrc.length < 2350){
     const p2=new URLSearchParams(p);
     p2.set("img",adSrc);
     return base+"?"+p2.toString();
   }
-  return full;
+  return base+"?"+p.toString();
 }
 
 function renderQrToBox(boxEl,text){
@@ -754,7 +746,7 @@ function openShareModal(r){
   const waColBtn=$("sm-wa-colleague");
   if(colTel){
     waColBtn.style.display="inline-flex";
-    waColBtn.textContent="📲 إرسال للمختص ("+colTel+")";
+    waColBtn.textContent="📲 إرسال للرقم المحفوظ ("+colTel+")";
     waColBtn.onclick=()=>{
       const waPhone=formatSaWaPhone(colTel);
       const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+" ("+hijri(r.date)+")\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط البطاقة:\n"+cardPageUrl;
@@ -793,10 +785,10 @@ function openShareModal(r){
 $("sm-close").onclick=()=>$("share-modal").classList.add("hide");
 $("share-modal").onclick=e=>{if(e.target===$("share-modal"))$("share-modal").classList.add("hide")};
 
-/* ===== تحويل ملف PDF إلى صورة JPG تلقائياً وعرض الباركود للإرسال للمختص ===== */
+/* ===== تحويل ملف PDF إلى صورة JPG واضحة وتوليد باركود للمشاركة لأي شخص ===== */
 let pendingAdBooking=null;
 
-async function convertPdfFirstPageToJpg(file,maxDim=950,quality=0.72){
+async function convertPdfFirstPageToJpg(file,maxDim=900,quality=0.78){
   if(!window.pdfjsLib) throw new Error("مكتبة قراءة PDF غير محملة");
   const buf=await file.arrayBuffer();
   const pdf=await pdfjsLib.getDocument({data:buf}).promise;
@@ -819,25 +811,25 @@ function openAdModal(r){
   if(!adSrc) return;
   const bName=(r && r.name) || $("name").value.trim() || "إعلان";
   const fName="اعلان-مناقشة-"+bName.replace(/\s+/g,"-")+".jpg";
-  $("ad-title").textContent="الإعلان (JPG) وباركود الإرسال للمختص — "+bName;
+  $("ad-title").textContent="صورة الإعلان (JPG) وباركود الإرسال — "+bName;
   $("ad-img-preview").src=adSrc;
 
   const adUrl=buildAdViewUrl(r||{id:"",name:bName},adSrc);
   renderQrToBox($("ad-qr-box"),adUrl);
-  $("ad-qr-hint").textContent="امسح الباركود بكاميرا الجوال لفتح الإعلان JPG وإرساله للمختص مباشرة";
+  $("ad-qr-hint").textContent="صوّر الباركود بكاميرا الجوال لفتح الإعلان كصورة JPG وإرسالها عبر واتساب لأي شخص";
 
   const colTel=getColleagueTel();
-  const waBtn=$("ad-wa-colleague");
+  const waColBtn=$("ad-wa-colleague");
   if(colTel){
-    waBtn.style.display="inline-flex";
-    waBtn.textContent="📲 إرسال للمختص ("+colTel+")";
-    waBtn.onclick=()=>{
+    waColBtn.style.display="inline-flex";
+    waColBtn.textContent="📲 إرسال للرقم المحفوظ ("+colTel+")";
+    waColBtn.onclick=()=>{
       const waPhone=formatSaWaPhone(colTel);
-      const msg="إعلان مناقشة علمية:\n"+bName+"\nرابط الإعلان:\n"+adUrl;
+      const msg="إعلان مناقشة علمية:\n"+bName+"\nرابط الصورة:\n"+adUrl;
       window.open("https://api.whatsapp.com/send?phone="+encodeURIComponent(waPhone)+"&text="+encodeURIComponent(msg),"_blank","noopener");
     };
   }else{
-    waBtn.style.display="none";
+    waColBtn.style.display="none";
   }
 
   $("ad-dl-btn").onclick=()=>{
@@ -857,10 +849,13 @@ function openAdModal(r){
       if(navigator.canShare && navigator.canShare({files:[file]})){
         await navigator.share({files:[file],title:"إعلان مناقشة: "+bName});
       }else{
-        $("ad-dl-btn").click();
-        toast("تم تنزيل صورة الإعلان بصيغة JPG على جهازك");
+        const msg="إعلان مناقشة علمية:\n"+bName+"\nرابط الصورة:\n"+adUrl;
+        window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
       }
-    }catch(e){}
+    }catch(e){
+      const msg="إعلان مناقشة علمية:\n"+bName+"\nرابط الصورة:\n"+adUrl;
+      window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
+    }
   };
 
   $("ad-modal").classList.remove("hide");
@@ -886,8 +881,8 @@ $("ad-pdf-input").onchange=async e=>{
   const target=pendingAdBooking;
   pendingAdBooking=null;
   try{
-    toast("جارٍ تحويل ملف PDF تلقائياً إلى صورة JPG وتوليد الباركود…");
-    const jpgDataUrl=await convertPdfFirstPageToJpg(file,950,0.72);
+    toast("جارٍ تحويل ملف PDF إلى صورة JPG واضحة وتوليد الباركود…");
+    const jpgDataUrl=await convertPdfFirstPageToJpg(file,900,0.78);
     try{localStorage.setItem(AD_DRAFT_KEY,jpgDataUrl)}catch(err){}
 
     if(target){
@@ -1164,8 +1159,8 @@ function render(){
       bWa.title="إظهار بطاقة المناقشة المصورة مع باركود لإرسالها عبر واتساب";
       bWa.onclick=()=>openShareModal(r);
 
-      const bAd=el("button","sm ad-sec",r.adImg?"📱 الإعلان":"📄 الإعلان");
-      bAd.title=r.adImg?"عرض باركود الإعلان أو استبداله بملف PDF جديد":"رفع ملف PDF وتحويله تلقائياً إلى صورة JPG مع باركود";
+      const bAd=el("button","sm ad-sec",r.adImg?"🖼️ الإعلان":"🖼️ إضافة الاعلان");
+      bAd.title=r.adImg?"عرض باركود صورة الإعلان JPG أو استبدالها بملف PDF جديد":"رفع ملف PDF وتحويله تلقائياً إلى صورة JPG مع باركود";
       bAd.onclick=()=>r.adImg?openAdModal(r):triggerPdfAdUpload(r);
 
       act.append(b1,bWa,bAd);
@@ -1308,7 +1303,7 @@ $("rsf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{mergeIn(p
  try{if(navigator.storage&&navigator.storage.persist){const ok=await navigator.storage.persist();$("fst").textContent+=(ok?" · التخزين في المتصفح محمي من الحذف التلقائي ✓":"")}}catch(e){}
  remind()})();
 
-/* ===== وضع عرض البطاقة أو الإعلان عند المسح من الجوال ===== */
+/* ===== وضع عرض البطاقة أو الإعلان عند تصوير الباركود بالجوال ===== */
 const qp=new URLSearchParams(window.location.search);
 if(qp.get("card")==="1"){
   const r={
@@ -1332,11 +1327,11 @@ if(qp.get("card")==="1"){
   const img=document.createElement("img");
   img.src=imgUrl;
   img.alt="بطاقة المناقشة";
-  const hint=el("p","","اضغط على زر «مشاركة البطاقة عبر واتساب» أدناه لاختيار الشخص، أو اضغط مطولاً على الصورة لحفظها.");
+  const hint=el("p","","اضغط على «إرسال عبر واتساب لأي شخص» لاختيار المستلم، أو اضغط مطولاً على الصورة لحفظها.");
   const btnRow=el("div","row");
   btnRow.style.justifyContent="center";
 
-  const bShare=el("button","wa","مشاركة البطاقة عبر واتساب");
+  const bShare=el("button","wa","إرسال عبر واتساب لأي شخص");
   bShare.onclick=async()=>{
     try{
       const res=await fetch(imgUrl);
@@ -1345,15 +1340,19 @@ if(qp.get("card")==="1"){
       if(navigator.canShare && navigator.canShare({files:[file]})){
         await navigator.share({files:[file],title:"موعد مناقشة: "+r.name});
       }else{
-        const a=document.createElement("a");a.href=imgUrl;a.download=fName;a.click();
+        const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط البطاقة:\n"+window.location.href;
+        window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
       }
-    }catch(e){}
+    }catch(e){
+      const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط البطاقة:\n"+window.location.href;
+      window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
+    }
   };
 
   btnRow.append(bShare);
 
   if(colTel){
-    const bCol=el("button","sec","📲 إرسال للمختص ("+colTel+")");
+    const bCol=el("button","sec","📲 إرسال للرقم المحفوظ ("+colTel+")");
     bCol.onclick=()=>{
       const waPhone=formatSaWaPhone(colTel);
       const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط البطاقة:\n"+window.location.href;
@@ -1382,7 +1381,7 @@ if(qp.get("card")==="1"){
     const statusP=el("p","","جارٍ تحميل صورة الإعلان (JPG)…");
     box.append(statusP);
     mainEl.append(box);
-    setSt("عرض صورة الإعلان (JPG)");
+    setSt("صورة الإعلان (JPG)");
 
     let adSrc=qImg;
     if(!adSrc && adId){
@@ -1412,7 +1411,7 @@ if(qp.get("card")==="1"){
 
     box.textContent="";
     if(!adSrc){
-      box.append(el("p","","لم يتم العثور على صورة الإعلان في هذا الرابط؛ أعد توليد الباركود بعد رفع ملف PDF."));
+      box.append(el("p","","تعذر العثور على صورة الإعلان في هذا الرابط؛ أعد رفع ملف PDF لتوليد باركود جديد."));
       const bBack=el("button","sec","النظام الكامل");
       bBack.onclick=()=>{window.location.href=window.location.origin+window.location.pathname};
       box.append(bBack);
@@ -1422,21 +1421,11 @@ if(qp.get("card")==="1"){
     const img=document.createElement("img");
     img.src=adSrc;
     img.alt="إعلان المناقشة";
-    const hint=el("p","","اضغط على «إرسال للمختص» للإرسال المباشر عبر واتساب، أو «مشاركة الإعلان (JPG)».");
+    const hint=el("p","","اضغط على «إرسال عبر واتساب لأي شخص» لمشاركة صورة الإعلان JPG مباشرة، أو احفظها بالضغط المطول عليها.");
     const btnRow=el("div","row");
     btnRow.style.justifyContent="center";
 
-    if(colTel){
-      const bCol=el("button","wa","📲 إرسال للمختص ("+colTel+")");
-      bCol.onclick=()=>{
-        const waPhone=formatSaWaPhone(colTel);
-        const msg="إعلان مناقشة علمية:\n"+rName+"\nرابط الإعلان:\n"+window.location.href;
-        window.open("https://api.whatsapp.com/send?phone="+encodeURIComponent(waPhone)+"&text="+encodeURIComponent(msg),"_blank","noopener");
-      };
-      btnRow.append(bCol);
-    }
-
-    const bShare=el("button","sec","مشاركة الإعلان (JPG)");
+    const bShare=el("button","wa","إرسال عبر واتساب لأي شخص");
     bShare.onclick=async()=>{
       try{
         const res=await fetch(adSrc);
@@ -1445,11 +1434,25 @@ if(qp.get("card")==="1"){
         if(navigator.canShare && navigator.canShare({files:[file]})){
           await navigator.share({files:[file],title:"إعلان مناقشة: "+rName});
         }else{
-          const a=document.createElement("a");a.href=adSrc;a.download=fName;a.click();
+          const msg="إعلان مناقشة علمية:\n"+rName+"\nرابط الصورة:\n"+window.location.href;
+          window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
         }
-      }catch(e){}
+      }catch(e){
+        const msg="إعلان مناقشة علمية:\n"+rName+"\nرابط الصورة:\n"+window.location.href;
+        window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
+      }
     };
     btnRow.append(bShare);
+
+    if(colTel){
+      const bCol=el("button","sec","📲 إرسال للرقم المحفوظ ("+colTel+")");
+      bCol.onclick=()=>{
+        const waPhone=formatSaWaPhone(colTel);
+        const msg="إعلان مناقشة علمية:\n"+rName+"\nرابط الصورة:\n"+window.location.href;
+        window.open("https://api.whatsapp.com/send?phone="+encodeURIComponent(waPhone)+"&text="+encodeURIComponent(msg),"_blank","noopener");
+      };
+      btnRow.append(bCol);
+    }
 
     const bBack=el("button","sec","النظام الكامل");
     bBack.onclick=()=>{window.location.href=window.location.origin+window.location.pathname};
