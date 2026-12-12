@@ -721,10 +721,6 @@ async function uploadAdImageToHost(jpgDataUrl){
 
 function getAdQrTargetUrl(r){
   if(r && r.adUrl && /^https?:\/\//i.test(r.adUrl)) return r.adUrl;
-  try{
-    const dUrl=localStorage.getItem(AD_URL_DRAFT_KEY)||"";
-    if(/^https?:\/\//i.test(dUrl)) return dUrl;
-  }catch(e){}
   const p=new URLSearchParams();
   p.set("ad","1");
   if(r && r.id) p.set("id",String(r.id));
@@ -825,11 +821,6 @@ async function convertPdfFirstPageToJpg(file,maxDim=1400,quality=0.9){
 }
 
 async function saveAdImageToCloud(adId,rName,jpgDataUrl,adUrl){
-  try{localStorage.setItem(AD_DRAFT_KEY,jpgDataUrl)}catch(err){}
-  try{
-    if(adUrl) localStorage.setItem(AD_URL_DRAFT_KEY,adUrl);
-    else localStorage.removeItem(AD_URL_DRAFT_KEY);
-  }catch(err){}
   if(adId && /^https?:\/\//.test(CFG.url) && CFG.key && !/^PASTE/.test(CFG.key)){
     try{
       const raw=localStorage.getItem(AUTH_KEY);
@@ -849,7 +840,7 @@ async function saveAdImageToCloud(adId,rName,jpgDataUrl,adUrl){
 }
 
 function openAdModal(r){
-  const adSrc=(r && r.adImg) || (()=>{try{return localStorage.getItem(AD_DRAFT_KEY)||""}catch(e){return ""}})();
+  const adSrc=(r && r.adImg) || "";
   if(!adSrc) return;
   const bName=(r && r.name) || $("name").value.trim() || "إعلان";
   const fName="اعلان-مناقشة-"+bName.replace(/\s+/g,"-")+".jpg";
@@ -934,6 +925,8 @@ $("ad-pdf-input").onchange=async e=>{
       await put(updated);
       openAdModal(updated);
     }else{
+      try{localStorage.setItem(AD_DRAFT_KEY,jpgDataUrl)}catch(_){}
+      if(hostedAdUrl){try{localStorage.setItem(AD_URL_DRAFT_KEY,hostedAdUrl)}catch(_){}}
       openAdModal({id:activeId,name:activeName,adImg:jpgDataUrl,...(hostedAdUrl?{adUrl:hostedAdUrl}:{})});
     }
   }catch(err){
@@ -1071,11 +1064,8 @@ function sanitizeText(v,maxLen){
 async function handleSave(forceShowQr){
   const isNew=!editId;
   const existing=editId?data.find(d=>d.id===editId):null;
-  let draftAd="",draftAdUrl="";
-  try{draftAd=localStorage.getItem(AD_DRAFT_KEY)||""}catch(e){}
-  try{draftAdUrl=localStorage.getItem(AD_URL_DRAFT_KEY)||""}catch(e){}
-  const finalAdImg=(existing&&existing.adImg)?existing.adImg:(isNew&&draftAd?draftAd:"");
-  const finalAdUrl=(existing&&existing.adUrl)?existing.adUrl:(isNew&&draftAdUrl?draftAdUrl:"");
+  const finalAdImg=(existing&&existing.adImg)?existing.adImg:"";
+  const finalAdUrl=(existing&&existing.adUrl)?existing.adUrl:"";
 
   const roomVal=sanitizeText(val("room","roomX"),120);
   const r={
@@ -1102,9 +1092,6 @@ async function handleSave(forceShowQr){
   if(c){const st=okT(c.time)?tmin(c.time):0;w.textContent="⛔ لا يمكن الحجز لوجود حجز مسبق في نفس القاعة. مدة المناقشة "+(DUR(r)/60)+" ساعات لدرجة "+r.deg+". القاعة محجوزة يوم "+greg(c.date)+" من "+c.time+(okT(c.time)?" إلى "+fmtT(st+DUR(c)):"")+" للباحث «"+c.name+"». اختر وقتاً أو قاعة أو يوماً آخر.";w.style.display="block";w.scrollIntoView({behavior:"smooth",block:"center"});return}
   const savedOk=await put(r);
   if(!savedOk) return;
-  if(isNew){
-    try{localStorage.removeItem(AD_DRAFT_KEY);localStorage.removeItem(AD_URL_DRAFT_KEY)}catch(e){}
-  }
   clearForm();
 
   if(forceShowQr){
@@ -1499,9 +1486,6 @@ if(qp.get("card")==="1"){
         }
       }catch(e){}
     }
-    if(!adSrc){
-      try{adSrc=localStorage.getItem(AD_URL_DRAFT_KEY)||localStorage.getItem(AD_DRAFT_KEY)||""}catch(e){}
-    }
 
     if(!adSrc){
       box.append(el("p","","تعذر العثور على صورة الإعلان في هذا الرابط؛ أعد رفع ملف PDF لتوليد باركود جديد."));
@@ -1547,6 +1531,8 @@ if(qp.get("card")==="1"){
     box.append(img,hint,btnRow);
   })();
 }else{
+  try{localStorage.removeItem(AD_DRAFT_KEY);localStorage.removeItem(AD_URL_DRAFT_KEY)}catch(e){}
+  if($("ad-modal")) $("ad-modal").classList.add("hide");
   if(/^https?:\/\//.test(CFG.url)&&CFG.key&&!/^PASTE/.test(CFG.key)){
    window.CLOUD=true;
    let first=true,pollTimer=null,refreshTimer=null,session=null;
