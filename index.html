@@ -467,7 +467,7 @@ footer strong{color:var(--pri)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 /* ===== إعدادات قاعدة البيانات السحابية (Supabase) ===== */
-const CFG={url:"https://diiokllzgvxbxacbggqv.supabase.co",key:"sb_publishable__WdeZEHfooyFXy473rLCHw_Iw9SWHh5",userDomain:"system.local"};
+const CFG={url:"https://diiokllzgvxbxacbggqv.supabase.co",key:"sb_publishable__WdeZEHfooyFXy473rLCHw_Iw9SWHh5",userDomain:"gmail.com"};
 /* =================================================== */
 const DEPTS=["قسم علوم الرياضة","قسم الإدارة التربوية والتخطيط","قسم السياسات التعليمية","قسم المناهج وطرق التدريس","قسم علم النفس","قسم التربية الخاصة","قسم الطفولة المبكرة"];
 const ROOMS=["قاعة مناقشات درجة الدكتوراه (0.004-38)", "قاعة مناقشات درجة الماجستير (1.107-38)", "مجلس قسم التربية الخاصة (2.030-38)", "مجلس قسم علم النفس (2.086-38)", "قاعة مجلس قسم السياسات التعليمية (2.062-38)", "قاعة مجلس قسم الإدارة التربوية والتخطيط (2.047-38)", "مجلس قسم علوم الرياضة (2.020-38)", "مجلس قسم المناهج وطرق التدريس (2.071-38)", "قاعة شطر الطالبات (105)"];
@@ -1572,8 +1572,8 @@ if(qp.get("card")==="1"){
      btn.disabled=true;
      btn.textContent="جارٍ التحقق…";
      try{
-       let email=$("auth-email").value.trim().toLowerCase();
-       if(email && !email.includes("@")) email+="@"+(CFG.userDomain||"system.local");
+       let raw=$("auth-email").value.trim().toLowerCase().split("@")[0];
+       let email=raw?(raw+"@"+(CFG.userDomain||"gmail.com")):"";
        const password=$("auth-pass").value;
        const res=await fetch(rootUrl+"/auth/v1/token?grant_type=password",{
          method:"POST",
