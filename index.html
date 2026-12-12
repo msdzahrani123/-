@@ -289,7 +289,7 @@ footer strong{color:var(--pri)}
       </div>
       <div class="qr-wrap">
         <div id="ad-qr-box"></div>
-        <div class="qr-hint" id="ad-qr-hint">صوّر الباركود بكاميرا الجوال لفتح الإعلان كصورة JPG وإرسالها عبر واتساب لأي شخص</div>
+        <div class="qr-hint" id="ad-qr-hint">صوّر الباركود بكاميرا الجوال لفتح صورة الإعلان JPG مباشرة وإرسالها عبر واتساب لأي شخص</div>
       </div>
     </div>
     <div class="modal-btns">
@@ -472,16 +472,17 @@ if(window.pdfjsLib){
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
 
-/* ===== إعدادات قاعدة البيانات السحابية (Supabase) ===== */
+/* ===== إعدادات قاعدة البيانات السحابية (Supabase) ورفع صور الإعلانات ===== */
 const CFG={url:"https://diiokllzgvxbxacbggqv.supabase.co",key:"sb_publishable__WdeZEHfooyFXy473rLCHw_Iw9SWHh5",userDomain:"gmail.com"};
-/* =================================================== */
+const IMGBB_KEY="cc7a444203c8092455de98d503cd0859";
+/* ========================================================================= */
 const DEPTS=["قسم علوم الرياضة","قسم الإدارة التربوية والتخطيط","قسم السياسات التعليمية","قسم المناهج وطرق التدريس","قسم علم النفس","قسم التربية الخاصة","قسم الطفولة المبكرة"];
 const ROOMS=["قاعة مناقشات درجة الدكتوراه (0.004-38)", "قاعة مناقشات درجة الماجستير (1.107-38)", "مجلس قسم التربية الخاصة (2.030-38)", "مجلس قسم علم النفس (2.086-38)", "قاعة مجلس قسم السياسات التعليمية (2.062-38)", "قاعة مجلس قسم الإدارة التربوية والتخطيط (2.047-38)", "مجلس قسم علوم الرياضة (2.020-38)", "مجلس قسم المناهج وطرق التدريس (2.071-38)", "قاعة شطر الطالبات (105)"];
 const RMAP={"0.004-38 - قاعة مناقشات درجة الدكتوراه": "قاعة مناقشات درجة الدكتوراه (0.004-38)", "1.107-38 - قاعة مناقشات درجة الماجستير": "قاعة مناقشات درجة الماجستير (1.107-38)", "2.030-38 - مجلس قسم التربية الخاصة": "مجلس قسم التربية الخاصة (2.030-38)", "2.086-38 - مجلس قسم علم النفس": "مجلس قسم علم النفس (2.086-38)", "2.062-38 - قاعة مجلس قسم السياسات التعليمية": "قاعة مجلس قسم السياسات التعليمية (2.062-38)", "2.047-38 - قاعة مجلس قسم الإدارة التربوية والتخطيط": "قاعة مجلس قسم الإدارة التربوية والتخطيط (2.047-38)", "2.020-38 - مجلس قسم علوم الرياضة": "مجلس قسم علوم الرياضة (2.020-38)", "2.071-38 - مجلس قسم المناهج وطرق التدريس": "مجلس قسم المناهج وطرق التدريس (2.071-38)", "105 - قاعة شطر الطالبات": "قاعة شطر الطالبات (105)"};
 const nrm=r=>({...r,room:RMAP[r.room]||r.room});
 const TIMES=[];for(let m=540;m<=1260;m+=30){let h=Math.floor(m/60),mi=m%60;TIMES.push((h>12?h-12:h)+":"+String(mi).padStart(2,"0")+" "+(h<12?"ص":"م"))}
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-const KEY="munaqashat-v1",WA_AUTO_KEY="munaqashat-wa-auto",AUTH_KEY="munaqashat-auth-session",COLLEAGUE_KEY="munaqashat-colleague-tel",AD_DRAFT_KEY="munaqashat-draft-ad-jpg";
+const KEY="munaqashat-v1",WA_AUTO_KEY="munaqashat-wa-auto",AUTH_KEY="munaqashat-auth-session",COLLEAGUE_KEY="munaqashat-colleague-tel",AD_DRAFT_KEY="munaqashat-draft-ad-jpg",AD_URL_DRAFT_KEY="munaqashat-draft-ad-url";
 const $=id=>document.getElementById(id);
 let data=[],editId=null,forced=false,quickFilter="all";
 try{data=JSON.parse(localStorage.getItem(KEY)||"[]").map(nrm)}catch(e){data=[]}
@@ -700,51 +701,37 @@ function buildCompactUrl(r){
   return base+"?"+p.toString();
 }
 
-function makeQrCompatibleAdDataUrl(dataUrl){
-  return new Promise(resolve=>{
-    if(!dataUrl || typeof dataUrl!=="string"){resolve("");return;}
-    const im=new Image();
-    im.onload=()=>{
-      const maxSides=[640,480,360];
-      const qualities=[0.65,0.5,0.38];
-      for(const ms of maxSides){
-        for(const q of qualities){
-          const scale=Math.min(1,ms/Math.max(im.width||1,im.height||1));
-          const c=document.createElement("canvas");
-          c.width=Math.max(1,Math.round((im.width||1)*scale));
-          c.height=Math.max(1,Math.round((im.height||1)*scale));
-          const ctx=c.getContext("2d");
-          ctx.fillStyle="#ffffff";
-          ctx.fillRect(0,0,c.width,c.height);
-          ctx.drawImage(im,0,0,c.width,c.height);
-          const candidate=c.toDataURL("image/jpeg",q);
-          if(candidate.length < 2350){
-            resolve(candidate);
-            return;
-          }
-        }
-      }
-      resolve("");
-    };
-    im.onerror=()=>resolve("");
-    im.src=dataUrl;
-  });
+/* ===== رفع صورة الإعلان والحصول على رابط مباشر لوضعه في الباركود ===== */
+async function uploadAdImageToHost(jpgDataUrl){
+  if(!IMGBB_KEY || IMGBB_KEY==="YOUR_IMGBB_API_KEY") return "";
+  try{
+    const base64=String(jpgDataUrl||"").split(",")[1]||"";
+    if(!base64) return "";
+    const fd=new FormData();
+    fd.append("key",IMGBB_KEY);
+    fd.append("image",base64);
+    const res=await fetch("https://api.imgbb.com/1/upload",{method:"POST",body:fd});
+    const j=await res.json();
+    if(j && j.success && j.data && (j.data.url || j.data.display_url)){
+      return j.data.url || j.data.display_url;
+    }
+  }catch(e){}
+  return "";
 }
 
-function buildAdViewUrl(r,qrImg){
+function getAdQrTargetUrl(r){
+  if(r && r.adUrl && /^https?:\/\//i.test(r.adUrl)) return r.adUrl;
+  try{
+    const dUrl=localStorage.getItem(AD_URL_DRAFT_KEY)||"";
+    if(/^https?:\/\//i.test(dUrl)) return dUrl;
+  }catch(e){}
   const p=new URLSearchParams();
   p.set("ad","1");
   if(r && r.id) p.set("id",String(r.id));
   if(r && r.name) p.set("n",r.name);
   const colTel=getColleagueTel();
   if(colTel) p.set("ct",colTel);
-  const base=window.location.origin+window.location.pathname;
-  if(qrImg){
-    const p2=new URLSearchParams(p);
-    p2.set("img",qrImg);
-    return base+"?"+p2.toString();
-  }
-  return base+"?"+p.toString();
+  return window.location.origin+window.location.pathname+"?"+p.toString();
 }
 
 function renderQrToBox(boxEl,text){
@@ -837,8 +824,12 @@ async function convertPdfFirstPageToJpg(file,maxDim=1400,quality=0.9){
   return canvas.toDataURL("image/jpeg",quality);
 }
 
-async function saveAdImageToCloud(adId,rName,jpgDataUrl){
+async function saveAdImageToCloud(adId,rName,jpgDataUrl,adUrl){
   try{localStorage.setItem(AD_DRAFT_KEY,jpgDataUrl)}catch(err){}
+  try{
+    if(adUrl) localStorage.setItem(AD_URL_DRAFT_KEY,adUrl);
+    else localStorage.removeItem(AD_URL_DRAFT_KEY);
+  }catch(err){}
   if(adId && /^https?:\/\//.test(CFG.url) && CFG.key && !/^PASTE/.test(CFG.key)){
     try{
       const raw=localStorage.getItem(AUTH_KEY);
@@ -847,7 +838,7 @@ async function saveAdImageToCloud(adId,rName,jpgDataUrl){
       if(s && s.access_token) h.Authorization="Bearer "+s.access_token;
       const rootUrl=CFG.url.replace(/\/$/,"");
       const existingRec=data.find(d=>String(d.id)===String(adId))||{id:adId,name:rName||"إعلان مناقشة"};
-      const merged={...existingRec,adImg:jpgDataUrl};
+      const merged={...existingRec,adImg:jpgDataUrl,...(adUrl?{adUrl}:{})};
       await fetch(rootUrl+"/rest/v1/bookings",{
         method:"POST",
         headers:h,
@@ -857,7 +848,7 @@ async function saveAdImageToCloud(adId,rName,jpgDataUrl){
   }
 }
 
-async function openAdModal(r){
+function openAdModal(r){
   const adSrc=(r && r.adImg) || (()=>{try{return localStorage.getItem(AD_DRAFT_KEY)||""}catch(e){return ""}})();
   if(!adSrc) return;
   const bName=(r && r.name) || $("name").value.trim() || "إعلان";
@@ -865,8 +856,7 @@ async function openAdModal(r){
   $("ad-title").textContent="صورة الإعلان (JPG) وباركود الإرسال — "+bName;
   $("ad-img-preview").src=adSrc;
 
-  const qrImg=await makeQrCompatibleAdDataUrl(adSrc);
-  const adUrl=buildAdViewUrl(r||{id:"",name:bName},qrImg);
+  const adUrl=getAdQrTargetUrl(r||{id:"",name:bName});
   renderQrToBox($("ad-qr-box"),adUrl);
   $("ad-qr-hint").textContent="صوّر الباركود بكاميرا الجوال لفتح صورة الإعلان JPG مباشرة وإرسالها عبر واتساب لأي شخص";
 
@@ -936,14 +926,15 @@ $("ad-pdf-input").onchange=async e=>{
     const jpgDataUrl=await convertPdfFirstPageToJpg(file,1400,0.9);
     const activeId=(target && target.id) || String(Date.now());
     const activeName=(target && target.name) || $("name").value.trim() || "إعلان مناقشة";
-    await saveAdImageToCloud(activeId,activeName,jpgDataUrl);
+    const hostedAdUrl=await uploadAdImageToHost(jpgDataUrl);
+    await saveAdImageToCloud(activeId,activeName,jpgDataUrl,hostedAdUrl);
 
     if(target){
-      const updated={...target,adImg:jpgDataUrl};
+      const updated={...target,adImg:jpgDataUrl,...(hostedAdUrl?{adUrl:hostedAdUrl}:{})};
       await put(updated);
       openAdModal(updated);
     }else{
-      openAdModal({id:activeId,name:activeName,adImg:jpgDataUrl});
+      openAdModal({id:activeId,name:activeName,adImg:jpgDataUrl,...(hostedAdUrl?{adUrl:hostedAdUrl}:{})});
     }
   }catch(err){
     toast("تعذر تحويل ملف PDF إلى JPG، تأكد أن الملف PDF صالح");
@@ -1005,20 +996,39 @@ function isPastDate(s){
   if(!s) return false;
   return s < todayIso();
 }
+function showPastDateAlert(v){
+  const w=$("warn");
+  const msg="لايمكن الحجز في يوم سابق";
+  w.textContent="⛔ "+msg+(v?" ("+greg(v)+")":"");
+  w.style.display="block";
+  const existing=document.querySelector("#toast .past-date-tt");
+  if(!existing){
+    const d=document.createElement("div");
+    d.className="tt past-date-tt";
+    const t=document.createElement("span");
+    t.textContent="⛔ "+msg;
+    const x=document.createElement("button");
+    x.className="sm";
+    x.textContent="إغلاق";
+    x.onclick=()=>d.remove();
+    d.append(t,x);
+    $("toast").append(d);
+    setTimeout(()=>{if(d.parentNode)d.remove()},3500);
+  }
+}
 
 (()=>{const iso=todayIso();
 $("date").min=iso;
 $("today-badge").textContent=dayName(iso)+" · "+hijri(iso)})();
 
-$("date").onchange=()=>{
+$("date").oninput=()=>{
   const v=$("date").value;
   $("date").min=todayIso();
   const w=$("warn");
   if(v && isPastDate(v)){
     $("day").textContent="—";
     $("hij").textContent="—";
-    w.textContent="⛔ التاريخ السابق ("+greg(v)+") غير متاح للحجز لانتهاء اليوم. اختر اليوم أو تاريخاً قادماً.";
-    w.style.display="block";
+    showPastDateAlert(v);
     return;
   }
   $("day").textContent=dayName(v)||"—";
@@ -1026,6 +1036,8 @@ $("date").onchange=()=>{
   forced=false;
   w.style.display="none";
 };
+$("date").onchange=$("date").oninput;
+
 const val=(sel,x)=>$(sel).value==="__x"?$(x).value.trim():$(sel).value;
 const DUR=r=>r.deg==="دكتوراه"?300:180;
 const okT=t=>/\d+:\d+\s*(ص|م)/.test(t||"");
@@ -1059,9 +1071,11 @@ function sanitizeText(v,maxLen){
 async function handleSave(forceShowQr){
   const isNew=!editId;
   const existing=editId?data.find(d=>d.id===editId):null;
-  let draftAd="";
+  let draftAd="",draftAdUrl="";
   try{draftAd=localStorage.getItem(AD_DRAFT_KEY)||""}catch(e){}
+  try{draftAdUrl=localStorage.getItem(AD_URL_DRAFT_KEY)||""}catch(e){}
   const finalAdImg=(existing&&existing.adImg)?existing.adImg:(isNew&&draftAd?draftAd:"");
+  const finalAdUrl=(existing&&existing.adUrl)?existing.adUrl:(isNew&&draftAdUrl?draftAdUrl:"");
 
   const roomVal=sanitizeText(val("room","roomX"),120);
   const r={
@@ -1077,17 +1091,20 @@ async function handleSave(forceShowQr){
     tel:sanitizeText($("tel").value,30),
     note:sanitizeText($("note").value,500),
     tx:($("tx").value==="arrived"?"arrived":"pending"),
-    ...(finalAdImg?{adImg:finalAdImg}:{})
+    ...(finalAdImg?{adImg:finalAdImg}:{}),
+    ...(finalAdUrl?{adUrl:finalAdUrl}:{})
   };
   const w=$("warn");
   if(!r.date||!r.name||!r.room||!r.time||!r.deg){w.textContent="أكمل الحقول الأساسية: التاريخ، اسم الباحث، الدرجة العلمية، القاعة، الوقت.";w.style.display="block";return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)){w.textContent="صيغة التاريخ غير صحيحة.";w.style.display="block";return}
-  if(isPastDate(r.date)){w.textContent="⛔ التاريخ السابق ("+greg(r.date)+") غير متاح للحجز لانتهاء اليوم. اختر اليوم أو تاريخاً قادماً.";w.style.display="block";w.scrollIntoView({behavior:"smooth",block:"center"});return}
+  if(isPastDate(r.date)){showPastDateAlert(r.date);w.scrollIntoView({behavior:"smooth",block:"center"});return}
   const c=conflict(r);
   if(c){const st=okT(c.time)?tmin(c.time):0;w.textContent="⛔ لا يمكن الحجز لوجود حجز مسبق في نفس القاعة. مدة المناقشة "+(DUR(r)/60)+" ساعات لدرجة "+r.deg+". القاعة محجوزة يوم "+greg(c.date)+" من "+c.time+(okT(c.time)?" إلى "+fmtT(st+DUR(c)):"")+" للباحث «"+c.name+"». اختر وقتاً أو قاعة أو يوماً آخر.";w.style.display="block";w.scrollIntoView({behavior:"smooth",block:"center"});return}
   const savedOk=await put(r);
   if(!savedOk) return;
-  if(isNew&&draftAd){try{localStorage.removeItem(AD_DRAFT_KEY)}catch(e){}}
+  if(isNew){
+    try{localStorage.removeItem(AD_DRAFT_KEY);localStorage.removeItem(AD_URL_DRAFT_KEY)}catch(e){}
+  }
   clearForm();
 
   if(forceShowQr){
@@ -1454,7 +1471,6 @@ if(qp.get("card")==="1"){
     const adId=qp.get("id")||"";
     const rName=qp.get("n")||"إعلان مناقشة";
     const colTel=qp.get("ct")||getColleagueTel();
-    const qImg=qp.get("img")||"";
     const fName="اعلان-مناقشة-"+rName.replace(/\s+/g,"-")+".jpg";
     const mainEl=$("main-app");
     mainEl.classList.remove("hide");
@@ -1462,13 +1478,29 @@ if(qp.get("card")==="1"){
     const box=el("div","direct-img-view");
     mainEl.append(box);
 
-    let adSrc=qImg;
-    if(!adSrc && adId){
+    let adSrc="";
+    if(adId){
       const localRec=data.find(d=>String(d.id)===String(adId));
-      if(localRec && localRec.adImg) adSrc=localRec.adImg;
+      if(localRec && (localRec.adUrl || localRec.adImg)) adSrc=localRec.adUrl || localRec.adImg;
+    }
+    if(!adSrc && adId && /^https?:\/\//.test(CFG.url) && CFG.key && !/^PASTE/.test(CFG.key)){
+      try{
+        const raw=localStorage.getItem(AUTH_KEY);
+        const s=raw?JSON.parse(raw):null;
+        const h={apikey:CFG.key,"Content-Type":"application/json"};
+        if(s && s.access_token) h.Authorization="Bearer "+s.access_token;
+        const rootUrl=CFG.url.replace(/\/$/,"");
+        const res=await fetch(rootUrl+"/rest/v1/bookings?id=eq."+encodeURIComponent(adId)+"&select=data",{headers:h});
+        if(res.ok){
+          const arr=await res.json();
+          if(arr && arr[0] && arr[0].data && (arr[0].data.adUrl || arr[0].data.adImg)){
+            adSrc=arr[0].data.adUrl || arr[0].data.adImg;
+          }
+        }
+      }catch(e){}
     }
     if(!adSrc){
-      try{adSrc=localStorage.getItem(AD_DRAFT_KEY)||""}catch(e){}
+      try{adSrc=localStorage.getItem(AD_URL_DRAFT_KEY)||localStorage.getItem(AD_DRAFT_KEY)||""}catch(e){}
     }
 
     if(!adSrc){
