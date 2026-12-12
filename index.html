@@ -75,12 +75,14 @@ button.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
 button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 #warn{display:none;margin-top:10px;padding:10px;border-radius:8px;background:var(--badbg);color:var(--bad);font-weight:600}
 
-/* شريط نشر الإعلان ورفع PDF وتحويله إلى JPG */
+/* شريط نشر الإعلان وأيقونة الإعلان بجانبه */
 .colleague-box{margin-top:12px;padding:10px 13px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .colleague-box{background:#17253b;border-color:#2b446b}}
 .colleague-fields{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1}
 .colleague-fields label{margin:0;font-size:13px;font-weight:700;color:var(--pri);white-space:nowrap}
 .colleague-fields input{max-width:210px;padding:7px 10px;background:var(--card);font-weight:700}
+.ad-trigger-group{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid #c4b5fd;border-radius:9px;padding:3px 8px 3px 4px}
+.ad-trigger-ico{font-size:16px;line-height:1}
 .colleague-hint{font-size:12px;color:var(--mut);font-weight:600}
 
 /* مربع خيار مناقشي شطر الطالبات */
@@ -389,12 +391,15 @@ footer strong{color:var(--pri)}
       <div style="grid-column:1/-1"><label>الملاحظات</label><textarea id="note" rows="2"></textarea></div>
     </div>
 
-    <!-- خانة نشر الإعلان وزر الإعلان (رفع PDF وتحويله تلقائياً إلى JPG مع باركود) -->
+    <!-- خانة نشر الإعلان وأيقونة الإعلان بجانبها مباشرة -->
     <div class="colleague-box">
       <div class="colleague-fields">
         <label for="colleague-tel">📢 نشر الإعلان:</label>
         <input id="colleague-tel" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="05XXXXXXXX">
-        <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF وتحويله تلقائياً إلى صورة JPG مع باركود للإرسال للمختص">📄 الإعلان</button>
+        <div class="ad-trigger-group">
+          <span class="ad-trigger-ico" aria-hidden="true">🖼️</span>
+          <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF وتحويله تلقائياً إلى صورة JPG مع باركود للإرسال للمختص">الإعلان</button>
+        </div>
         <span class="colleague-hint" id="colleague-st">يُحفظ تلقائياً ولا يتغير عند مسح الحقول</span>
       </div>
     </div>
@@ -702,7 +707,7 @@ function buildCompactUrl(r){
   return base+"?"+p.toString();
 }
 
-function buildAdViewUrl(r){
+function buildAdViewUrl(r,adSrc){
   const p=new URLSearchParams();
   p.set("ad","1");
   if(r && r.id) p.set("id",String(r.id));
@@ -710,7 +715,13 @@ function buildAdViewUrl(r){
   const colTel=getColleagueTel();
   if(colTel) p.set("ct",colTel);
   const base=window.location.origin+window.location.pathname;
-  return base+"?"+p.toString();
+  const full=base+"?"+p.toString();
+  if(adSrc && adSrc.length < 2400){
+    const p2=new URLSearchParams(p);
+    p2.set("img",adSrc);
+    return base+"?"+p2.toString();
+  }
+  return full;
 }
 
 function renderQrToBox(boxEl,text){
@@ -785,13 +796,13 @@ $("share-modal").onclick=e=>{if(e.target===$("share-modal"))$("share-modal").cla
 /* ===== تحويل ملف PDF إلى صورة JPG تلقائياً وعرض الباركود للإرسال للمختص ===== */
 let pendingAdBooking=null;
 
-async function convertPdfFirstPageToJpg(file,maxDim=1200,quality=0.85){
+async function convertPdfFirstPageToJpg(file,maxDim=950,quality=0.72){
   if(!window.pdfjsLib) throw new Error("مكتبة قراءة PDF غير محملة");
   const buf=await file.arrayBuffer();
   const pdf=await pdfjsLib.getDocument({data:buf}).promise;
   const page=await pdf.getPage(1);
   const baseVp=page.getViewport({scale:1});
-  const scale=Math.min(2.2,Math.max(1.2,maxDim/Math.max(baseVp.width||1,baseVp.height||1)));
+  const scale=Math.min(1.6,Math.max(1.0,maxDim/Math.max(baseVp.width||1,baseVp.height||1)));
   const vp=page.getViewport({scale});
   const canvas=document.createElement("canvas");
   canvas.width=Math.round(vp.width);
@@ -811,11 +822,9 @@ function openAdModal(r){
   $("ad-title").textContent="الإعلان (JPG) وباركود الإرسال للمختص — "+bName;
   $("ad-img-preview").src=adSrc;
 
-  const adUrl=buildAdViewUrl(r||{id:"",name:bName});
+  const adUrl=buildAdViewUrl(r||{id:"",name:bName},adSrc);
   renderQrToBox($("ad-qr-box"),adUrl);
-  $("ad-qr-hint").textContent=window.CLOUD
-    ?"امسح الباركود بكاميرا الجوال لفتح الإعلان JPG وإرساله للمختص مباشرة"
-    :"امسح الباركود بكاميرا الجوال لفتح الإعلان وإرساله للمختص مباشرة";
+  $("ad-qr-hint").textContent="امسح الباركود بكاميرا الجوال لفتح الإعلان JPG وإرساله للمختص مباشرة";
 
   const colTel=getColleagueTel();
   const waBtn=$("ad-wa-colleague");
@@ -878,7 +887,7 @@ $("ad-pdf-input").onchange=async e=>{
   pendingAdBooking=null;
   try{
     toast("جارٍ تحويل ملف PDF تلقائياً إلى صورة JPG وتوليد الباركود…");
-    const jpgDataUrl=await convertPdfFirstPageToJpg(file,1200,0.85);
+    const jpgDataUrl=await convertPdfFirstPageToJpg(file,950,0.72);
     try{localStorage.setItem(AD_DRAFT_KEY,jpgDataUrl)}catch(err){}
 
     if(target){
@@ -1353,7 +1362,7 @@ if(qp.get("card")==="1"){
     btnRow.append(bCol);
   }
 
-  const bBack=el("button","sec","فتح النظام الكامل");
+  const bBack=el("button","sec","النظام الكامل");
   bBack.onclick=()=>{window.location.href=window.location.origin+window.location.pathname};
 
   btnRow.append(bBack);
@@ -1365,6 +1374,7 @@ if(qp.get("card")==="1"){
     const adId=qp.get("id")||"";
     const rName=qp.get("n")||"إعلان مناقشة";
     const colTel=qp.get("ct")||getColleagueTel();
+    const qImg=qp.get("img")||"";
     const fName="اعلان-مناقشة-"+rName.replace(/\s+/g,"-")+".jpg";
     const mainEl=$("main-app");
     mainEl.textContent="";
@@ -1374,8 +1384,8 @@ if(qp.get("card")==="1"){
     mainEl.append(box);
     setSt("عرض صورة الإعلان (JPG)");
 
-    let adSrc="";
-    if(adId){
+    let adSrc=qImg;
+    if(!adSrc && adId){
       const localRec=data.find(d=>String(d.id)===String(adId));
       if(localRec && localRec.adImg) adSrc=localRec.adImg;
     }
@@ -1402,8 +1412,8 @@ if(qp.get("card")==="1"){
 
     box.textContent="";
     if(!adSrc){
-      box.append(el("p","","تعذر عرض صورة الإعلان. تأكد من رفع الإعلان PDF أو تسجيل الدخول في هذا الجهاز."));
-      const bBack=el("button","sec","فتح النظام الكامل");
+      box.append(el("p","","لم يتم العثور على صورة الإعلان في هذا الرابط؛ أعد توليد الباركود بعد رفع ملف PDF."));
+      const bBack=el("button","sec","النظام الكامل");
       bBack.onclick=()=>{window.location.href=window.location.origin+window.location.pathname};
       box.append(bBack);
       return;
@@ -1441,7 +1451,7 @@ if(qp.get("card")==="1"){
     };
     btnRow.append(bShare);
 
-    const bBack=el("button","sec","فتح النظام الكامل");
+    const bBack=el("button","sec","النظام الكامل");
     bBack.onclick=()=>{window.location.href=window.location.origin+window.location.pathname};
     btnRow.append(bBack);
 
