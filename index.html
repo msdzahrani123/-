@@ -389,7 +389,7 @@ footer strong{color:var(--pri)}
       <div style="grid-column:1/-1"><label>الملاحظات</label><textarea id="note" rows="2"></textarea></div>
     </div>
 
-    <!-- خانة نشر الإعلان وزر إضافة الاعلان (مكان النص المحدد بالأزرق) -->
+    <!-- خانة نشر الإعلان وزر إضافة الاعلان -->
     <div class="colleague-box">
       <div class="colleague-fields">
         <label for="colleague-tel">📢 نشر الإعلان:</label>
@@ -700,7 +700,38 @@ function buildCompactUrl(r){
   return base+"?"+p.toString();
 }
 
-function buildAdViewUrl(r){
+function makeQrCompatibleAdDataUrl(dataUrl){
+  return new Promise(resolve=>{
+    if(!dataUrl || typeof dataUrl!=="string"){resolve("");return;}
+    const im=new Image();
+    im.onload=()=>{
+      const maxSides=[640,480,360];
+      const qualities=[0.65,0.5,0.38];
+      for(const ms of maxSides){
+        for(const q of qualities){
+          const scale=Math.min(1,ms/Math.max(im.width||1,im.height||1));
+          const c=document.createElement("canvas");
+          c.width=Math.max(1,Math.round((im.width||1)*scale));
+          c.height=Math.max(1,Math.round((im.height||1)*scale));
+          const ctx=c.getContext("2d");
+          ctx.fillStyle="#ffffff";
+          ctx.fillRect(0,0,c.width,c.height);
+          ctx.drawImage(im,0,0,c.width,c.height);
+          const candidate=c.toDataURL("image/jpeg",q);
+          if(candidate.length < 2350){
+            resolve(candidate);
+            return;
+          }
+        }
+      }
+      resolve("");
+    };
+    im.onerror=()=>resolve("");
+    im.src=dataUrl;
+  });
+}
+
+function buildAdViewUrl(r,qrImg){
   const p=new URLSearchParams();
   p.set("ad","1");
   if(r && r.id) p.set("id",String(r.id));
@@ -708,6 +739,11 @@ function buildAdViewUrl(r){
   const colTel=getColleagueTel();
   if(colTel) p.set("ct",colTel);
   const base=window.location.origin+window.location.pathname;
+  if(qrImg){
+    const p2=new URLSearchParams(p);
+    p2.set("img",qrImg);
+    return base+"?"+p2.toString();
+  }
   return base+"?"+p.toString();
 }
 
@@ -780,7 +816,7 @@ function openShareModal(r){
 $("sm-close").onclick=()=>$("share-modal").classList.add("hide");
 $("share-modal").onclick=e=>{if(e.target===$("share-modal"))$("share-modal").classList.add("hide")};
 
-/* ===== تحويل ملف PDF إلى صورة JPG واضحة وحفظها للباركود المباشر ===== */
+/* ===== تحويل ملف PDF إلى صورة JPG واضحة وتوليد باركود يفتح الصورة مباشرة على الجوال ===== */
 let pendingAdBooking=null;
 
 async function convertPdfFirstPageToJpg(file,maxDim=1400,quality=0.9){
@@ -821,7 +857,7 @@ async function saveAdImageToCloud(adId,rName,jpgDataUrl){
   }
 }
 
-function openAdModal(r){
+async function openAdModal(r){
   const adSrc=(r && r.adImg) || (()=>{try{return localStorage.getItem(AD_DRAFT_KEY)||""}catch(e){return ""}})();
   if(!adSrc) return;
   const bName=(r && r.name) || $("name").value.trim() || "إعلان";
@@ -829,7 +865,8 @@ function openAdModal(r){
   $("ad-title").textContent="صورة الإعلان (JPG) وباركود الإرسال — "+bName;
   $("ad-img-preview").src=adSrc;
 
-  const adUrl=buildAdViewUrl(r||{id:"",name:bName});
+  const qrImg=await makeQrCompatibleAdDataUrl(adSrc);
+  const adUrl=buildAdViewUrl(r||{id:"",name:bName},qrImg);
   renderQrToBox($("ad-qr-box"),adUrl);
   $("ad-qr-hint").textContent="صوّر الباركود بكاميرا الجوال لفتح صورة الإعلان JPG مباشرة وإرسالها عبر واتساب لأي شخص";
 
@@ -960,10 +997,35 @@ function hijri(s){if(!s)return"";const o={};hf.formatToParts(parse(s)).forEach(p
 function dayName(s){return s?DAYS[parse(s).getDay()]:""}
 function greg(s){if(!s)return"";const p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 
-(()=>{const now=new Date(),iso=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+function todayIso(){
+  const now=new Date();
+  return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+}
+function isPastDate(s){
+  if(!s) return false;
+  return s < todayIso();
+}
+
+(()=>{const iso=todayIso();
+$("date").min=iso;
 $("today-badge").textContent=dayName(iso)+" · "+hijri(iso)})();
 
-$("date").onchange=()=>{$("day").textContent=dayName($("date").value)||"—";$("hij").textContent=hijri($("date").value)||"—";forced=false;$("warn").style.display="none"};
+$("date").onchange=()=>{
+  const v=$("date").value;
+  $("date").min=todayIso();
+  const w=$("warn");
+  if(v && isPastDate(v)){
+    $("day").textContent="—";
+    $("hij").textContent="—";
+    w.textContent="⛔ التاريخ السابق ("+greg(v)+") غير متاح للحجز لانتهاء اليوم. اختر اليوم أو تاريخاً قادماً.";
+    w.style.display="block";
+    return;
+  }
+  $("day").textContent=dayName(v)||"—";
+  $("hij").textContent=hijri(v)||"—";
+  forced=false;
+  w.style.display="none";
+};
 const val=(sel,x)=>$(sel).value==="__x"?$(x).value.trim():$(sel).value;
 const DUR=r=>r.deg==="دكتوراه"?300:180;
 const okT=t=>/\d+:\d+\s*(ص|م)/.test(t||"");
@@ -985,6 +1047,7 @@ function isExpired(r){
 
 function conflict(r){return data.find(d=>d.id!==r.id&&d.date===r.date&&d.room===r.room&&(okT(d.time)&&okT(r.time)?(tmin(r.time)<tmin(d.time)+DUR(d)&&tmin(d.time)<tmin(r.time)+DUR(r)):d.time===r.time))}
 function clearForm(){$("tx").value="pending";editId=null;forced=false;["date","name","sup","tel","note","roomX","timeX"].forEach(i=>$(i).value="");["deg","dept","room","time"].forEach(i=>$(i).value="");
+$("date").min=todayIso();
 $("has-examiners").checked=false;$("fem-wrap").classList.add("hide");
 $("roomX").classList.add("hide");$("timeX").classList.add("hide");$("day").textContent="—";$("hij").textContent="—";$("ftitle").textContent="حجز جديد";$("save").textContent="حفظ الحجز";$("cancel").classList.add("hide");$("warn").style.display="none"}
 $("cancel").onclick=clearForm;
@@ -1019,6 +1082,7 @@ async function handleSave(forceShowQr){
   const w=$("warn");
   if(!r.date||!r.name||!r.room||!r.time||!r.deg){w.textContent="أكمل الحقول الأساسية: التاريخ، اسم الباحث، الدرجة العلمية، القاعة، الوقت.";w.style.display="block";return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)){w.textContent="صيغة التاريخ غير صحيحة.";w.style.display="block";return}
+  if(isPastDate(r.date)){w.textContent="⛔ التاريخ السابق ("+greg(r.date)+") غير متاح للحجز لانتهاء اليوم. اختر اليوم أو تاريخاً قادماً.";w.style.display="block";w.scrollIntoView({behavior:"smooth",block:"center"});return}
   const c=conflict(r);
   if(c){const st=okT(c.time)?tmin(c.time):0;w.textContent="⛔ لا يمكن الحجز لوجود حجز مسبق في نفس القاعة. مدة المناقشة "+(DUR(r)/60)+" ساعات لدرجة "+r.deg+". القاعة محجوزة يوم "+greg(c.date)+" من "+c.time+(okT(c.time)?" إلى "+fmtT(st+DUR(c)):"")+" للباحث «"+c.name+"». اختر وقتاً أو قاعة أو يوماً آخر.";w.style.display="block";w.scrollIntoView({behavior:"smooth",block:"center"});return}
   const savedOk=await put(r);
@@ -1042,7 +1106,7 @@ $("save-wa").onclick=()=>handleSave(true);
 
 function edit(r){
   if(isExpired(r)) return;
-  editId=r.id;$("date").value=r.date;$("date").onchange();$("name").value=r.name;$("deg").value=r.deg;$("dept").value=r.dept;
+  editId=r.id;$("date").min=todayIso();$("date").value=r.date;$("date").onchange();$("name").value=r.name;$("deg").value=r.deg;$("dept").value=r.dept;
   if(ROOMS.includes(r.room)){$("room").value=r.room}else{$("room").value="__x";$("roomX").value=r.room}
   if(TIMES.includes(r.time)){$("time").value=r.time}else{$("time").value="__x";$("timeX").value=r.time}
   $("room").onchange();$("time").onchange();
@@ -1390,43 +1454,23 @@ if(qp.get("card")==="1"){
     const adId=qp.get("id")||"";
     const rName=qp.get("n")||"إعلان مناقشة";
     const colTel=qp.get("ct")||getColleagueTel();
+    const qImg=qp.get("img")||"";
     const fName="اعلان-مناقشة-"+rName.replace(/\s+/g,"-")+".jpg";
     const mainEl=$("main-app");
     mainEl.classList.remove("hide");
     mainEl.textContent="";
     const box=el("div","direct-img-view");
-    const statusP=el("p","","جارٍ فتح صورة الإعلان (JPG)…");
-    box.append(statusP);
     mainEl.append(box);
 
-    let adSrc="";
-    if(adId){
+    let adSrc=qImg;
+    if(!adSrc && adId){
       const localRec=data.find(d=>String(d.id)===String(adId));
       if(localRec && localRec.adImg) adSrc=localRec.adImg;
     }
-
-    if(!adSrc && adId && /^https?:\/\//.test(CFG.url) && CFG.key && !/^PASTE/.test(CFG.key)){
-      try{
-        const raw=localStorage.getItem(AUTH_KEY);
-        const s=raw?JSON.parse(raw):null;
-        const h={apikey:CFG.key,"Content-Type":"application/json"};
-        if(s && s.access_token) h.Authorization="Bearer "+s.access_token;
-        const rootUrl=CFG.url.replace(/\/$/,"");
-        const res=await fetch(rootUrl+"/rest/v1/bookings?id=eq."+encodeURIComponent(adId)+"&select=data",{headers:h});
-        if(res.ok){
-          const arr=await res.json();
-          if(arr && arr[0] && arr[0].data && arr[0].data.adImg){
-            adSrc=arr[0].data.adImg;
-          }
-        }
-      }catch(e){}
-    }
-
     if(!adSrc){
       try{adSrc=localStorage.getItem(AD_DRAFT_KEY)||""}catch(e){}
     }
 
-    box.textContent="";
     if(!adSrc){
       box.append(el("p","","تعذر العثور على صورة الإعلان في هذا الرابط؛ أعد رفع ملف PDF لتوليد باركود جديد."));
       return;
