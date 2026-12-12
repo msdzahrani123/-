@@ -1624,7 +1624,7 @@ if(qp.get("card")==="1"){
        });
        const j=await res.json();
        if(!res.ok||!j.access_token){
-         err.textContent="بيانات الدخول غير صحيحة أو الحساب غير مفعّل في Supabase.";
+         err.textContent="بيانات الدخول غير صحيحة.";
          err.style.display="block";
        }else{
          $("auth-pass").value="";
