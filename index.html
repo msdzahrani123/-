@@ -136,7 +136,9 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .legend-list{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700;color:#1e293b}
 .legend-item{display:flex;align-items:center;gap:8px}
 .legend-dot{width:14px;height:14px;border-radius:4px;flex-shrink:0}
-.chart-foot-note{margin-top:14px;padding:11px 14px;background:#eef2ff;border-right:4px solid #4f46e5;border-radius:10px;font-size:12.5px;font-weight:700;color:#1e1b4b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.chart-foot-note{margin-top:14px;padding:11px 14px;background:#eef2ff;border-right:4px solid #4f46e5;border-radius:10px;font-size:12.5px;font-weight:700;color:#1e1b4b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.chart-foot-org{display:flex;flex-direction:column;gap:2px}
+.chart-foot-author{font-size:12px;color:#312e81;font-weight:800}
 
 /* شاشة عرض الصورة مباشرة عند فتح الباركود من الجوال */
 .direct-img-view{max-width:680px;margin:16px auto;padding:14px;background:var(--card);border-radius:16px;box-shadow:0 12px 35px rgba(0,0,0,.15);text-align:center;display:flex;flex-direction:column;gap:12px;border:1px solid var(--bd)}
@@ -146,8 +148,6 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.bar input{max-width:240px}
 .cnt{color:var(--mut);font-size:13px;margin-inline-start:auto;font-weight:600}
 .hide{display:none !important}
-#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;z-index:60}
-.tt{background:var(--warn);color:var(--tx);border:2px solid var(--pri);border-radius:10px;padding:12px;margin-bottom:6px;font-weight:700;display:flex;gap:10px;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 
 /* ===== شبكة مربعات (بطاقات) المناقشات بألوان فاتحة جذابة ===== */
 .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(335px,1fr));gap:15px}
@@ -263,7 +263,6 @@ footer strong{color:var(--pri)}
   body:not(.printing-chart) #safe,
   body:not(.printing-chart) .bar,
   body:not(.printing-chart) .no-print,
-  body:not(.printing-chart) #toast,
   body:not(.printing-chart) #warn,
   body:not(.printing-chart) .cards-grid,
   body:not(.printing-chart) .modal-back,
@@ -297,7 +296,6 @@ footer strong{color:var(--pri)}
 </style>
 </head>
 <body>
-<div id="toast"></div>
 
 <!-- نافذة باركود بطاقة المناقشة -->
 <div id="share-modal" class="modal-back hide">
@@ -546,7 +544,7 @@ const IDLE_TIMEOUT_MS=30*60*1000; // 30 دقيقة من عدم الاستخدا�
 /* ========================================================================= */
 const DEPTS=["قسم علوم الرياضة","قسم الإدارة التربوية والتخطيط","قسم السياسات التعليمية","قسم المناهج وطرق التدريس","قسم علم النفس","قسم التربية الخاصة","قسم الطفولة المبكرة"];
 const ROOMS=["قاعة مناقشات درجة الدكتوراه (0.004-38)", "قاعة مناقشات درجة الماجستير (1.107-38)", "مجلس قسم التربية الخاصة (2.030-38)", "مجلس قسم علم النفس (2.086-38)", "قاعة مجلس قسم السياسات التعليمية (2.062-38)", "قاعة مجلس قسم الإدارة التربوية والتخطيط (2.047-38)", "مجلس قسم علوم الرياضة (2.020-38)", "مجلس قسم المناهج وطرق التدريس (2.071-38)", "قاعة شطر الطالبات (105)"];
-const RMAP={"0.004-38 - قاعة مناقشات درجة الدكتوراه": "قاعة مناقشات درجة الدكتوراه (0.004-38)", "1.107-38 - قاعة مناقشات درجة الماجستير": "قاعة مناقشات درجة الماجستير (1.107-38)", "2.030-38 - مجلس قسم التربية الخاصة": "مجلس قسم التربية الخاصة (2.030-38)", "2.086-38 - مجلس قسم علم النفس": "مجلس قسم علم النفس (2.086-38)", "2.062-38 - قاعة مجلس قسم السياسات التعليمية": "قاعة مجلس قسم السياسات التعليمية (2.062-38)", "2.047-38 - قاعة مجلس قسم الإدارة التربوية والتخطيط": "مجلس قسم الإدارة التربوية والتخطيط (2.047-38)", "2.020-38 - مجلس قسم علوم الرياضة": "مجلس قسم علوم الرياضة (2.020-38)", "2.071-38 - مجلس قسم المناهج وطرق التدريس": "مجلس قسم المناهج وطرق التدريس (2.071-38)", "105 - قاعة شطر الطالبات": "قاعة شطر الطالبات (105)"};
+const RMAP={"0.004-38 - قاعة مناقشات درجة الدكتوراه": "قاعة مناقشات درجة الدكتوراه (0.004-38)", "1.107-38 - قاعة مناقشات درجة الماجستير": "قاعة مناقشات درجة الماجستير (1.107-38)", "2.030-38 - مجلس قسم التربية الخاصة": "مجلس قسم التربية الخاصة (2.030-38)", "2.086-38 - مجلس قسم علم النفس": "مجلس قسم علم النفس (2.086-38)", "2.062-38 - قاعة مجلس قسم السياسات التعليمية": "قاعة مجلس قسم السياسات التعليمية (2.062-38)", "2.047-38 - قاعة مجلس قسم الإدارة التربوية والتخطيط": "قاعة مجلس قسم الإدارة التربوية والتخطيط (2.047-38)", "2.020-38 - مجلس قسم علوم الرياضة": "مجلس قسم علوم الرياضة (2.020-38)", "2.071-38 - مجلس قسم المناهج وطرق التدريس": "مجلس قسم المناهج وطرق التدريس (2.071-38)", "105 - قاعة شطر الطالبات": "قاعة شطر الطالبات (105)"};
 const nrm=r=>({...r,room:RMAP[r.room]||r.room});
 const TIMES=[];for(let m=540;m<=1260;m+=30){let h=Math.floor(m/60),mi=m%60;TIMES.push((h>12?h-12:h)+":"+String(mi).padStart(2,"0")+" "+(h<12?"ص":"م"))}
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
@@ -1048,13 +1046,14 @@ $("ad-pdf-input").onchange=async e=>{
   e.target.value="";
 };
 
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}if(typeof scheduleFile==="function"){scheduleFile();remind()}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}if(typeof scheduleFile==="function"){scheduleFile();remind()}if(typeof check==="function"){check()}}
 let col=null;
 const setSt=t=>{$("st").textContent=t};
 async function put(r){
  if(col){
    try{
      await col.doc(String(r.id)).set(r);
+     if(typeof check==="function") check();
      return true;
    }catch(e){
      const msg=(e&&e.message)?e.message:"تحقق من الجلسة أو صلاحيات قاعدة البيانات (RLS)";
@@ -1517,8 +1516,11 @@ function buildChartHtml(){
       </div>
 
       <div class="chart-foot-note">
+        <div class="chart-foot-org">
+          <span>العلاقات العامة · نظام إدارة القاعات والمناقشات العلمية</span>
+          <span class="chart-foot-author">(ماجد بن سعيد الزهراني)</span>
+        </div>
         <span>تاريخ إصدار التخطيط: ${dayName(tIso)} · ${greg(tIso)} (${hijri(tIso)})</span>
-        <span>العلاقات العامة · نظام إدارة القاعات والمناقشات العلمية</span>
       </div>
     </div>
   `;
@@ -1898,6 +1900,7 @@ if(qp.get("card")==="1"){
          data=rows;
          try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
          render();
+         if(typeof check==="function") check();
          setSt("متصل ومؤمّن بحسابك الشخصي ✓");
          return;
        }
@@ -1920,6 +1923,7 @@ if(qp.get("card")==="1"){
        data=rows;
        try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
        render();
+       if(typeof check==="function") check();
        setSt("متصل ومؤمّن بحسابك الشخصي ✓");
      }catch(e){
        render();
@@ -2013,7 +2017,8 @@ if(qp.get("card")==="1"){
   }
   setInterval(remind,6e4);
   const LKEY="munaqashat-notified",SKEY="munaqashat-lead";
-  let notified=[];try{notified=JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){}
+  let notified=[],pendingAudioQueue=[];
+  try{notified=JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){}
   try{const l=localStorage.getItem(SKEY);if(l!==null)$("lead").value=l}catch(e){}
   $("lead").onchange=()=>{try{localStorage.setItem(SKEY,$("lead").value)}catch(e){}};
 
@@ -2035,7 +2040,7 @@ if(qp.get("card")==="1"){
 
     let periodWord="";
     if(period==="ص"){
-      periodWord=(hNum>=1 && hNum<12)?" صباحاً":" صباحاً";
+      periodWord=" صباحاً";
     }else{
       if(hNum===12 || (hNum>=1 && hNum<5)) periodWord=" ظهراً";
       else if(hNum>=5 && hNum<7) periodWord=" عصراً";
@@ -2059,7 +2064,6 @@ if(qp.get("card")==="1"){
       if(ctx.state==="suspended"){ctx.resume().catch(()=>{})}
 
       const now=ctx.currentTime+0.05;
-      // نغمة مطار ناعمة بأربع نغمات متدرجة مع صدى خفيف
       const notes=[
         {f:587.33,t:0.00,d:0.55}, // D5
         {f:783.99,t:0.24,d:0.55}, // G5
@@ -2135,7 +2139,7 @@ if(qp.get("card")==="1"){
       const utter=new SpeechSynthesisUtterance(text);
       utter.lang="ar-SA";
       utter.rate=0.92;
-      utter.pitch=0.82; // نبرة أعمق وأهدأ لصوت رجل
+      utter.pitch=0.82;
       utter.volume=1.0;
 
       const assignAndSpeak=()=>{
@@ -2162,29 +2166,52 @@ if(qp.get("card")==="1"){
     playAirportChime(()=>speakArabicMale(spoken));
   }
 
+  function flushPendingAudio(){
+    if(!pendingAudioQueue.length) return;
+    const item=pendingAudioQueue.shift();
+    if(item) playAirportAnnouncement(item);
+  }
+  ["click","keydown","touchstart"].forEach(ev=>{
+    window.addEventListener(ev,flushPendingAudio,{passive:true});
+  });
+
   function beep(){playAirportChime()}
-  function toast(msg){const d=document.createElement("div");d.className="tt";const t=document.createElement("span");t.textContent=msg;const x=document.createElement("button");x.className="sm";x.textContent="إغلاق";x.onclick=()=>d.remove();d.append(t,x);$("toast").append(d)}
   function notify(r,lead){
     const spoken=buildAirportAnnouncementText(r);
-    const msg="✈️ "+spoken+(lead>0?" (بعد "+lead+" دقيقة)":" (الآن)");
-    toast(msg);
-    playAirportAnnouncement(r);
-    try{if("Notification" in window&&Notification.permission==="granted")new Notification("إعلان مناقشة علمية",{body:spoken})}catch(e){}
+    try{
+      playAirportAnnouncement(r);
+    }catch(e){
+      pendingAudioQueue.push(r);
+    }
+    try{
+      if("Notification" in window && Notification.permission==="granted"){
+        new Notification("إعلان مناقشة علمية",{body:spoken});
+      }
+    }catch(e){}
   }
-  function check(){const lead=+$("lead").value,now=Date.now();
-   data.forEach(r=>{if(!r.date||!/\d+:\d+\s*(ص|م)/.test(r.time||""))return;
-    const d=parse(r.date);d.setHours(0,0,0,0);const at=d.getTime()+tmin(r.time)*6e4,trig=at-lead*6e4,k=r.id+"|"+r.date+"|"+r.time+"|"+lead;
-    if(now>=trig&&now<at+5*6e4&&!notified.includes(k)){notified.push(k);try{localStorage.setItem(LKEY,JSON.stringify(notified.slice(-300)))}catch(e){}notify(r,Math.max(0,Math.round((at-now)/6e4)))}})}
+  function check(){
+    const lead=+$("lead").value,now=Date.now();
+    data.forEach(r=>{
+      if(!r.date||!/\d+:\d+\s*(ص|م)/.test(r.time||""))return;
+      const d=parse(r.date);d.setHours(0,0,0,0);
+      const at=d.getTime()+tmin(r.time)*6e4;
+      const trig=at-lead*6e4;
+      const k=r.id+"|"+r.date+"|"+r.time+"|"+lead;
+      if(now>=trig && now<=at+15*6e4 && !notified.includes(k)){
+        notified.push(k);
+        try{localStorage.setItem(LKEY,JSON.stringify(notified.slice(-300)))}catch(e){}
+        notify(r,Math.max(0,Math.round((at-now)/6e4)));
+      }
+    });
+  }
   $("ntf").onclick=async()=>{let p="unsupported";try{if("Notification" in window)p=await Notification.requestPermission()}catch(e){}
-   $("ntfs").textContent=p==="granted"?"إشعارات الكمبيوتر مفعّلة ✓ (أبقِ الصفحة مفتوحة)":"إشعارات الكمبيوتر غير متاحة، سيظهر تنبيه داخل الصفحة مع صوت";
-   toast("تم تفعيل التنبيهات: سأنبّهك بإعلان المطار قبل كل مناقشة طالما الصفحة مفتوحة");beep()};
+   $("ntfs").textContent=p==="granted"?"تم تفعيل نداء المطار وإشعارات الكمبيوتر ✓":"تم تفعيل نداء المطار الصوتي ✓";
+   beep()};
   $("test-chime-btn").onclick=()=>{
     const sample=data[0]||{name:"عبدالله صالح المحبوبي",deg:"ماجستير",time:"1:00 م"};
-    const spoken=buildAirportAnnouncementText(sample);
-    toast("✈️ "+spoken);
     playAirportAnnouncement(sample);
   };
-  setInterval(check,20000);setTimeout(check,1500);
+  setInterval(check,10000);setTimeout(check,1200);
   render();
 }
 </script>
