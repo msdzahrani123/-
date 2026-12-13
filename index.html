@@ -505,7 +505,7 @@ footer strong{color:var(--pri)}
         طباعة الجدول
       </button>
       <button class="sec" id="imp">استيراد من Excel</button><input type="file" id="file" accept=".xlsx,.xls" class="hide"><button class="sec" id="exp">تصدير إلى Excel</button>
-      <select id="lead" style="max-width:165px"><option value="0">تنبيه عند الموعد</option><option value="15" selected>قبل 15 دقيقة</option><option value="30">قبل 30 دقيقة</option><option value="60">قبل ساعة</option></select><button class="sec" id="ntf">تفعيل التنبيهات</button><button class="sec" id="test-chime-btn" type="button" title="تجربة نغمة المطار والنداء الصوتي على آخر حجز مسجل">✈️ تجربة نداء المطار</button><span style="font-size:12.5px;color:var(--mut)" id="ntfs"></span>
+      <select id="lead" style="max-width:165px"><option value="0">تنبيه عند الموعد</option><option value="15" selected>قبل 15 دقيقة</option><option value="30">قبل 30 دقيقة</option><option value="60">قبل ساعة</option></select><button class="sec" id="ntf">تفعيل التنبيهات</button><span style="font-size:12.5px;color:var(--mut)" id="ntfs"></span>
       <span class="cnt" id="cnt"></span>
     </div>
     <div id="cp" class="hide" style="margin-bottom:10px"><div id="cpm" style="color:var(--bad);font-weight:600;margin-bottom:6px"></div><textarea id="cpt" rows="5" dir="ltr" readonly></textarea></div>
@@ -1070,8 +1070,24 @@ async function put(r){
  }
 }
 async function del(r){
- if(col){try{await col.doc(String(r.id)).delete()}catch(e){setSt("تنبيه حذف: تحقق من الجلسة أو الصلاحيات")}}
- else{data=data.filter(d=>d.id!==r.id);persist();render()}}
+ if(r && r.adDeleteUrl){
+   await deleteAdFromImgBB(r.adDeleteUrl);
+ }
+ if(col){
+   try{
+     await col.doc(String(r.id)).delete();
+     if(editId===r.id) clearForm();
+   }catch(e){
+     setSt("تنبيه حذف: تحقق من الجلسة أو الصلاحيات");
+   }
+ }
+ else{
+   data=data.filter(d=>d.id!==r.id);
+   if(editId===r.id) clearForm();
+   persist();
+   render();
+ }
+}
 setSt("محفوظ على هذا الجهاز · صدّر نسخة إلى Excel بشكل دوري");
 function fill(sel,arr,first,extra){sel.textContent="";if(first)sel.add(new Option(first,""));arr.forEach(v=>sel.add(new Option(v,v)));if(extra)sel.add(new Option(extra,"__x"))}
 fill($("dept"),DEPTS,"اختر…");fill($("room"),ROOMS,"اختر…","أخرى (اكتب رقم القاعة)…");fill($("time"),TIMES,"اختر…","أخرى (اكتب الوقت)…");fill($("fdept"),DEPTS,"كل الأقسام");
@@ -1336,7 +1352,23 @@ function render(){
       bAd.title=r.adImg?"عرض باركود صورة الإعلان JPG أو تعديلها أو حذفها":"رفع ملف PDF وتحويله تلقائياً إلى صورة JPG مع باركود";
       bAd.onclick=()=>r.adImg?openAdModal(r):triggerPdfAdUpload(r);
 
-      act.append(b1,bWa,bAd);
+      const bDelCard=el("button","sm del","🗑️ حذف البطاقة");
+      bDelCard.title="حذف هذه البطاقة نهائياً";
+      bDelCard.onclick=()=>{
+        if(bDelCard.dataset.s){del(r)}
+        else{
+          bDelCard.dataset.s=1;
+          bDelCard.textContent="تأكيد حذف البطاقة";
+          setTimeout(()=>{
+            if(bDelCard.isConnected){
+              bDelCard.dataset.s="";
+              bDelCard.textContent="🗑️ حذف البطاقة";
+            }
+          },3000);
+        }
+      };
+
+      act.append(b1,bWa,bAd,bDelCard);
 
       if(r.adImg){
         const bAdEdit=el("button","sm sec","✏️ تعديل الإعلان");
@@ -2017,175 +2049,16 @@ if(qp.get("card")==="1"){
   }
   setInterval(remind,6e4);
   const LKEY="munaqashat-notified",SKEY="munaqashat-lead";
-  let notified=[],pendingAudioQueue=[];
+  let notified=[];
   try{notified=JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){}
   try{const l=localStorage.getItem(SKEY);if(l!==null)$("lead").value=l}catch(e){}
   $("lead").onchange=()=>{try{localStorage.setItem(SKEY,$("lead").value)}catch(e){}};
 
-  /* ===== تنبيه إعلانات المطارات (نغمة موسيقية + صوت رجل عربي + الدرجة والساعة واسم الطالب فقط) ===== */
-  const HOUR_WORDS={1:"الواحدة",2:"الثانية",3:"الثالثة",4:"الرابعة",5:"الخامسة",6:"السادسة",7:"السابعة",8:"الثامنة",9:"التاسعة",10:"العاشرة",11:"الحادية عشرة",12:"الثانية عشرة"};
-  const MIN_WORDS={15:"وربع",30:"والنصف",45:"إلا ربع"};
-
-  function formatSpokenTime(timeStr){
-    const m=/(\d{1,2}):(\d{2})\s*(ص|م)/.exec(String(timeStr||""));
-    if(!m) return String(timeStr||"");
-    const hNum=parseInt(m[1],10);
-    const minNum=parseInt(m[2],10);
-    const period=m[3];
-    const hWord=HOUR_WORDS[hNum]||String(hNum);
-    let minPart="";
-    if(minNum===0) minPart=" تماماً";
-    else if(MIN_WORDS[minNum]) minPart=" "+MIN_WORDS[minNum];
-    else minPart=" و"+minNum+" دقائق";
-
-    let periodWord="";
-    if(period==="ص"){
-      periodWord=" صباحاً";
-    }else{
-      if(hNum===12 || (hNum>=1 && hNum<5)) periodWord=" ظهراً";
-      else if(hNum>=5 && hNum<7) periodWord=" عصراً";
-      else periodWord=" مساءً";
-    }
-    return hWord+minPart+periodWord;
-  }
-
-  function buildAirportAnnouncementText(r){
-    const degTxt=r.deg ? ("درجة "+r.deg) : "مناقشة علمية";
-    const timeTxt=formatSpokenTime(r.time);
-    const studentTxt=r.name||"";
-    return "إعلان مناقشة "+degTxt+" في تمام الساعة "+timeTxt+"، للطالب "+studentTxt;
-  }
-
-  function playAirportChime(onDone){
-    try{
-      const AC=window.AudioContext||window.webkitAudioContext;
-      if(!AC){if(onDone)onDone();return}
-      const ctx=new AC();
-      if(ctx.state==="suspended"){ctx.resume().catch(()=>{})}
-
-      const now=ctx.currentTime+0.05;
-      const notes=[
-        {f:587.33,t:0.00,d:0.55}, // D5
-        {f:783.99,t:0.24,d:0.55}, // G5
-        {f:659.25,t:0.48,d:0.55}, // E5
-        {f:880.00,t:0.72,d:0.85}  // A5
-      ];
-
-      const master=ctx.createGain();
-      master.gain.setValueAtTime(0.28,now);
-      master.connect(ctx.destination);
-
-      const delay=ctx.createDelay(0.6);
-      delay.delayTime.setValueAtTime(0.22,now);
-      const fb=ctx.createGain();
-      fb.gain.setValueAtTime(0.24,now);
-      delay.connect(fb);
-      fb.connect(delay);
-      delay.connect(master);
-
-      notes.forEach(n=>{
-        const osc1=ctx.createOscillator();
-        const osc2=ctx.createOscillator();
-        const g=ctx.createGain();
-
-        osc1.type="sine";
-        osc2.type="triangle";
-        osc1.frequency.setValueAtTime(n.f,now+n.t);
-        osc2.frequency.setValueAtTime(n.f*2,now+n.t);
-
-        const subGain=ctx.createGain();
-        subGain.gain.setValueAtTime(0.14,now+n.t);
-        osc2.connect(subGain);
-        subGain.connect(g);
-
-        osc1.connect(g);
-        g.gain.setValueAtTime(0.0001,now+n.t);
-        g.gain.linearRampToValueAtTime(0.32,now+n.t+0.04);
-        g.gain.exponentialRampToValueAtTime(0.0008,now+n.t+n.d);
-
-        g.connect(master);
-        g.connect(delay);
-
-        osc1.start(now+n.t);
-        osc2.start(now+n.t);
-        osc1.stop(now+n.t+n.d+0.05);
-        osc2.stop(now+n.t+n.d+0.05);
-      });
-
-      setTimeout(()=>{
-        try{ctx.close()}catch(e){}
-        if(onDone) onDone();
-      },1750);
-    }catch(e){
-      if(onDone) onDone();
-    }
-  }
-
-  function pickMaleArabicVoice(voices){
-    const arVoices=(voices||[]).filter(v=>/^ar/i.test(v.lang||""));
-    if(!arVoices.length) return null;
-    const maleHints=/naayf|hamed|tariq|majed|omar|ali|male|man|ذكري|رجل|نايف|حامد|طارق|ماجد/i;
-    const femaleHints=/salma|zeinab|laila|fatima|maryam|hoda|female|woman|سلمى|زينب|ليلى|فاطمة|مريم/i;
-    const maleMatch=arVoices.find(v=>maleHints.test(v.name||"") && !femaleHints.test(v.name||""));
-    if(maleMatch) return maleMatch;
-    const nonFemale=arVoices.find(v=>!femaleHints.test(v.name||""));
-    return nonFemale || arVoices[0];
-  }
-
-  function speakArabicMale(text){
-    try{
-      if(!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance==="undefined") return;
-      window.speechSynthesis.cancel();
-      const utter=new SpeechSynthesisUtterance(text);
-      utter.lang="ar-SA";
-      utter.rate=0.92;
-      utter.pitch=0.82;
-      utter.volume=1.0;
-
-      const assignAndSpeak=()=>{
-        const voices=window.speechSynthesis.getVoices()||[];
-        const v=pickMaleArabicVoice(voices);
-        if(v) utter.voice=v;
-        window.speechSynthesis.speak(utter);
-      };
-
-      if((window.speechSynthesis.getVoices()||[]).length){
-        assignAndSpeak();
-      }else{
-        window.speechSynthesis.onvoiceschanged=()=>{
-          window.speechSynthesis.onvoiceschanged=null;
-          assignAndSpeak();
-        };
-        setTimeout(assignAndSpeak,250);
-      }
-    }catch(e){}
-  }
-
-  function playAirportAnnouncement(r){
-    const spoken=buildAirportAnnouncementText(r);
-    playAirportChime(()=>speakArabicMale(spoken));
-  }
-
-  function flushPendingAudio(){
-    if(!pendingAudioQueue.length) return;
-    const item=pendingAudioQueue.shift();
-    if(item) playAirportAnnouncement(item);
-  }
-  ["click","keydown","touchstart"].forEach(ev=>{
-    window.addEventListener(ev,flushPendingAudio,{passive:true});
-  });
-
-  function beep(){playAirportChime()}
   function notify(r,lead){
-    const spoken=buildAirportAnnouncementText(r);
-    try{
-      playAirportAnnouncement(r);
-    }catch(e){
-      pendingAudioQueue.push(r);
-    }
     try{
       if("Notification" in window && Notification.permission==="granted"){
-        new Notification("إعلان مناقشة علمية",{body:spoken});
+        const bodyTxt="مناقشة ("+r.deg+") للباحث "+r.name+" في "+r.room+" عند الساعة "+r.time+(lead>0?" (بعد "+lead+" دقيقة)":"");
+        new Notification("إشعار مناقشة علمية",{body:bodyTxt});
       }
     }catch(e){}
   }
@@ -2205,12 +2078,7 @@ if(qp.get("card")==="1"){
     });
   }
   $("ntf").onclick=async()=>{let p="unsupported";try{if("Notification" in window)p=await Notification.requestPermission()}catch(e){}
-   $("ntfs").textContent=p==="granted"?"تم تفعيل نداء المطار وإشعارات الكمبيوتر ✓":"تم تفعيل نداء المطار الصوتي ✓";
-   beep()};
-  $("test-chime-btn").onclick=()=>{
-    const sample=data[0]||{name:"عبدالله صالح المحبوبي",deg:"ماجستير",time:"1:00 م"};
-    playAirportAnnouncement(sample);
-  };
+   $("ntfs").textContent=p==="granted"?"تم تفعيل إشعارات سطح المكتب ✓":"تم تفعيل التنبيهات ✓"};
   setInterval(check,10000);setTimeout(check,1200);
   render();
 }
