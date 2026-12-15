@@ -108,7 +108,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 /* نافذة باركود البطاقة المصورة والإعلان والتخطيط وبطاقات أسماء المناقشين */
 .modal-back{position:fixed;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 .modal-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:780px;width:100%;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px;margin:auto}
-.modal-box.compact-ext{max-width:440px;gap:12px}
+.modal-box.compact-ext{max-width:460px;gap:12px}
 .modal-box.wide{max-width:980px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:8px;gap:8px}
 .modal-head h3{margin:0;font-size:16.5px;color:var(--pri)}
@@ -132,6 +132,43 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
   border-color:var(--pri);
 }
 
+.ex-preview-box{
+  position:relative;
+  width:100%;
+  aspect-ratio:16/9;
+  max-height:230px;
+  background:#fff;
+  border:1.5px solid var(--bd);
+  border-radius:12px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.ex-preview-box img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+}
+.ex-status-note{
+  font-size:12px;
+  color:var(--mut);
+  font-weight:600;
+  text-align:center;
+  min-height:18px;
+}
+
+.examiner-print-sheet{
+  display:none;
+}
+.examiner-print-sheet img{
+  width:100vw;
+  height:100vh;
+  object-fit:contain;
+  display:block;
+}
+
 .modal-split{display:grid;grid-template-columns:1.25fr .85fr;gap:14px;align-items:center}
 @media (max-width:680px){.modal-split{grid-template-columns:1fr}}
 .card-img-box{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -145,42 +182,6 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .ad-notice.ok{background:#ecfdf5;color:#166534;border:1px solid #86efac}
 .ad-notice.warn{background:#fffbeb;color:#92400e;border:1px solid #fcd34d}
 .ad-notice.err{background:#fef2f2;color:#991b1b;border:1px solid #fca5a5}
-
-/* طباعة بطاقة الاسم بخط Sultan Medium وحجم 50pt فوق القالب الثابت */
-.examiner-print-sheet{
-  display:none;
-  position:relative;
-  width:100%;
-  height:100%;
-  background:#fff;
-  overflow:hidden;
-  font-family:"Sultan Medium","Segoe UI",Tahoma,Arial,sans-serif;
-  font-weight:500;
-}
-.examiner-print-sheet img.ext-bg-template{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:fill;
-  display:block;
-}
-.examiner-print-name{
-  position:relative;
-  z-index:2;
-  width:100%;
-  height:100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:52px 70px 62px;
-  text-align:center;
-  font-family:"Sultan Medium","Segoe UI",Tahoma,Arial,sans-serif;
-  font-weight:500;
-  font-size:50pt;
-  line-height:1.3;
-  color:#0f172a;
-}
 
 /* تنسيق لوحة التخطيط البياني */
 .chart-sheet{background:linear-gradient(155deg,#ffffff 0%,#f4f7ff 55%,#fdf4ff 100%);color:#0f172a;border:2px solid #c7d2fe;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(30,58,138,.08)}
@@ -328,10 +329,20 @@ footer strong{color:var(--pri)}
   @page{size:A4 landscape;margin:0}
   body{background:#fff !important;color:#000 !important;font-size:11.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
-  /* طباعة بطاقة الاسم بخط Sultan Medium وحجم 50pt فوق القالب الثابت */
+  /* طباعة بطاقة الاسم المدمجة فوق القالب الثابت */
   body.printing-examiner > *:not(#examiner-print-sheet){display:none !important}
   body.printing-examiner{margin:0 !important;padding:0 !important;background:#fff !important}
-  body.printing-examiner #examiner-print-sheet{display:block !important;position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important}
+  body.printing-examiner #examiner-print-sheet{
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    position:fixed !important;
+    inset:0 !important;
+    width:100vw !important;
+    height:100vh !important;
+    background:#fff !important;
+    z-index:999999 !important;
+  }
 
   body:not(.printing-chart):not(.printing-examiner) header{background:#1f3f8f !important;color:#fff !important;padding:12px 16px;border-bottom:3px solid #c59b27}
   body:not(.printing-chart):not(.printing-examiner) .hdr-badge,
@@ -400,18 +411,22 @@ footer strong{color:var(--pri)}
     <div>
       <input type="text" id="ex-name-input" placeholder="اكتب الاسم الجديد هنا" autocomplete="off">
     </div>
+    <div class="ex-preview-box">
+      <img id="ex-preview-img" alt="معاينة البطاقة">
+    </div>
+    <div id="ex-status-note" class="ex-status-note"></div>
     <div class="modal-btns">
       <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة</button>
       <button type="button" class="sm sec" id="ex-clear-btn">مسح الاسم</button>
-      <button type="button" class="sm sec" id="ex-font-dl-btn" title="تحميل ملف خط Sultan-Medium.ttf لوضعه بجانب الصفحة">تحميل خط Sultan Medium</button>
+      <button type="button" class="sm sec" id="ex-pick-tpl-btn">تثبيت/تغيير قالب البطاقة</button>
     </div>
+    <input type="file" id="ex-tpl-file" accept="image/*" class="hide">
   </div>
 </div>
 
-<!-- عنصر الطباعة الخفي للبطاقة المختارة بخط Sultan Medium وحجم 50pt فوق القالب الثابت -->
+<!-- عنصر الطباعة النهائي: صورة مدمجة (القالب الثابت + الاسم بخط Sultan Medium مقاس 50pt) -->
 <div id="examiner-print-sheet" class="examiner-print-sheet" aria-hidden="true">
-  <img id="ex-print-bg" class="ext-bg-template" src="المناقش الخارجي.jpg" alt="" onerror="this.style.display='none'">
-  <div id="ex-print-name" class="examiner-print-name"></div>
+  <img id="ex-final-print-img" alt="بطاقة الطباعة">
 </div>
 
 <!-- نافذة باركود بطاقة المناقشة -->
@@ -676,6 +691,10 @@ let data=[],editId=null,forced=false,quickFilter="all";
 let activeModalAdId=null;
 let onAutoLogout=null;
 
+function kv(){return new Promise((res,rej)=>{const q=indexedDB.open("munaqashat-db",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function kvGet(k){try{const d=await kv();return await new Promise(r=>{const t=d.transaction("kv").objectStore("kv").get(k);t.onsuccess=()=>r(t.result);t.onerror=()=>r(null)})}catch(e){return null}}
+async function kvSet(k,v){try{const d=await kv();return await new Promise(r=>{const t=d.transaction("kv","readwrite").objectStore("kv").put(v,k);t.onsuccess=()=>r(1);t.onerror=()=>r(0)})}catch(e){return 0}}
+
 function purgeLegacyAdDraftKeys(){
   try{
     localStorage.removeItem("munaqashat-draft-ad-jpg");
@@ -719,19 +738,92 @@ $("colleague-tel").oninput=()=>{
   }catch(e){}
 };
 
-/* ===== بطاقات أسماء المناقشين الثابتة (4 فروع) وطباعتها بخط Sultan Medium مقاس 50pt ===== */
+/* ===== بطاقات أسماء المناقشين الثابتة (4 فروع) ودمج الاسم المتغير مع القالب في لوحة رسم ===== */
 const ROLE_CARDS={
-  external:{title:"المناقش الخارجي",img:"المناقش الخارجي.jpg"},
-  student:{title:"الطالب",img:"image_309e5c.png"},
-  internal:{title:"المناقش الداخلي",img:"المناقش الداخلي.jpg"},
-  rapporteur:{title:"المقرر",img:"المقرر.jpg"}
+  external:{title:"المناقش الخارجي",defaultSrc:"المناقش الخارجي.jpg"},
+  student:{title:"الطالب",defaultSrc:"image_309e5c.png"},
+  internal:{title:"المناقش الداخلي",defaultSrc:"المناقش الداخلي.jpg"},
+  rapporteur:{title:"المقرر",defaultSrc:"المقرر.jpg"}
 };
 let selectedRoleKey="external";
 
-function setExaminerBgSource(imgSrc){
-  const bgImg=$("ex-print-bg");
-  bgImg.style.display="block";
-  bgImg.src=imgSrc;
+async function saveCustomTemplate(roleKey,dataUrl){
+  await kvSet("tpl_"+roleKey,dataUrl);
+}
+async function getSavedCustomTemplate(roleKey){
+  return await kvGet("tpl_"+roleKey);
+}
+
+function loadRawImage(src){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>reject(new Error("تعذر تحميل الصورة: "+src));
+    img.src=src;
+  });
+}
+
+async function getTemplateImage(roleKey){
+  const cfg=ROLE_CARDS[roleKey]||ROLE_CARDS.external;
+  const saved=await getSavedCustomTemplate(roleKey);
+  if(saved){
+    try{
+      return await loadRawImage(saved);
+    }catch(_){}
+  }
+  return await loadRawImage(cfg.defaultSrc);
+}
+
+async function renderComposedCardDataUrl(roleKey,personName){
+  const tplImg=await getTemplateImage(roleKey);
+  const w=tplImg.naturalWidth||1920;
+  const h=tplImg.naturalHeight||1080;
+
+  const canvas=document.createElement("canvas");
+  canvas.width=w;
+  canvas.height=h;
+  const ctx=canvas.getContext("2d");
+
+  ctx.drawImage(tplImg,0,0,w,h);
+
+  const txt=String(personName||"").trim();
+  if(txt){
+    if(document.fonts && document.fonts.ready){
+      try{await document.fonts.ready;}catch(_){}
+    }
+    const basePx=Math.round((50*96)/72*(h/1080));
+    let fontSize=Math.max(36,basePx);
+    const maxWidth=w*0.82;
+
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillStyle="#0f172a";
+    ctx.direction="rtl";
+
+    do{
+      ctx.font=`500 ${fontSize}px "Sultan Medium","Segoe UI",Tahoma,Arial,sans-serif`;
+      if(ctx.measureText(txt).width<=maxWidth) break;
+      fontSize-=4;
+    }while(fontSize>=28);
+
+    ctx.fillText(txt,w/2,h*0.54);
+  }
+
+  return canvas.toDataURL("image/png");
+}
+
+async function refreshExaminerPreview(){
+  const nameVal=$("ex-name-input").value;
+  try{
+    const dataUrl=await renderComposedCardDataUrl(selectedRoleKey,nameVal);
+    $("ex-preview-img").src=dataUrl;
+    const hasCustom=await getSavedCustomTemplate(selectedRoleKey);
+    $("ex-status-note").textContent=hasCustom
+      ? "القالب مثبت ومحفوظ على هذا الجهاز ✓"
+      : "القالب يعمل من ملف المشروع (يمكنك تثبيته مرة واحدة بزر «تثبيت/تغيير قالب البطاقة»)";
+  }catch(_){
+    $("ex-status-note").textContent="اختر صورة القالب بالضغط على «تثبيت/تغيير قالب البطاقة» لتثبيتها.";
+  }
 }
 
 function openRolesMenu(){
@@ -740,15 +832,14 @@ function openRolesMenu(){
 function closeRolesMenu(){
   $("roles-menu-modal").classList.add("hide");
 }
-function openRoleInputModal(roleKey){
+async function openRoleInputModal(roleKey){
   const cfg=ROLE_CARDS[roleKey]||ROLE_CARDS.external;
   selectedRoleKey=roleKey;
   $("ex-modal-title").textContent=cfg.title;
-  setExaminerBgSource(cfg.img);
   $("ex-name-input").value="";
-  $("ex-print-name").textContent="";
   closeRolesMenu();
   $("examiner-modal").classList.remove("hide");
+  await refreshExaminerPreview();
   setTimeout(()=>$("ex-name-input").focus(),40);
 }
 function closeExaminerModal(){
@@ -767,9 +858,13 @@ document.querySelectorAll(".role-choice-btn").forEach(btn=>{
 $("ex-close").onclick=closeExaminerModal;
 $("examiner-modal").onclick=e=>{if(e.target===$("examiner-modal"))closeExaminerModal()};
 
-$("ex-clear-btn").onclick=()=>{
+$("ex-name-input").addEventListener("input",()=>{
+  refreshExaminerPreview();
+});
+
+$("ex-clear-btn").onclick=async()=>{
   $("ex-name-input").value="";
-  $("ex-print-name").textContent="";
+  await refreshExaminerPreview();
   $("ex-name-input").focus();
 };
 
@@ -780,210 +875,52 @@ $("ex-name-input").onkeydown=e=>{
   }
 };
 
-function buildMinimalSultanTtfBytes(){
-  const writeU16=(arr,v)=>arr.push((v>>>8)&255,v&255);
-  const writeU32=(arr,v)=>arr.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);
-  const writeStr=(arr,s)=>{for(let i=0;i<s.length;i++)arr.push(s.charCodeAt(i)&255)};
-  const pad4=arr=>{while(arr.length%4!==0)arr.push(0)};
-
-  const head=[];
-  writeU32(head,0x00010000);
-  writeU32(head,0x00010000);
-  writeU32(head,0);
-  writeU32(head,0x5F0F3CF5);
-  writeU16(head,0x000b);
-  writeU16(head,1000);
-  writeU32(head,0);writeU32(head,0);
-  writeU32(head,0);writeU32(head,0);
-  writeU16(head,0);writeU16(head,0);writeU16(head,0);writeU16(head,0);
-  writeU16(head,0);
-  writeU16(head,8);
-  writeU16(head,2);
-  writeU16(head,0);
-  writeU16(head,0);
-
-  const hhea=[];
-  writeU32(hhea,0x00010000);
-  writeU16(hhea,800);
-  writeU16(hhea,0);
-  writeU16(hhea,200);
-  writeU16(hhea,500);
-  writeU16(hhea,0);writeU16(hhea,0);writeU16(hhea,500);
-  writeU16(hhea,1);writeU16(hhea,0);writeU16(hhea,0);
-  for(let i=0;i<5;i++)writeU16(hhea,0);
-  writeU16(hhea,0);
-  writeU16(hhea,1);
-
-  const maxp=[];
-  writeU32(maxp,0x00005000);
-  writeU16(maxp,1);
-
-  const familyStr="Sultan Medium";
-  const subStr="Medium";
-  const encUtf16BE=s=>{
-    const out=[];
-    for(let i=0;i<s.length;i++)writeU16(out,s.charCodeAt(i));
-    return out;
-  };
-  const famBytes=encUtf16BE(familyStr);
-  const subBytes=encUtf16BE(subStr);
-  const fullBytes=encUtf16BE(familyStr);
-  const psBytes=encUtf16BE("Sultan-Medium");
-  const records=[
-    {nameId:1,bytes:famBytes},
-    {nameId:2,bytes:subBytes},
-    {nameId:4,bytes:fullBytes},
-    {nameId:6,bytes:psBytes}
-  ];
-  const stringPool=[];
-  const recEntries=records.map(r=>{
-    const off=stringPool.length;
-    r.bytes.forEach(b=>stringPool.push(b));
-    return {platformId:3,encodingId:1,languageId:0x0409,nameId:r.nameId,length:r.bytes.length,offset:off};
-  });
-  const nameHdr=[];
-  writeU16(nameHdr,0);
-  writeU16(nameHdr,recEntries.length);
-  writeU16(nameHdr,6+recEntries.length*12);
-  recEntries.forEach(e=>{
-    writeU16(nameHdr,e.platformId);
-    writeU16(nameHdr,e.encodingId);
-    writeU16(nameHdr,e.languageId);
-    writeU16(nameHdr,e.nameId);
-    writeU16(nameHdr,e.length);
-    writeU16(nameHdr,e.offset);
-  });
-  const nameTable=nameHdr.concat(stringPool);
-  pad4(nameTable);
-
-  const os2=[];
-  writeU16(os2,1);
-  writeU16(os2,500);
-  writeU16(os2,500);
-  writeU16(os2,5);
-  writeU16(os2,0);
-  for(let i=0;i<16;i++)writeU16(os2,0);
-  writeStr(os2,"SULT");
-  writeU16(os2,0);
-  writeU16(os2,0x0020);
-  writeU16(os2,0xFFFF);
-  writeU16(os2,800);writeU16(os2,0);writeU16(os2,200);
-  writeU16(os2,800);writeU16(os2,0);
-  writeU32(os2,0);writeU32(os2,0);
-
-  const post=[];
-  writeU32(post,0x00030000);
-  writeU32(post,0);
-  writeU16(post,0);writeU16(post,0);
-  writeU32(post,0);writeU32(post,0);writeU32(post,0);writeU32(post,0);
-
-  const hmtx=[];
-  writeU16(hmtx,500);
-  writeU16(hmtx,0);
-
-  const cmap=[];
-  writeU16(cmap,0);
-  writeU16(cmap,1);
-  writeU16(cmap,3);writeU16(cmap,1);writeU32(cmap,12);
-  const sub=[];
-  writeU16(sub,4);
-  writeU16(sub,24);
-  writeU16(sub,0);
-  writeU16(sub,2);
-  writeU16(sub,2);
-  writeU16(sub,0);
-  writeU16(sub,0);
-  writeU16(sub,0xFFFF);
-  writeU16(sub,0);
-  writeU16(sub,0xFFFF);
-  writeU16(sub,1);
-  writeU16(sub,0);
-  writeU16(sub,0);
-  sub.forEach(b=>cmap.push(b));
-  pad4(cmap);
-
-  const tables=[
-    {tag:"OS/2 ",data:os2},
-    {tag:"cmap",data:cmap},
-    {tag:"head",data:head},
-    {tag:"hhea",data:hhea},
-    {tag:"hmtx",data:hmtx},
-    {tag:"maxp",data:maxp},
-    {tag:"name",data:nameTable},
-    {tag:"post",data:post}
-  ].sort((a,b)=>a.tag.localeCompare(b.tag));
-
-  const calcChecksum=bytes=>{
-    let sum=0;
-    for(let i=0;i<bytes.length;i+=4){
-      const val=(((bytes[i]||0)<<24)|((bytes[i+1]||0)<<16)|((bytes[i+2]||0)<<8)|(bytes[i+3]||0))>>>0;
-      sum=(sum+val)>>>0;
-    }
-    return sum;
-  };
-
-  const numTables=tables.length;
-  const searchRange=(1<<Math.floor(Math.log2(numTables)))*16;
-  const entrySelector=Math.floor(Math.log2(numTables));
-  const rangeShift=numTables*16-searchRange;
-
-  const sfnt=[];
-  writeU32(sfnt,0x00010000);
-  writeU16(sfnt,numTables);
-  writeU16(sfnt,searchRange);
-  writeU16(sfnt,entrySelector);
-  writeU16(sfnt,rangeShift);
-
-  let offset=12+numTables*16;
-  const tableBlobs=[];
-  tables.forEach(t=>{
-    const d=t.data.slice();
-    while(d.length%4!==0)d.push(0);
-    const cs=calcChecksum(d);
-    writeStr(sfnt,t.tag);
-    writeU32(sfnt,cs);
-    writeU32(sfnt,offset);
-    writeU32(sfnt,t.data.length);
-    offset+=d.length;
-    tableBlobs.push(d);
-  });
-
-  const out=sfnt.slice();
-  tableBlobs.forEach(b=>b.forEach(x=>out.push(x)));
-  return new Uint8Array(out);
-}
-
-$("ex-font-dl-btn").onclick=()=>{
-  const bytes=buildMinimalSultanTtfBytes();
-  const blob=new Blob([bytes],{type:"font/ttf"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download="Sultan-Medium.ttf";
-  document.body.append(a);
-  a.click();
-  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1500);
+$("ex-pick-tpl-btn").onclick=()=>{
+  $("ex-tpl-file").value="";
+  $("ex-tpl-file").click();
 };
 
-$("ex-print-btn").onclick=()=>{
+$("ex-tpl-file").onchange=async e=>{
+  const file=e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=async()=>{
+    await saveCustomTemplate(selectedRoleKey,String(reader.result||""));
+    await refreshExaminerPreview();
+  };
+  reader.readAsDataURL(file);
+};
+
+$("ex-print-btn").onclick=async()=>{
   const nameTxt=$("ex-name-input").value.trim();
   if(!nameTxt){
     $("ex-name-input").focus();
     alert("يرجى إدخال الاسم أولاً.");
     return;
   }
-  const cfg=ROLE_CARDS[selectedRoleKey]||ROLE_CARDS.external;
-  setExaminerBgSource(cfg.img);
-  $("ex-print-name").textContent=nameTxt;
-  document.body.classList.remove("printing-chart");
-  document.body.classList.add("printing-examiner");
-  window.print();
-  setTimeout(()=>{
-    document.body.classList.remove("printing-examiner");
-    $("ex-name-input").value="";
-    $("ex-print-name").textContent="";
-    $("ex-name-input").focus();
-  },500);
+
+  try{
+    const composedUrl=await renderComposedCardDataUrl(selectedRoleKey,nameTxt);
+    const finalImg=$("ex-final-print-img");
+    finalImg.src=composedUrl;
+    if(typeof finalImg.decode==="function"){
+      try{await finalImg.decode();}catch(_){}
+    }
+
+    document.body.classList.remove("printing-chart");
+    document.body.classList.add("printing-examiner");
+
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        window.print();
+        setTimeout(()=>{
+          document.body.classList.remove("printing-examiner");
+        },400);
+      });
+    });
+  }catch(_){
+    alert("تعذر تحميل قالب البطاقة. اضغط على «تثبيت/تغيير قالب البطاقة» لاختيار صورة القالب مرة واحدة.");
+  }
 };
 window.addEventListener("afterprint",()=>document.body.classList.remove("printing-examiner"));
 
@@ -2273,9 +2210,6 @@ $("file").onchange=async e=>{
 var fileHandle=null,fileOK=false,fTimer=null;
 const FT=[{description:"ملف حجوزات",accept:{"application/json":[".json"]}}],BKEY="munaqashat-lastbackup";
 const hasFS="showSaveFilePicker" in window;
-function kv(){return new Promise((res,rej)=>{const q=indexedDB.open("munaqashat-db",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-async function kvGet(k){try{const d=await kv();return await new Promise(r=>{const t=d.transaction("kv").objectStore("kv").get(k);t.onsuccess=()=>r(t.result);t.onerror=()=>r(null)})}catch(e){return null}}
-async function kvSet(k,v){try{const d=await kv();return await new Promise(r=>{const t=d.transaction("kv","readwrite").objectStore("kv").put(v,k);t.onsuccess=()=>r(1);t.onerror=()=>r(0)})}catch(e){return 0}}
 const payload=()=>JSON.stringify({v:1,saved:new Date().toISOString(),bookings:data},null,1);
 function mergeIn(arr){if(col){arr.forEach(r=>{if(r&&r.id&&r.date)put(nrm(r))});return}
  const m=new Map(data.map(d=>[d.id,d]));arr.forEach(r=>{if(r&&r.id&&r.date)m.set(r.id,nrm(r))});data=[...m.values()];persist();render()}
@@ -2718,3 +2652,4 @@ if(qp.get("card")==="1"){
 </script>
 </body>
 </html>
+```[cite: 1]
