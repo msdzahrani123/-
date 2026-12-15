@@ -447,10 +447,10 @@ footer strong{color:var(--pri)}
     <div class="ex-controls-grid">
       <div class="ex-ctrl-item">
         <div class="ex-ctrl-top">
-          <label for="ex-font-size" style="margin:0">حجم الخط</label>
+          <label for="ex-font-size" style="margin:0">حجم الخط (حتى 200px)</label>
           <span class="ex-ctrl-val" id="ex-font-size-val">67px</span>
         </div>
-        <input type="range" id="ex-font-size" min="28" max="130" value="67">
+        <input type="range" id="ex-font-size" min="28" max="200" value="67">
       </div>
       <div class="ex-ctrl-item">
         <label for="ex-text-dir" style="margin:0">اتجاه النص</label>
@@ -756,10 +756,10 @@ footer strong{color:var(--pri)}
           </div>
           <div>
             <div class="ex-ctrl-top">
-              <label for="sb-font" style="margin:0">حجم الخط</label>
+              <label for="sb-font" style="margin:0">حجم الخط (حتى 200px)</label>
               <span class="ex-ctrl-val" id="sb-font-val">67px</span>
             </div>
-            <input type="range" id="sb-font" min="28" max="130" value="67">
+            <input type="range" id="sb-font" min="28" max="200" value="67">
           </div>
           <div>
             <div class="ex-ctrl-top">
@@ -933,7 +933,6 @@ function resetExaminerStyleState(){
 }
 
 async function renderComposedCardDataUrl(roleKey,personName,opts={}){
-  const cfg=ROLE_CARDS[roleKey]||ROLE_CARDS.external;
   const {img:tplImg,fromSaved}=await getTemplateImage(roleKey);
   const w=tplImg && tplImg.naturalWidth ? tplImg.naturalWidth : 1920;
   const h=tplImg && tplImg.naturalHeight ? tplImg.naturalHeight : 1080;
@@ -946,12 +945,16 @@ async function renderComposedCardDataUrl(roleKey,personName,opts={}){
   ctx.fillStyle="#ffffff";
   ctx.fillRect(0,0,w,h);
 
+  const scaleH=h/1080;
+  // رفع القالب بمقدار 1 سم للأعلى (~37.8px على مقياس 1080px)
+  const lift1CmPx=Math.round(37.795*scaleH);
+
   if(tplImg){
-    ctx.drawImage(tplImg,0,0,w,h);
+    ctx.drawImage(tplImg,0,-lift1CmPx,w,h);
   }else{
     ctx.strokeStyle="#cbd5e1";
     ctx.lineWidth=Math.max(4,Math.round(w*0.004));
-    ctx.strokeRect(w*0.03,h*0.04,w*0.94,h*0.92);
+    ctx.strokeRect(w*0.03,h*0.04-lift1CmPx,w*0.94,h*0.92);
   }
 
   const txt=String(personName||"").trim();
@@ -960,10 +963,10 @@ async function renderComposedCardDataUrl(roleKey,personName,opts={}){
       try{await document.fonts.ready;}catch(_){}
     }
 
-    const scaleH=h/1080;
-    const basePx=opts.fontSize ? Number(opts.fontSize) : Math.round((50*96)/72);
-    let fontSize=Math.max(24,Math.round(basePx*scaleH));
-    const maxWidth=w*0.84;
+    const rawBasePx=opts.fontSize ? Number(opts.fontSize) : Math.round((50*96)/72);
+    const clampedBasePx=Math.min(200,Math.max(20,rawBasePx));
+    let fontSize=Math.max(20,Math.round(clampedBasePx*scaleH));
+    const maxWidth=w*0.92;
     const dirMode=opts.textDir || "rtl";
     const offX=(Number(opts.offsetX)||0)*scaleH;
     const offY=(Number(opts.offsetY)||0)*scaleH;
@@ -978,18 +981,14 @@ async function renderComposedCardDataUrl(roleKey,personName,opts={}){
       ctx.direction=dirMode;
     }
 
-    // قياس حجم المرجع ("المناقش الخارجي") لضمان الاتساق
-    ctx.font=`500 ${fontSize}px "Sultan Medium","Segoe UI",Tahoma,Arial,sans-serif`;
-    const refWidth=ctx.measureText(cfg.title).width;
-
     do{
       ctx.font=`500 ${fontSize}px "Sultan Medium","Segoe UI",Tahoma,Arial,sans-serif`;
       const curW=ctx.measureText(txt).width;
-      if(curW<=maxWidth && (!opts.clampToRef || curW<=Math.max(maxWidth,refWidth*1.4))) break;
+      if(curW<=maxWidth) break;
       fontSize-=4;
-    }while(fontSize>=24);
+    }while(fontSize>=20);
 
-    ctx.fillText(txt,(w/2)+offX,(h*0.54)+offY);
+    ctx.fillText(txt,(w/2)+offX,(h*0.54)-lift1CmPx+offY);
   }
 
   return {
@@ -1007,7 +1006,7 @@ async function refreshExaminerPreview(){
   $("ex-preview-img").src=res.dataUrl;
 
   if(res.fromSaved){
-    $("ex-status-note").textContent="القالب مثبت وجاهز للطباعة مع أي اسم ✓";
+    $("ex-status-note").textContent="القالب مثبت ومرفوع 1 سم وجاهز للطباعة ✓";
   }else if(res.hasTemplate){
     $("ex-status-note").textContent="القالب محمّل من ملف الصورة — اضغط «تثبيت قالب البطاقة» لحفظه دائماً على الجهاز";
   }else{
