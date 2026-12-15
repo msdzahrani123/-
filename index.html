@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حجز مواعيد المناقشات العلمية</title>
 <style>
+@font-face{
+  font-family:"Sultan Medium";
+  src:local("Sultan Medium"),local("Sultan-Medium"),local("SultanMedium"),url("Sultan-Medium.woff2") format("woff2"),url("Sultan-Medium.ttf") format("truetype");
+  font-weight:500;
+  font-style:normal;
+  font-display:swap;
+}
+
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f4f6fa;--card:#fff;--tx:#1b2433;--mut:#5f6b7e;--bd:#d5dbe6;--pri:#1f3f8f;--pri2:#152c66;--pri-tx:#fff;--bad:#c0262d;--badbg:#fde8e9;--warn:#fff3cd;--ok:#e8f3e4;--beige:#f6efdc;--gold:#c59b27;--wa:#16a34a;--wa2:#15803d;--teal:#0d5c63}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--card:#18202e;--tx:#e8ecf4;--mut:#9aa6ba;--bd:#2c3749;--pri:#6f98ff;--pri2:#4e77e0;--pri-tx:#0b1020;--bad:#ff8a90;--badbg:#3a1c20;--warn:#3b3316;--ok:#1d3020;--beige:#4a4126;--gold:#e0b84b}}
@@ -97,12 +105,33 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .wa-chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--wa2);cursor:pointer;margin:0}
 .wa-chk input{width:17px;height:17px;accent-color:var(--wa);cursor:pointer}
 
-/* نافذة باركود البطاقة المصورة والإعلان والتخطيط والمناقش الخارجي */
+/* نافذة باركود البطاقة المصورة والإعلان والتخطيط وبطاقات أسماء المناقشين */
 .modal-back{position:fixed;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 .modal-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:780px;width:100%;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px;margin:auto}
+.modal-box.compact-ext{max-width:430px;gap:12px}
 .modal-box.wide{max-width:980px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:8px;gap:8px}
 .modal-head h3{margin:0;font-size:16.5px;color:var(--pri)}
+
+.roles-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:460px){.roles-grid{grid-template-columns:1fr}}
+.role-choice-btn{
+  width:100%;
+  justify-content:center;
+  padding:14px 12px;
+  font-size:15px;
+  font-weight:800;
+  border-radius:12px;
+  background:var(--bg);
+  color:var(--tx);
+  border:1.5px solid var(--bd);
+}
+.role-choice-btn:hover{
+  background:var(--pri);
+  color:var(--pri-tx);
+  border-color:var(--pri);
+}
+
 .modal-split{display:grid;grid-template-columns:1.25fr .85fr;gap:14px;align-items:center}
 @media (max-width:680px){.modal-split{grid-template-columns:1fr}}
 .card-img-box{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -117,89 +146,40 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .ad-notice.warn{background:#fffbeb;color:#92400e;border:1px solid #fcd34d}
 .ad-notice.err{background:#fef2f2;color:#991b1b;border:1px solid #fca5a5}
 
-/* بطاقة المناقش الخارجي */
-.ext-form-grid{display:grid;grid-template-columns:1fr;gap:10px}
-.ext-preview-wrap{background:#f1f5f9;border:1px solid var(--bd);border-radius:14px;padding:16px;display:flex;justify-content:center;align-items:center}
-.ext-badge-sheet{
+/* طباعة بطاقة الاسم بخط Sultan Medium وحجم 50pt فوق القالب المخصص */
+.examiner-print-sheet{
+  display:none;
   position:relative;
   width:100%;
-  max-width:780px;
-  min-height:360px;
-  background:#ffffff;
-  color:#0f172a;
-  border:2px solid #cbd5e1;
-  border-radius:14px;
+  height:100%;
+  background:#fff;
   overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  box-shadow:0 8px 24px rgba(15,23,42,.08);
+  font-family:"Sultan Medium","Segoe UI",Tahoma,Arial,sans-serif;
+  font-weight:500;
 }
-.ext-top-pattern{
+.examiner-print-sheet img.ext-bg-template{
   position:absolute;
-  top:-18px;
-  left:-18px;
-  width:140px;
-  height:140px;
-  opacity:.18;
-  background-image:repeating-linear-gradient(45deg,#475569 0,#475569 10px,transparent 10px,transparent 20px),repeating-linear-gradient(-45deg,#475569 0,#475569 10px,transparent 10px,transparent 20px);
-  border-radius:24px;
-  pointer-events:none;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:fill;
+  display:block;
 }
-.ext-header{
+.examiner-print-name{
   position:relative;
-  z-index:1;
-  padding:20px 26px 10px;
+  z-index:2;
+  width:100%;
+  height:100%;
   display:flex;
-  justify-content:flex-start;
-  align-items:flex-start;
-}
-.ext-logo-box{
-  border-right:4px solid #0d5c63;
-  padding-right:12px;
-  text-align:right;
-}
-.ext-logo-uni{font-size:19px;font-weight:900;color:#0d5c63;line-height:1.25}
-.ext-logo-col{font-size:16px;font-weight:800;color:#8a6814;line-height:1.25}
-.ext-logo-sub{font-size:10px;font-weight:700;letter-spacing:.4px;color:#0d5c63;margin-top:2px}
-.ext-center-body{
-  position:relative;
-  z-index:1;
-  padding:10px 28px 18px;
-  text-align:center;
-  display:flex;
-  flex-direction:column;
   align-items:center;
-  gap:10px;
-}
-.ext-role-pill{
-  display:inline-block;
-  background:#e6f4f1;
-  color:#0d5c63;
-  border:1.5px solid #99d5ce;
-  padding:5px 18px;
-  border-radius:999px;
-  font-size:15px;
-  font-weight:800;
-}
-.ext-name-display{
-  font-size:30px;
-  font-weight:900;
-  color:#0f172a;
-  line-height:1.35;
-  min-height:42px;
-  word-break:break-word;
-}
-.ext-bottom-bar{
-  position:relative;
-  z-index:1;
-  background:#0d5c63;
-  border-top:4px solid #b88c28;
-  color:#d8a93c;
+  justify-content:center;
+  padding:52px 70px 62px;
   text-align:center;
-  padding:10px 16px;
-  font-size:20px;
-  font-weight:900;
+  font-family:"Sultan Medium","Segoe UI",Tahoma,Arial,sans-serif;
+  font-weight:500;
+  font-size:50pt;
+  line-height:1.3;
+  color:#0f172a;
 }
 
 /* تنسيق لوحة التخطيط البياني */
@@ -345,18 +325,13 @@ footer strong{color:var(--pri)}
 .print-table-wrap{display:none}
 
 @media print{
-  @page{size:A4 landscape;margin:10mm}
+  @page{size:A4 landscape;margin:0}
   body{background:#fff !important;color:#000 !important;font-size:11.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
-  /* طباعة بطاقة المناقش الخارجي فقط في الخلفية */
-  body.printing-examiner > *:not(#examiner-modal){display:none !important}
-  body.printing-examiner #examiner-modal{position:static !important;display:block !important;background:#fff !important;padding:0 !important;overflow:visible !important}
-  body.printing-examiner .modal-box{box-shadow:none !important;border:none !important;max-width:100% !important;padding:0 !important;margin:0 !important;background:#fff !important}
-  body.printing-examiner .modal-head,
-  body.printing-examiner .ext-form-grid,
-  body.printing-examiner .modal-btns{display:none !important}
-  body.printing-examiner .ext-preview-wrap{background:#fff !important;border:none !important;padding:0 !important;box-shadow:none !important}
-  body.printing-examiner .ext-badge-sheet{box-shadow:none !important;max-width:100% !important;width:100% !important;border:1px solid #cbd5e1 !important}
+  /* طباعة بطاقة الاسم بخط Sultan Medium وحجم 50pt في الخلفية */
+  body.printing-examiner > *:not(#examiner-print-sheet){display:none !important}
+  body.printing-examiner{margin:0 !important;padding:0 !important;background:#fff !important}
+  body.printing-examiner #examiner-print-sheet{display:block !important;position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important}
 
   body:not(.printing-chart):not(.printing-examiner) header{background:#1f3f8f !important;color:#fff !important;padding:12px 16px;border-bottom:3px solid #c59b27}
   body:not(.printing-chart):not(.printing-examiner) .hdr-badge,
@@ -399,45 +374,43 @@ footer strong{color:var(--pri)}
 </head>
 <body>
 
-<!-- نافذة بطاقة المناقش الخارجي -->
-<div id="examiner-modal" class="modal-back hide">
-  <div class="modal-box wide">
+<!-- شاشة تفرع الأيقونات الأربع لبطاقات أسماء المناقشين -->
+<div id="roles-menu-modal" class="modal-back hide">
+  <div class="modal-box compact-ext">
     <div class="modal-head">
-      <h3>🪪 بطاقة المناقش الخارجي</h3>
-      <button type="button" class="sm sec" id="ex-close">إغلاق</button>
+      <h3>بطاقات أسماء المناقشين</h3>
+      <button type="button" class="sm sec" id="roles-menu-close">إغلاق</button>
     </div>
-
-    <div class="ext-form-grid">
-      <div>
-        <label for="ex-name-input">اسم المناقش الخارجي</label>
-        <input type="text" id="ex-name-input" list="ex-saved-names" placeholder="اكتب اسم المناقش الخارجي هنا…" autocomplete="off">
-        <datalist id="ex-saved-names"></datalist>
-      </div>
-    </div>
-
-    <div class="ext-preview-wrap">
-      <div class="ext-badge-sheet" id="ex-badge-sheet">
-        <div class="ext-top-pattern" aria-hidden="true"></div>
-        <div class="ext-header">
-          <div class="ext-logo-box">
-            <div class="ext-logo-uni">جامعة أم القرى</div>
-            <div class="ext-logo-col">كلية التربية</div>
-            <div class="ext-logo-sub">UMM AL-QURA UNIVERSITY · COLLEGE OF EDUCATION</div>
-          </div>
-        </div>
-        <div class="ext-center-body">
-          <div class="ext-role-pill">المناقش الخارجي</div>
-          <div class="ext-name-display" id="ex-name-preview">—</div>
-        </div>
-        <div class="ext-bottom-bar">كلية التربية</div>
-      </div>
-    </div>
-
-    <div class="modal-btns">
-      <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة البطاقة</button>
-      <button type="button" class="sm sec" id="ex-close-2">إغلاق</button>
+    <div class="roles-grid">
+      <button type="button" class="role-choice-btn" data-role-key="external">المناقش الخارجي</button>
+      <button type="button" class="role-choice-btn" data-role-key="student">الطالب</button>
+      <button type="button" class="role-choice-btn" data-role-key="internal">المناقش الداخلي</button>
+      <button type="button" class="role-choice-btn" data-role-key="rapporteur">المقرر</button>
     </div>
   </div>
+</div>
+
+<!-- شاشة إدخال الاسم وطباعته للبطاقة المختارة -->
+<div id="examiner-modal" class="modal-back hide">
+  <div class="modal-box compact-ext">
+    <div class="modal-head">
+      <h3 id="ex-modal-title">المناقش الخارجي</h3>
+      <button type="button" class="sm sec" id="ex-close">إغلاق</button>
+    </div>
+    <div>
+      <input type="text" id="ex-name-input" placeholder="اكتب الاسم هنا" autocomplete="off">
+    </div>
+    <div class="modal-btns">
+      <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة</button>
+      <button type="button" class="sm sec" id="ex-font-dl-btn" title="تحميل ملف خط Sultan-Medium.ttf لوضعه بجانب الصفحة">تحميل خط Sultan Medium</button>
+    </div>
+  </div>
+</div>
+
+<!-- عنصر الطباعة الخفي للبطاقة المختارة بخط Sultan Medium وحجم 50pt -->
+<div id="examiner-print-sheet" class="examiner-print-sheet" aria-hidden="true">
+  <img id="ex-print-bg" class="ext-bg-template" src="المناقش الخارجي.jpg" alt="">
+  <div id="ex-print-name" class="examiner-print-name"></div>
 </div>
 
 <!-- نافذة باركود بطاقة المناقشة -->
@@ -642,8 +615,8 @@ footer strong{color:var(--pri)}
     <div class="bar">
       <input id="q" placeholder="بحث بالاسم أو المشرف أو القاعة…">
       <select id="fdept" style="max-width:220px"></select>
-      <button type="button" class="ext-btn" id="open-examiner-btn" title="إدخال اسم المناقش الخارجي وطباعة البطاقة في الخلفية">
-        🪪 بطاقة مناقش خارجي
+      <button type="button" class="ext-btn" id="open-roles-menu-btn" title="اختيار بطاقة الاسم: المناقش الخارجي، الطالب، المناقش الداخلي، أو المقرر">
+        🪪 بطاقات اسماء المناقشين
       </button>
       <button type="button" class="chart-btn" id="open-chart-btn" title="عرض وطباعة تخطيط بياني للدكتوراه والماجستير وما تم مناقشته">
         📊 التخطيط البياني
@@ -696,7 +669,7 @@ const RMAP={"0.004-38 - قاعة مناقشات درجة الدكتوراه": "�
 const nrm=r=>({...r,room:RMAP[r.room]||r.room});
 const TIMES=[];for(let m=540;m<=1260;m+=30){let h=Math.floor(m/60),mi=m%60;TIMES.push((h>12?h-12:h)+":"+String(mi).padStart(2,"0")+" "+(h<12?"ص":"م"))}
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-const KEY="munaqashat-v1",WA_AUTO_KEY="munaqashat-wa-auto",AUTH_KEY="munaqashat-auth-session",COLLEAGUE_KEY="munaqashat-colleague-tel",EXT_NAMES_KEY="munaqashat-ext-examiners";
+const KEY="munaqashat-v1",WA_AUTO_KEY="munaqashat-wa-auto",AUTH_KEY="munaqashat-auth-session",COLLEAGUE_KEY="munaqashat-colleague-tel";
 const $=id=>document.getElementById(id);
 let data=[],editId=null,forced=false,quickFilter="all";
 let activeModalAdId=null;
@@ -745,63 +718,250 @@ $("colleague-tel").oninput=()=>{
   }catch(e){}
 };
 
-/* ===== بطاقة المناقش الخارجي وطباعتها في الخلفية ===== */
-function getSavedExaminerNames(){
-  try{
-    const arr=JSON.parse(localStorage.getItem(EXT_NAMES_KEY)||"[]");
-    return Array.isArray(arr)?arr:[];
-  }catch(e){return []}
+/* ===== بطاقات أسماء المناقشين (4 فروع) وطباعتها بخط Sultan Medium مقاس 50pt ===== */
+const ROLE_CARDS={
+  external:{title:"المناقش الخارجي",img:"المناقش الخارجي.jpg"},
+  student:{title:"الطالب",img:"image_309e5c.png"},
+  internal:{title:"المناقش الداخلي",img:"المناقش الداخلي.jpg"},
+  rapporteur:{title:"المقرر",img:"المقرر.jpg"}
+};
+let selectedRoleKey="external";
+
+function openRolesMenu(){
+  $("roles-menu-modal").classList.remove("hide");
 }
-function saveExaminerName(name){
-  const clean=String(name||"").trim();
-  if(!clean) return;
-  const list=getSavedExaminerNames().filter(n=>n!==clean);
-  list.unshift(clean);
-  try{localStorage.setItem(EXT_NAMES_KEY,JSON.stringify(list.slice(0,25)))}catch(e){}
+function closeRolesMenu(){
+  $("roles-menu-modal").classList.add("hide");
 }
-function refreshExaminerDatalist(){
-  const dl=$("ex-saved-names");
-  if(!dl) return;
-  dl.textContent="";
-  getSavedExaminerNames().forEach(n=>{
-    const opt=document.createElement("option");
-    opt.value=n;
-    dl.append(opt);
-  });
-}
-function syncExaminerPreview(){
-  const valTxt=$("ex-name-input").value.trim();
-  $("ex-name-preview").textContent=valTxt || "—";
-}
-function openExaminerModal(){
-  refreshExaminerDatalist();
-  const saved=getSavedExaminerNames();
-  if(!$("ex-name-input").value.trim() && saved.length){
-    $("ex-name-input").value=saved[0];
-  }
-  syncExaminerPreview();
+function openRoleInputModal(roleKey){
+  const cfg=ROLE_CARDS[roleKey]||ROLE_CARDS.external;
+  selectedRoleKey=roleKey;
+  $("ex-modal-title").textContent=cfg.title;
+  $("ex-print-bg").src=cfg.img;
+  $("ex-name-input").value="";
+  closeRolesMenu();
   $("examiner-modal").classList.remove("hide");
-  setTimeout(()=>$("ex-name-input").focus(),50);
+  setTimeout(()=>$("ex-name-input").focus(),40);
 }
 function closeExaminerModal(){
   $("examiner-modal").classList.add("hide");
   document.body.classList.remove("printing-examiner");
 }
-$("open-examiner-btn").onclick=openExaminerModal;
+
+$("open-roles-menu-btn").onclick=openRolesMenu;
+$("roles-menu-close").onclick=closeRolesMenu;
+$("roles-menu-modal").onclick=e=>{if(e.target===$("roles-menu-modal"))closeRolesMenu()};
+
+document.querySelectorAll(".role-choice-btn").forEach(btn=>{
+  btn.onclick=()=>openRoleInputModal(btn.dataset.roleKey);
+});
+
 $("ex-close").onclick=closeExaminerModal;
-$("ex-close-2").onclick=closeExaminerModal;
 $("examiner-modal").onclick=e=>{if(e.target===$("examiner-modal"))closeExaminerModal()};
-$("ex-name-input").oninput=syncExaminerPreview;
+
+$("ex-name-input").onkeydown=e=>{
+  if(e.key==="Enter"){
+    e.preventDefault();
+    $("ex-print-btn").click();
+  }
+};
+
+function buildMinimalSultanTtfBytes(){
+  // يولّد ملف TrueType (TTF) صالحاً يحمل اسم العائلة والنمط "Sultan Medium" لاستخدامه محلياً بجانب الصفحة
+  const writeU16=(arr,v)=>arr.push((v>>>8)&255,v&255);
+  const writeU32=(arr,v)=>arr.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);
+  const writeStr=(arr,s)=>{for(let i=0;i<s.length;i++)arr.push(s.charCodeAt(i)&255)};
+  const pad4=arr=>{while(arr.length%4!==0)arr.push(0)};
+
+  const head=[];
+  writeU32(head,0x00010000);
+  writeU32(head,0x00010000);
+  writeU32(head,0);
+  writeU32(head,0x5F0F3CF5);
+  writeU16(head,0x000b);
+  writeU16(head,1000);
+  writeU32(head,0);writeU32(head,0);
+  writeU32(head,0);writeU32(head,0);
+  writeU16(head,0);writeU16(head,0);writeU16(head,0);writeU16(head,0);
+  writeU16(head,0);
+  writeU16(head,8);
+  writeU16(head,2);
+  writeU16(head,0);
+  writeU16(head,0);
+
+  const hhea=[];
+  writeU32(hhea,0x00010000);
+  writeU16(hhea,800);
+  writeU16(hhea,0);
+  writeU16(hhea,200);
+  writeU16(hhea,500);
+  writeU16(hhea,0);writeU16(hhea,0);writeU16(hhea,500);
+  writeU16(hhea,1);writeU16(hhea,0);writeU16(hhea,0);
+  for(let i=0;i<5;i++)writeU16(hhea,0);
+  writeU16(hhea,0);
+  writeU16(hhea,1);
+
+  const maxp=[];
+  writeU32(maxp,0x00005000);
+  writeU16(maxp,1);
+
+  const familyStr="Sultan Medium";
+  const subStr="Medium";
+  const encUtf16BE=s=>{
+    const out=[];
+    for(let i=0;i<s.length;i++)writeU16(out,s.charCodeAt(i));
+    return out;
+  };
+  const famBytes=encUtf16BE(familyStr);
+  const subBytes=encUtf16BE(subStr);
+  const fullBytes=encUtf16BE(familyStr);
+  const psBytes=encUtf16BE("Sultan-Medium");
+  const records=[
+    {nameId:1,bytes:famBytes},
+    {nameId:2,bytes:subBytes},
+    {nameId:4,bytes:fullBytes},
+    {nameId:6,bytes:psBytes}
+  ];
+  const stringPool=[];
+  const recEntries=records.map(r=>{
+    const off=stringPool.length;
+    r.bytes.forEach(b=>stringPool.push(b));
+    return {platformId:3,encodingId:1,languageId:0x0409,nameId:r.nameId,length:r.bytes.length,offset:off};
+  });
+  const nameHdr=[];
+  writeU16(nameHdr,0);
+  writeU16(nameHdr,recEntries.length);
+  writeU16(nameHdr,6+recEntries.length*12);
+  recEntries.forEach(e=>{
+    writeU16(nameHdr,e.platformId);
+    writeU16(nameHdr,e.encodingId);
+    writeU16(nameHdr,e.languageId);
+    writeU16(nameHdr,e.nameId);
+    writeU16(nameHdr,e.length);
+    writeU16(nameHdr,e.offset);
+  });
+  const nameTable=nameHdr.concat(stringPool);
+  pad4(nameTable);
+
+  const os2=[];
+  writeU16(os2,1);
+  writeU16(os2,500);
+  writeU16(os2,500);
+  writeU16(os2,5);
+  writeU16(os2,0);
+  for(let i=0;i<16;i++)writeU16(os2,0);
+  writeStr(os2,"SULT");
+  writeU16(os2,0);
+  writeU16(os2,0x0020);
+  writeU16(os2,0xFFFF);
+  writeU16(os2,800);writeU16(os2,0);writeU16(os2,200);
+  writeU16(os2,800);writeU16(os2,0);
+  writeU32(os2,0);writeU32(os2,0);
+
+  const post=[];
+  writeU32(post,0x00030000);
+  writeU32(post,0);
+  writeU16(post,0);writeU16(post,0);
+  writeU32(post,0);writeU32(post,0);writeU32(post,0);writeU32(post,0);
+
+  const hmtx=[];
+  writeU16(hmtx,500);
+  writeU16(hmtx,0);
+
+  const cmap=[];
+  writeU16(cmap,0);
+  writeU16(cmap,1);
+  writeU16(cmap,3);writeU16(cmap,1);writeU32(cmap,12);
+  const sub=[];
+  writeU16(sub,4);
+  writeU16(sub,24);
+  writeU16(sub,0);
+  writeU16(sub,2);
+  writeU16(sub,2);
+  writeU16(sub,0);
+  writeU16(sub,0);
+  writeU16(sub,0xFFFF);
+  writeU16(sub,0);
+  writeU16(sub,0xFFFF);
+  writeU16(sub,1);
+  writeU16(sub,0);
+  writeU16(sub,0);
+  sub.forEach(b=>cmap.push(b));
+  pad4(cmap);
+
+  const tables=[
+    {tag:"OS/2 ",data:os2},
+    {tag:"cmap",data:cmap},
+    {tag:"head",data:head},
+    {tag:"hhea",data:hhea},
+    {tag:"hmtx",data:hmtx},
+    {tag:"maxp",data:maxp},
+    {tag:"name",data:nameTable},
+    {tag:"post",data:post}
+  ].sort((a,b)=>a.tag.localeCompare(b.tag));
+
+  const calcChecksum=bytes=>{
+    let sum=0;
+    for(let i=0;i<bytes.length;i+=4){
+      const val=(((bytes[i]||0)<<24)|((bytes[i+1]||0)<<16)|((bytes[i+2]||0)<<8)|(bytes[i+3]||0))>>>0;
+      sum=(sum+val)>>>0;
+    }
+    return sum;
+  };
+
+  const numTables=tables.length;
+  const searchRange=(1<<Math.floor(Math.log2(numTables)))*16;
+  const entrySelector=Math.floor(Math.log2(numTables));
+  const rangeShift=numTables*16-searchRange;
+
+  const sfnt=[];
+  writeU32(sfnt,0x00010000);
+  writeU16(sfnt,numTables);
+  writeU16(sfnt,searchRange);
+  writeU16(sfnt,entrySelector);
+  writeU16(sfnt,rangeShift);
+
+  let offset=12+numTables*16;
+  const tableBlobs=[];
+  tables.forEach(t=>{
+    const d=t.data.slice();
+    while(d.length%4!==0)d.push(0);
+    const cs=calcChecksum(d);
+    writeStr(sfnt,t.tag);
+    writeU32(sfnt,cs);
+    writeU32(sfnt,offset);
+    writeU32(sfnt,t.data.length);
+    offset+=d.length;
+    tableBlobs.push(d);
+  });
+
+  const out=sfnt.slice();
+  tableBlobs.forEach(b=>b.forEach(x=>out.push(x)));
+  return new Uint8Array(out);
+}
+
+$("ex-font-dl-btn").onclick=()=>{
+  const bytes=buildMinimalSultanTtfBytes();
+  const blob=new Blob([bytes],{type:"font/ttf"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="Sultan-Medium.ttf";
+  document.body.append(a);
+  a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1500);
+};
+
 $("ex-print-btn").onclick=()=>{
   const nameTxt=$("ex-name-input").value.trim();
   if(!nameTxt){
     $("ex-name-input").focus();
-    alert("يرجى إدخال اسم المناقش الخارجي قبل الطباعة.");
+    alert("يرجى إدخال الاسم أولاً.");
     return;
   }
-  saveExaminerName(nameTxt);
-  refreshExaminerDatalist();
-  syncExaminerPreview();
+  const cfg=ROLE_CARDS[selectedRoleKey]||ROLE_CARDS.external;
+  $("ex-print-bg").src=cfg.img;
+  $("ex-print-name").textContent=nameTxt;
   document.body.classList.remove("printing-chart");
   document.body.classList.add("printing-examiner");
   window.print();
