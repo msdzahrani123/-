@@ -108,7 +108,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 /* نافذة باركود البطاقة المصورة والإعلان والتخطيط وبطاقات أسماء المناقشين */
 .modal-back{position:fixed;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 .modal-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:780px;width:100%;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px;margin:auto}
-.modal-box.compact-ext{max-width:460px;gap:12px}
+.modal-box.compact-ext{max-width:480px;gap:12px}
 .modal-box.wide{max-width:980px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:8px;gap:8px}
 .modal-head h3{margin:0;font-size:16.5px;color:var(--pri)}
@@ -415,7 +415,7 @@ footer strong{color:var(--pri)}
       <img id="ex-preview-img" alt="معاينة البطاقة">
     </div>
     <div id="ex-status-note" class="ex-status-note"></div>
-    <div class="modal-btns">
+    <div class="modal-btns" id="ex-action-btns">
       <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة</button>
       <button type="button" class="sm sec" id="ex-clear-btn">مسح الاسم</button>
       <button type="button" class="sm ad-btn" id="ex-pick-tpl-btn">📌 تثبيت قالب البطاقة</button>
@@ -2669,4 +2669,4 @@ if(qp.get("card")==="1"){
 </script>
 </body>
 </html>
-```[cite: 1, 2]
+```[cite: 1, 2, 3]
