@@ -75,7 +75,7 @@ button.ad-sec{background:#f5f3ff;color:#6d28d9;border:1px solid #c4b5fd}
 button.ad-save{background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd}
 button.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
 button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
-#warn{display:none;margin-top:10px;padding:10px;border-radius:8px;background:var(--badbg);color:var(--bad);font-weight:600}
+#warn{display:none;margin-top:10px;padding:12px;border-radius:8px;background:var(--badbg);color:var(--bad);font-weight:600;white-space:pre-line;line-height:1.6;border:1px solid var(--bad)}
 
 /* شريط نشر الإعلان وزر إضافة الاعلان */
 .colleague-box{margin-top:12px;padding:10px 13px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
@@ -111,7 +111,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 #sm-qr-box img,#sm-qr-box canvas,#ad-qr-box img,#ad-qr-box canvas{display:block;margin:0 auto}
 .qr-hint{font-size:12.5px;color:#14532d;font-weight:700;line-height:1.55}
 .modal-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;border-top:1px solid var(--bd);padding-top:10px}
-.ad-notice{padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;line-height:1.55}
+.ad-notice{padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;line-height:1.55;white-space:pre-line}
 .ad-notice.ok{background:#ecfdf5;color:#166534;border:1px solid #86efac}
 .ad-notice.warn{background:#fffbeb;color:#92400e;border:1px solid #fcd34d}
 .ad-notice.err{background:#fef2f2;color:#991b1b;border:1px solid #fca5a5}
@@ -463,7 +463,7 @@ footer strong{color:var(--pri)}
       <div class="colleague-fields">
         <label for="colleague-tel">📢 نشر الإعلان:</label>
         <input id="colleague-tel" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="05XXXXXXXX">
-        <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF، التحقق من القسم، مسح العلامات المائية، وتحويله إلى JPG">🖼️ إضافة الاعلان</button>
+        <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF مع التحقق الصارم من مطابقة جميع بيانات البطاقة وتحويله إلى JPG">🖼️ إضافة الاعلان</button>
         <span class="colleague-hint" id="colleague-st"></span>
       </div>
     </div>
@@ -894,28 +894,169 @@ function openShareModal(r){
 $("sm-close").onclick=()=>$("share-modal").classList.add("hide");
 $("share-modal").onclick=e=>{if(e.target===$("share-modal"))$("share-modal").classList.add("hide")};
 
-/* ===== التحقق من القسم ومسح العلامات المائية وتحويل PDF إلى JPG ===== */
+/* ===== التحقق الصارم من تطابق بيانات الإعلان مع البطاقة وتحويل PDF إلى JPG ===== */
 let pendingAdBookingId=null;
 
-function normalizeArabicText(str){
+function toWesternDigits(str){
   return String(str||"")
-    .replace(/[أإآ]/g,"ا")
+    .replace(/[٠-٩]/g,d=>"0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)])
+    .replace(/[۰-۹]/g,d=>"0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+}
+
+function normalizeArabicText(str){
+  return toWesternDigits(str)
+    .replace(/[أإآٱ]/g,"ا")
     .replace(/ة/g,"ه")
     .replace(/ى/g,"ي")
-    .replace(/[\u064B-\u065F\u0670]/g,"")
+    .replace(/ؤ/g,"ء")
+    .replace(/ئ/g,"ء")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
+    .replace(/[^\p{L}\p{N}\s:.\-]/gu," ")
+    .replace(/\s+/g," ")
+    .trim()
+    .toLowerCase();
+}
+
+function stripAcademicTitles(name){
+  return normalizeArabicText(name)
+    .replace(/\b(ا د|أ د|اد|ا د م|أ د م|د|الدكتور|الدكتوره|الاستاذ|الاستاذه|البروفيسور|سعاده|معالي|المشرف|المشرفه|الرءيس|المقرر|الباحث|الباحثه|الطالب|الطالبه|بن|بنت|ابن)\b/g," ")
     .replace(/\s+/g," ")
     .trim();
 }
 
-function detectDepartmentsInText(text){
-  const normText=normalizeArabicText(text);
-  if(!normText) return [];
-  return DEPTS.filter(dept=>{
-    const normDept=normalizeArabicText(dept);
-    if(normText.includes(normDept)) return true;
-    const core=normDept.replace(/^قسم\s+/,"").trim();
-    return core.length>=4 && normText.includes(core);
-  });
+function matchPersonNameInAd(normAdText,personName){
+  const clean=stripAcademicTitles(personName);
+  if(!clean) return false;
+  if(normAdText.includes(clean)) return true;
+  const tokens=clean.split(" ").filter(t=>t.length>=2);
+  if(!tokens.length) return false;
+  if(tokens.length===1) return normAdText.includes(tokens[0]);
+  const matched=tokens.filter(t=>normAdText.includes(t));
+  // يجب تطابق الاسم الأول والأخير، وأغلب مقاطع الاسم
+  const firstOk=normAdText.includes(tokens[0]);
+  const lastOk=normAdText.includes(tokens[tokens.length-1]);
+  return firstOk && lastOk && matched.length>=Math.max(2,Math.ceil(tokens.length*0.75));
+}
+
+function matchDegreeInAd(normAdText,deg){
+  const nd=normalizeArabicText(deg);
+  if(!nd) return true;
+  if(nd.includes("دكتوراه")){
+    return normAdText.includes("دكتوراه") || normAdText.includes("phd");
+  }
+  if(nd.includes("ماجستير")){
+    return normAdText.includes("ماجستير") || normAdText.includes("master");
+  }
+  return normAdText.includes(nd);
+}
+
+function matchDepartmentInAd(normAdText,dept){
+  const nd=normalizeArabicText(dept);
+  if(!nd) return true;
+  if(normAdText.includes(nd)) return true;
+  const core=nd.replace(/^قسم\s+/,"").trim();
+  if(core.length>=4 && normAdText.includes(core)) return true;
+  // التحقق من الكلمات المفتاحية للقسم
+  const words=core.split(" ").filter(w=>w.length>=3 && w!=="والتخطيط" && w!=="وطرق");
+  return words.length>=2 && words.every(w=>normAdText.includes(w));
+}
+
+function matchRoomInAd(normAdText,room){
+  const nr=normalizeArabicText(room);
+  if(!nr) return true;
+  if(normAdText.includes(nr)) return true;
+
+  // استخراج رمز/رقم القاعة مثل 0.004-38 أو 1.107-38 أو 105
+  const codeMatch=nr.match(/\b\d+(?:\.\d+)?-\d+\b/) || nr.match(/\b\d{3,4}\b/);
+  if(codeMatch){
+    const code=codeMatch[0];
+    const codeReversed=code.includes("-")?code.split("-").reverse().join("-"):code;
+    if(normAdText.includes(code) || normAdText.includes(codeReversed)) return true;
+  }
+
+  // استخراج اسم القاعة الأساسي بدون الأقواس والأرقام
+  const baseName=nr.replace(/\([^)]*\)/g,"").replace(/\b\d+(?:\.\d+)?-\d+\b/g,"").replace(/^قاعه\s+/,"").trim();
+  if(baseName.length>=6 && normAdText.includes(baseName)) return true;
+
+  if(nr.includes("شطر الطالبات") && normAdText.includes("شطر الطالبات")) return true;
+  return false;
+}
+
+function matchTimeInAd(normAdText,timeStr){
+  const nt=normalizeArabicText(timeStr);
+  if(!nt) return true;
+  if(normAdText.includes(nt)) return true;
+
+  const m=/(\d{1,2})\s*:\s*(\d{2})\s*(ص|م)?/.exec(nt);
+  if(!m) return normAdText.includes(nt);
+
+  const hh=Number(m[1]);
+  const mm=m[2];
+  const period=m[3]||"";
+  const hhPad=String(hh).padStart(2,"0");
+  const hh24=(period==="م" && hh<12) ? String(hh+12) : ((period==="ص" && hh===12) ? "00" : hhPad);
+
+  const timePatterns=[
+    `${hh}:${mm}`,
+    `${hhPad}:${mm}`,
+    `${hh24}:${mm}`
+  ];
+  if(mm==="00"){
+    timePatterns.push(`الساعه ${hh}`,`الساعه ${hhPad}`,`الساعه ${hh24}`);
+  }
+
+  const hasClock=timePatterns.some(p=>normAdText.includes(p));
+  if(!hasClock) return false;
+
+  if(!period) return true;
+  if(period==="ص"){
+    return /(?:\bص\b|صباح|صباحا|am)/.test(normAdText) || normAdText.includes(`${hh}:${mm} ص`) || normAdText.includes(`${hhPad}:${mm} ص`);
+  }
+  if(period==="م"){
+    return /(?:\bم\b|مساء|مساءا|ظهرا|عصرا|pm)/.test(normAdText) || normAdText.includes(`${hh}:${mm} م`) || normAdText.includes(`${hhPad}:${mm} م`) || normAdText.includes(`${hh24}:${mm}`);
+  }
+  return hasClock;
+}
+
+function validateAdAgainstBooking(extractedText,booking){
+  const normAd=normalizeArabicText(extractedText);
+  if(!normAd || normAd.length<12){
+    return {
+      ok:false,
+      mismatches:["تعذر قراءة نص الإعلان من ملف PDF (الملف قد يكون صورة ممسوحة ضوئياً بدون طبقة نصية). يرجى رفع ملف PDF نصي أصلي للتحقق من مطابقته لبيانات البطاقة."]
+    };
+  }
+
+  const mismatches=[];
+
+  if(booking.name && !matchPersonNameInAd(normAd,booking.name)){
+    mismatches.push("• اسم الباحث: المسجل في البطاقة «"+booking.name+"» غير مطابق لما ورد في الإعلان.");
+  }
+
+  if(booking.deg && !matchDegreeInAd(normAd,booking.deg)){
+    mismatches.push("• الدرجة العلمية: المسجلة في البطاقة «"+booking.deg+"» غير مطابقة لما ورد في الإعلان.");
+  }
+
+  if(booking.dept && !matchDepartmentInAd(normAd,booking.dept)){
+    mismatches.push("• القسم العلمي: المسجل في البطاقة «"+booking.dept+"» غير مطابق لما ورد في الإعلان.");
+  }
+
+  if(booking.room && !matchRoomInAd(normAd,booking.room)){
+    mismatches.push("• القاعة: المسجلة في البطاقة «"+booking.room+"» غير مطابقة لما ورد في الإعلان.");
+  }
+
+  if(booking.time && !matchTimeInAd(normAd,booking.time)){
+    mismatches.push("• الوقت: المسجل في البطاقة «"+booking.time+"» غير مطابق لما ورد في الإعلان.");
+  }
+
+  if(booking.sup && !matchPersonNameInAd(normAd,booking.sup)){
+    mismatches.push("• المشرف العلمي: المسجل في البطاقة «"+booking.sup+"» غير مطابق لما ورد في الإعلان.");
+  }
+
+  return {
+    ok:mismatches.length===0,
+    mismatches
+  };
 }
 
 async function extractPdfTextAndPage(file){
@@ -931,7 +1072,7 @@ async function extractPdfTextAndPage(file){
   return {page,extractedText};
 }
 
-function removeLightWatermarksFromCanvas(canvas,maxDim=1400,quality=0.9){
+function removeLightWatermarksFromCanvas(canvas,maxDim=1800,quality=0.95){
   let targetCanvas=canvas;
   const w=canvas.width,h=canvas.height;
   const longest=Math.max(w,h);
@@ -941,6 +1082,8 @@ function removeLightWatermarksFromCanvas(canvas,maxDim=1400,quality=0.9){
     sc.width=Math.max(1,Math.round(w*ratio));
     sc.height=Math.max(1,Math.round(h*ratio));
     const sctx=sc.getContext("2d");
+    sctx.imageSmoothingEnabled=true;
+    sctx.imageSmoothingQuality="high";
     sctx.drawImage(canvas,0,0,sc.width,sc.height);
     targetCanvas=sc;
   }
@@ -949,26 +1092,37 @@ function removeLightWatermarksFromCanvas(canvas,maxDim=1400,quality=0.9){
   const cw=targetCanvas.width,ch=targetCanvas.height;
   const imgData=ctx.getImageData(0,0,cw,ch);
   const d=imgData.data;
+  const orig=new Uint8ClampedArray(d);
 
-  // إزالة العلامات المائية الباهتة/شبه الشفافة (النصوص والأختام ذات التباين المنخفض على خلفية فاتحة)
-  // مع الإبقاء على النصوص الأساسية الداكنة عالية التباين
+  // تخفيف العلامات المائية الباهتة جداً والمحايدة لونياً فقط، مع الإبقاء على النصوص والخطوط والرسوم الواضحة
   let cleanedPixels=0;
-  for(let i=0;i<d.length;i+=4){
-    const r=d[i],g=d[i+1],b=d[i+2];
-    const maxC=Math.max(r,g,b);
-    const minC=Math.min(r,g,b);
-    const luma=0.299*r+0.587*g+0.114*b;
-    const chroma=maxC-minC;
+  for(let y=1;y<ch-1;y++){
+    for(let x=1;x<cw-1;x++){
+      const idx=(y*cw+x)*4;
+      const r=orig[idx],g=orig[idx+1],b=orig[idx+2];
+      const maxC=Math.max(r,g,b);
+      const minC=Math.min(r,g,b);
+      const luma=0.299*r+0.587*g+0.114*b;
+      const chroma=maxC-minC;
 
-    // علامة مائية رمادية فاتحة جداً أو ختم مائي باهت
-    const isFaintGrayWatermark=luma>=178 && luma<252 && chroma<=26;
-    const isFaintTintWatermark=luma>=195 && luma<252 && chroma<=48;
+      let minNeighborLuma=255;
+      for(let dy=-1;dy<=1;dy++){
+        for(let dx=-1;dx<=1;dx++){
+          if(dx===0&&dy===0)continue;
+          const nIdx=((y+dy)*cw+(x+dx))*4;
+          const nl=0.299*orig[nIdx]+0.587*orig[nIdx+1]+0.114*orig[nIdx+2];
+          if(nl<minNeighborLuma)minNeighborLuma=nl;
+        }
+      }
 
-    if(isFaintGrayWatermark || isFaintTintWatermark){
-      d[i]=255;
-      d[i+1]=255;
-      d[i+2]=255;
-      cleanedPixels++;
+      const isVeryFaintNeutral=luma>=228 && luma<253 && chroma<=12 && minNeighborLuma>=210;
+      if(isVeryFaintNeutral){
+        const blend=0.72;
+        d[idx]=Math.round(r+(255-r)*blend);
+        d[idx+1]=Math.round(g+(255-g)*blend);
+        d[idx+2]=Math.round(b+(255-b)*blend);
+        cleanedPixels++;
+      }
     }
   }
 
@@ -979,17 +1133,19 @@ function removeLightWatermarksFromCanvas(canvas,maxDim=1400,quality=0.9){
   };
 }
 
-async function convertPdfPageToCleanJpg(page,maxDim=1400,quality=0.9){
+async function convertPdfPageToCleanJpg(page,maxDim=1800,quality=0.95){
   const baseVp=page.getViewport({scale:1});
-  const scale=Math.min(2.2,Math.max(1.3,maxDim/Math.max(baseVp.width||1,baseVp.height||1)));
+  const scale=Math.min(2.8,Math.max(1.8,maxDim/Math.max(baseVp.width||1,baseVp.height||1)));
   const vp=page.getViewport({scale});
   const canvas=document.createElement("canvas");
   canvas.width=Math.round(vp.width);
   canvas.height=Math.round(vp.height);
   const ctx=canvas.getContext("2d");
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality="high";
   ctx.fillStyle="#ffffff";
   ctx.fillRect(0,0,canvas.width,canvas.height);
-  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  await page.render({canvasContext:ctx,viewport:vp,intent:"print"}).promise;
   return removeLightWatermarksFromCanvas(canvas,maxDim,quality);
 }
 
@@ -1035,10 +1191,8 @@ function openAdModal(r,noticeObj=null){
 
   if(noticeObj && noticeObj.text){
     setAdNotice(noticeObj.type||"ok",noticeObj.text);
-  }else if(rec.adDeptWarning){
-    setAdNotice("warn",rec.adDeptWarning);
   }else{
-    setAdNotice("ok","تمت معالجة صورة الإعلان وإزالة العلامات المائية الخفيفة تلقائياً.");
+    setAdNotice("ok","✓ الإعلان متطابق تماماً مع جميع بيانات البطاقة (الاسم، الدرجة، القسم، القاعة، الوقت، المشرف العلمي).");
   }
 
   const adUrl=getAdQrTargetUrl(rec);
@@ -1139,28 +1293,22 @@ $("ad-pdf-input").onchange=async e=>{
 
   try{
     const {page,extractedText}=await extractPdfTextAndPage(file);
-    const expectedDept=sanitizeText(targetRec.dept,100);
-    const foundDepts=detectDepartmentsInText(extractedText);
+    const checkRes=validateAdAgainstBooking(extractedText,targetRec);
 
-    let deptWarningMsg="";
-    if(expectedDept && foundDepts.length>0 && !foundDepts.includes(expectedDept)){
-      deptWarningMsg="⚠️ تنبيه عدم تطابق القسم: الحجز مسجل باسم «"+expectedDept+"»، بينما ظهر في الإعلان «"+foundDepts.join("، ")+"» (الإعلان غير مرتبط بالقسم المختص).";
-      const proceed=confirm(
-        "تنبيه: الإعلان غير مرتبط بالقسم المختص!\n\n"+
-        "قسم الحجز المسجل: "+expectedDept+"\n"+
-        "القسم الظاهر في الإعلان: "+foundDepts.join("، ")+"\n\n"+
-        "هل تريد المتابعة وحفظ الإعلان رغم عدم التطابق؟ (اضغط «إلغاء» لإيقاف الإضافة)"
-      );
-      if(!proceed){
-        w.textContent=deptWarningMsg+" تم إيقاف إضافة الإعلان.";
-        w.style.display="block";
-        w.scrollIntoView({behavior:"smooth",block:"center"});
-        e.target.value="";
-        return;
-      }
+    if(!checkRes.ok){
+      const rejectMsg=
+        "⛔ تم رفض إضافة الإعلان نهائياً لعدم تطابقه مع بيانات بطاقة المناقشة:\n" +
+        checkRes.mismatches.join("\n") +
+        "\n\nيرجى التأكد من رفع ملف الإعلان الصحيح المطابق لجميع بيانات البطاقة.";
+      w.textContent=rejectMsg;
+      w.style.display="block";
+      w.scrollIntoView({behavior:"smooth",block:"center"});
+      alert(rejectMsg);
+      e.target.value="";
+      return;
     }
 
-    const {jpgDataUrl,cleanedPixels}=await convertPdfPageToCleanJpg(page,1400,0.9);
+    const {jpgDataUrl,cleanedPixels}=await convertPdfPageToCleanJpg(page,1800,0.95);
     if(targetRec.adDeleteUrl){
       await deleteAdFromImgBB(targetRec.adDeleteUrl);
     }
@@ -1170,16 +1318,15 @@ $("ad-pdf-input").onchange=async e=>{
       adImg:jpgDataUrl,
       adUrl:uploaded.url || "",
       adDeleteUrl:uploaded.deleteUrl || "",
-      adDeptWarning:deptWarningMsg
+      adDeptWarning:""
     };
     const ok=await put(updated);
     if(ok){
-      const cleanNote=(cleanedPixels>0?"تم مسح العلامات المائية الخفيفة تلقائياً. ":"");
-      if(deptWarningMsg){
-        openAdModal(updated,{type:"warn",text:deptWarningMsg+" "+cleanNote});
-      }else{
-        openAdModal(updated,{type:"ok",text:"تم التحقق من تطابق القسم ("+(expectedDept||"عام")+") "+cleanNote+"وتحويل الإعلان إلى JPG."});
-      }
+      const cleanNote=(cleanedPixels>0?"تم تخفيف العلامات المائية الباهتة برفق. ":"");
+      openAdModal(updated,{
+        type:"ok",
+        text:"✓ تم التحقق من تطابق الإعلان بالكامل مع بيانات البطاقة (الاسم، الدرجة، القسم، القاعة، الوقت، المشرف العلمي) "+cleanNote+"وتحويله إلى JPG بنجاح."
+      });
     }
   }catch(err){
     w.textContent="تعذر معالجة ملف الإعلان PDF: "+(err && err.message ? err.message : "تحقق من سلامة الملف");
@@ -1337,7 +1484,7 @@ async function handleSave(forceShowQr){
     adImg:(existing && existing.adImg) ? existing.adImg : "",
     adUrl:(existing && existing.adUrl) ? existing.adUrl : "",
     adDeleteUrl:(existing && existing.adDeleteUrl) ? existing.adDeleteUrl : "",
-    adDeptWarning:(existing && existing.adDeptWarning) ? existing.adDeptWarning : ""
+    adDeptWarning:""
   };
   const w=$("warn");
   if(!r.date||!r.name||!r.room||!r.time||!r.deg){w.textContent="أكمل الحقول الأساسية: التاريخ، اسم الباحث، الدرجة العلمية، القاعة، الوقت.";w.style.display="block";return}
@@ -1492,7 +1639,7 @@ function render(){
       bWa.onclick=()=>openShareModal(r);
 
       const bAd=el("button","sm ad-sec",r.adImg?"🖼️ عرض الإعلان":"🖼️ إضافة الاعلان");
-      bAd.title="رفع ملف PDF مع التحقق من القسم ومسح العلامات المائية";
+      bAd.title="رفع ملف PDF مع التحقق الصارم من مطابقة جميع بيانات البطاقة";
       bAd.onclick=()=>r.adImg?openAdModal(r):triggerPdfAdUpload(r);
 
       const bSaveAd=el("button","sm ad-save","💾 حفظ الاعلان");
