@@ -68,6 +68,7 @@ h2{margin:0 0 12px;font-size:16.5px;color:var(--pri)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px;font-weight:600}
 input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+input[type="range"]{padding:4px 0;accent-color:var(--pri);cursor:pointer}
 .auto{background:var(--ok);border:1px solid var(--bd);border-radius:8px;padding:9px;min-height:39px;font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 button{border:0;border-radius:8px;padding:9px 15px;font:inherit;cursor:pointer;background:var(--pri);color:var(--pri-tx);font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:opacity .15s,transform .1s}
@@ -108,7 +109,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 /* نافذة باركود البطاقة المصورة والإعلان والتخطيط وبطاقات أسماء المناقشين */
 .modal-back{position:fixed;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 .modal-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:780px;width:100%;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px;margin:auto}
-.modal-box.compact-ext{max-width:480px;gap:12px}
+.modal-box.compact-ext{max-width:540px;gap:12px}
 .modal-box.wide{max-width:980px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:8px;gap:8px}
 .modal-head h3{margin:0;font-size:16.5px;color:var(--pri)}
@@ -131,6 +132,21 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
   color:var(--pri-tx);
   border-color:var(--pri);
 }
+
+/* أدوات التحكم بحجم الخط واتجاه النص والمسافة */
+.ex-controls-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  background:var(--bg);
+  border:1px solid var(--bd);
+  border-radius:12px;
+  padding:10px 12px;
+}
+@media (max-width:480px){.ex-controls-grid{grid-template-columns:1fr}}
+.ex-ctrl-item{display:flex;flex-direction:column;gap:4px}
+.ex-ctrl-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--tx)}
+.ex-ctrl-val{color:var(--pri);font-weight:800}
 
 .ex-preview-box{
   position:relative;
@@ -167,8 +183,16 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
   height:100vh;
   object-fit:contain;
   display:block;
-  transform:translateY(-2cm);
 }
+
+/* نموذج معاينة الكود التفاعلي المباشر */
+.sandbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:780px){.sandbox-grid{grid-template-columns:1fr}}
+.sandbox-panel{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sandbox-canvas-wrap{background:#fff;border:1.5px solid var(--bd);border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.sandbox-canvas-wrap img{width:100%;height:100%;object-fit:contain;display:block}
+.sandbox-print-sim{background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:12px;padding:1.5cm 12px 12px;position:relative;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.sandbox-top-ruler{position:absolute;top:0;left:12px;right:12px;height:1.5cm;border-bottom:1.5px dashed #ef4444;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#b91c1c;background:rgba(254,226,226,.55)}
 
 .modal-split{display:grid;grid-template-columns:1.25fr .85fr;gap:14px;align-items:center}
 @media (max-width:680px){.modal-split{grid-template-columns:1fr}}
@@ -330,7 +354,7 @@ footer strong{color:var(--pri)}
   @page{size:A4 landscape;margin:0}
   body{background:#fff !important;color:#000 !important;font-size:11.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
-  /* طباعة بطاقة الاسم المدمجة فوق القالب الثابت مع رفعها 2 سم من الأسفل */
+  /* طباعة بطاقة الاسم المدمجة مع إنزالها 1.5 سم من الأعلى */
   body.printing-examiner > *:not(#examiner-print-sheet){display:none !important}
   body.printing-examiner{margin:0 !important;padding:0 !important;background:#fff !important}
   body.printing-examiner #examiner-print-sheet{
@@ -341,13 +365,13 @@ footer strong{color:var(--pri)}
     inset:0 !important;
     width:100vw !important;
     height:100vh !important;
-    padding-bottom:2cm !important;
+    padding-top:1.5cm !important;
     background:#fff !important;
     z-index:999999 !important;
   }
   body.printing-examiner #examiner-print-sheet img{
-    transform:translateY(-1cm) !important;
-    max-height:calc(100vh - 2cm) !important;
+    max-width:100vw !important;
+    max-height:calc(100vh - 1.5cm) !important;
   }
 
   body:not(.printing-chart):not(.printing-examiner) header{background:#1f3f8f !important;color:#fff !important;padding:12px 16px;border-bottom:3px solid #c59b27}
@@ -355,6 +379,7 @@ footer strong{color:var(--pri)}
   body:not(.printing-chart):not(.printing-examiner) .btn-logout,
   body:not(.printing-chart):not(.printing-examiner) #form-card,
   body:not(.printing-chart):not(.printing-examiner) #safe,
+  body:not(.printing-chart):not(.printing-examiner) #sandbox-card,
   body:not(.printing-chart):not(.printing-examiner) .bar,
   body:not(.printing-chart):not(.printing-examiner) .no-print,
   body:not(.printing-chart):not(.printing-examiner) #warn,
@@ -417,6 +442,40 @@ footer strong{color:var(--pri)}
     <div>
       <input type="text" id="ex-name-input" placeholder="اكتب الاسم الجديد هنا" autocomplete="off">
     </div>
+
+    <!-- خيارات تعديل حجم الخط واتجاه النص والمسافة -->
+    <div class="ex-controls-grid">
+      <div class="ex-ctrl-item">
+        <div class="ex-ctrl-top">
+          <label for="ex-font-size" style="margin:0">حجم الخط</label>
+          <span class="ex-ctrl-val" id="ex-font-size-val">67px</span>
+        </div>
+        <input type="range" id="ex-font-size" min="28" max="130" value="67">
+      </div>
+      <div class="ex-ctrl-item">
+        <label for="ex-text-dir" style="margin:0">اتجاه النص</label>
+        <select id="ex-text-dir">
+          <option value="rtl" selected>من اليمين إلى اليسار (RTL)</option>
+          <option value="ltr">من اليسار إلى اليمين (LTR)</option>
+          <option value="auto">تلقائي (Auto)</option>
+        </select>
+      </div>
+      <div class="ex-ctrl-item">
+        <div class="ex-ctrl-top">
+          <label for="ex-offset-x" style="margin:0">المسافة الأفقية (يسار / يمين)</label>
+          <span class="ex-ctrl-val" id="ex-offset-x-val">0px</span>
+        </div>
+        <input type="range" id="ex-offset-x" min="-350" max="350" step="5" value="0">
+      </div>
+      <div class="ex-ctrl-item">
+        <div class="ex-ctrl-top">
+          <label for="ex-offset-y" style="margin:0">المسافة الرأسية (أعلى / أسفل)</label>
+          <span class="ex-ctrl-val" id="ex-offset-y-val">0px</span>
+        </div>
+        <input type="range" id="ex-offset-y" min="-250" max="250" step="5" value="0">
+      </div>
+    </div>
+
     <div class="ex-preview-box" id="ex-preview-box">
       <img id="ex-preview-img" alt="معاينة البطاقة">
     </div>
@@ -424,6 +483,7 @@ footer strong{color:var(--pri)}
     <div class="modal-btns" id="ex-action-btns">
       <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة</button>
       <button type="button" class="sm sec" id="ex-clear-btn">مسح الاسم</button>
+      <button type="button" class="sm sec" id="ex-reset-style-btn">إعادة ضبط الخط والمسافة</button>
       <button type="button" class="sm ad-btn" id="ex-pick-tpl-btn">📌 تثبيت قالب البطاقة</button>
     </div>
     <input type="file" id="ex-tpl-file" accept="image/*" class="hide">
@@ -666,6 +726,72 @@ footer strong{color:var(--pri)}
     
     <p id="empty" style="text-align:center;color:var(--mut);padding:20px 0">لا توجد حجوزات بعد.</p>
   </section>
+
+  <!-- نموذج معاينة تفاعلي مباشر لإعدادات طباعة بطاقات الأسماء -->
+  <section class="card no-print" id="sandbox-card">
+    <h2>🧪 نموذج معاينة بطاقات الأسماء والطباعة</h2>
+    <div class="sandbox-grid">
+      <div class="sandbox-panel">
+        <div class="grid">
+          <div>
+            <label for="sb-role">نوع البطاقة</label>
+            <select id="sb-role">
+              <option value="external">المناقش الخارجي</option>
+              <option value="student">الطالب</option>
+              <option value="internal">المناقش الداخلي</option>
+              <option value="rapporteur">المقرر</option>
+            </select>
+          </div>
+          <div>
+            <label for="sb-name">الاسم المكتوب في البطاقة</label>
+            <input type="text" id="sb-name" value="ماجد سعيد الزهراني" placeholder="اكتب الاسم للتجربة">
+          </div>
+          <div>
+            <label for="sb-dir">اتجاه النص</label>
+            <select id="sb-dir">
+              <option value="rtl" selected>من اليمين إلى اليسار (RTL)</option>
+              <option value="ltr">من اليسار إلى اليمين (LTR)</option>
+              <option value="auto">تلقائي (Auto)</option>
+            </select>
+          </div>
+          <div>
+            <div class="ex-ctrl-top">
+              <label for="sb-font" style="margin:0">حجم الخط</label>
+              <span class="ex-ctrl-val" id="sb-font-val">67px</span>
+            </div>
+            <input type="range" id="sb-font" min="28" max="130" value="67">
+          </div>
+          <div>
+            <div class="ex-ctrl-top">
+              <label for="sb-x" style="margin:0">المسافة الأفقية</label>
+              <span class="ex-ctrl-val" id="sb-x-val">0px</span>
+            </div>
+            <input type="range" id="sb-x" min="-350" max="350" step="5" value="0">
+          </div>
+          <div>
+            <div class="ex-ctrl-top">
+              <label for="sb-y" style="margin:0">المسافة الرأسية</label>
+              <span class="ex-ctrl-val" id="sb-y-val">0px</span>
+            </div>
+            <input type="range" id="sb-y" min="-250" max="250" step="5" value="0">
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="sm ext-btn" id="sb-print-btn">🖨️ طباعة هذا النموذج</button>
+          <button type="button" class="sm sec" id="sb-reset-btn">ضبط افتراضي</button>
+        </div>
+      </div>
+
+      <div class="sandbox-panel">
+        <div class="sandbox-print-sim">
+          <div class="sandbox-top-ruler">هامش علوي عند الطباعة: 1.5 سم من الأعلى</div>
+          <div class="sandbox-canvas-wrap" style="width:100%">
+            <img id="sb-preview-img" alt="معاينة نموذج البطاقة">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer id="main-footer">
@@ -782,7 +908,31 @@ async function getTemplateImage(roleKey){
   return {img:null,fromSaved:false};
 }
 
-async function renderComposedCardDataUrl(roleKey,personName,forPrint=false){
+function getExaminerStyleState(){
+  return {
+    fontSize:Number($("ex-font-size") ? $("ex-font-size").value : 67) || 67,
+    textDir:($("ex-text-dir") ? $("ex-text-dir").value : "rtl") || "rtl",
+    offsetX:Number($("ex-offset-x") ? $("ex-offset-x").value : 0) || 0,
+    offsetY:Number($("ex-offset-y") ? $("ex-offset-y").value : 0) || 0
+  };
+}
+
+function syncExaminerLabels(){
+  const st=getExaminerStyleState();
+  if($("ex-font-size-val")) $("ex-font-size-val").textContent=st.fontSize+"px";
+  if($("ex-offset-x-val")) $("ex-offset-x-val").textContent=st.offsetX+"px";
+  if($("ex-offset-y-val")) $("ex-offset-y-val").textContent=st.offsetY+"px";
+}
+
+function resetExaminerStyleState(){
+  if($("ex-font-size")) $("ex-font-size").value="67";
+  if($("ex-text-dir")) $("ex-text-dir").value="rtl";
+  if($("ex-offset-x")) $("ex-offset-x").value="0";
+  if($("ex-offset-y")) $("ex-offset-y").value="0";
+  syncExaminerLabels();
+}
+
+async function renderComposedCardDataUrl(roleKey,personName,opts={}){
   const cfg=ROLE_CARDS[roleKey]||ROLE_CARDS.external;
   const {img:tplImg,fromSaved}=await getTemplateImage(roleKey);
   const w=tplImg && tplImg.naturalWidth ? tplImg.naturalWidth : 1920;
@@ -796,16 +946,12 @@ async function renderComposedCardDataUrl(roleKey,personName,forPrint=false){
   ctx.fillStyle="#ffffff";
   ctx.fillRect(0,0,w,h);
 
-  // رفع نموذج البطاقة للأعلى بمقدار 2 سم من الأسفل (حوالي 75.6px عند 96 DPI، متناسب مع ارتفاع القالب)
-  const lift2CmPx=Math.round((2*96)/2.54*(h/1080));
-  const shiftY=forPrint ? -lift2CmPx : 0;
-
   if(tplImg){
-    ctx.drawImage(tplImg,0,shiftY,w,h);
+    ctx.drawImage(tplImg,0,0,w,h);
   }else{
     ctx.strokeStyle="#cbd5e1";
     ctx.lineWidth=Math.max(4,Math.round(w*0.004));
-    ctx.strokeRect(w*0.03,h*0.04+shiftY,w*0.94,h*0.92);
+    ctx.strokeRect(w*0.03,h*0.04,w*0.94,h*0.92);
   }
 
   const txt=String(personName||"").trim();
@@ -814,29 +960,36 @@ async function renderComposedCardDataUrl(roleKey,personName,forPrint=false){
       try{await document.fonts.ready;}catch(_){}
     }
 
-    // حجم مرجعي مطابق لحجم كلمة "المناقش الخارجي" وممركز في المنتصف أفقياً ورأسياً
-    const basePx=Math.round((50*96)/72*(h/1080));
-    let fontSize=Math.max(36,basePx);
-    const maxWidth=w*0.82;
+    const scaleH=h/1080;
+    const basePx=opts.fontSize ? Number(opts.fontSize) : Math.round((50*96)/72);
+    let fontSize=Math.max(24,Math.round(basePx*scaleH));
+    const maxWidth=w*0.84;
+    const dirMode=opts.textDir || "rtl";
+    const offX=(Number(opts.offsetX)||0)*scaleH;
+    const offY=(Number(opts.offsetY)||0)*scaleH;
 
     ctx.textAlign="center";
     ctx.textBaseline="middle";
     ctx.fillStyle="#0f172a";
-    ctx.direction="rtl";
 
-    // قياس عرض نص المرجع ("المناقش الخارجي") لضمان تناسب الحجم
+    if(dirMode==="auto"){
+      ctx.direction=/[A-Za-z]/.test(txt) && !/[\u0600-\u06FF]/.test(txt) ? "ltr" : "rtl";
+    }else{
+      ctx.direction=dirMode;
+    }
+
+    // قياس حجم المرجع ("المناقش الخارجي") لضمان الاتساق
     ctx.font=`500 ${fontSize}px "Sultan Medium","Segoe UI",Tahoma,Arial,sans-serif`;
     const refWidth=ctx.measureText(cfg.title).width;
 
     do{
       ctx.font=`500 ${fontSize}px "Sultan Medium","Segoe UI",Tahoma,Arial,sans-serif`;
       const curW=ctx.measureText(txt).width;
-      if(curW<=maxWidth && (!forPrint || curW<=Math.max(maxWidth,refWidth*1.25))) break;
+      if(curW<=maxWidth && (!opts.clampToRef || curW<=Math.max(maxWidth,refWidth*1.4))) break;
       fontSize-=4;
-    }while(fontSize>=28);
+    }while(fontSize>=24);
 
-    const centerY=(h*0.54)+shiftY;
-    ctx.fillText(txt,w/2,centerY);
+    ctx.fillText(txt,(w/2)+offX,(h*0.54)+offY);
   }
 
   return {
@@ -847,8 +1000,10 @@ async function renderComposedCardDataUrl(roleKey,personName,forPrint=false){
 }
 
 async function refreshExaminerPreview(){
+  syncExaminerLabels();
   const nameVal=$("ex-name-input").value;
-  const res=await renderComposedCardDataUrl(selectedRoleKey,nameVal,false);
+  const st=getExaminerStyleState();
+  const res=await renderComposedCardDataUrl(selectedRoleKey,nameVal,st);
   $("ex-preview-img").src=res.dataUrl;
 
   if(res.fromSaved){
@@ -872,6 +1027,7 @@ async function openRoleInputModal(roleKey){
   selectedRoleKey=roleKey;
   $("ex-modal-title").textContent=cfg.title;
   $("ex-name-input").value="";
+  resetExaminerStyleState();
   closeRolesMenu();
   $("examiner-modal").classList.remove("hide");
   await refreshExaminerPreview();
@@ -893,9 +1049,16 @@ document.querySelectorAll(".role-choice-btn").forEach(btn=>{
 $("ex-close").onclick=closeExaminerModal;
 $("examiner-modal").onclick=e=>{if(e.target===$("examiner-modal"))closeExaminerModal()};
 
-$("ex-name-input").addEventListener("input",()=>{
-  refreshExaminerPreview();
-});
+$("ex-name-input").addEventListener("input",refreshExaminerPreview);
+$("ex-font-size").addEventListener("input",refreshExaminerPreview);
+$("ex-text-dir").addEventListener("change",refreshExaminerPreview);
+$("ex-offset-x").addEventListener("input",refreshExaminerPreview);
+$("ex-offset-y").addEventListener("input",refreshExaminerPreview);
+
+$("ex-reset-style-btn").onclick=async()=>{
+  resetExaminerStyleState();
+  await refreshExaminerPreview();
+};
 
 $("ex-clear-btn").onclick=async()=>{
   $("ex-name-input").value="";
@@ -922,19 +1085,18 @@ $("ex-tpl-file").onchange=async e=>{
   reader.onload=async()=>{
     await saveCustomTemplate(selectedRoleKey,String(reader.result||""));
     await refreshExaminerPreview();
+    await refreshSandboxPreview();
   };
   reader.readAsDataURL(file);
 };
 
-$("ex-print-btn").onclick=async()=>{
-  const nameTxt=$("ex-name-input").value.trim();
+async function triggerExaminerPrintWithOptions(roleKey,nameTxt,styleOpts){
   if(!nameTxt){
-    $("ex-name-input").focus();
     alert("يرجى إدخال الاسم أولاً.");
     return;
   }
 
-  const res=await renderComposedCardDataUrl(selectedRoleKey,nameTxt,true);
+  const res=await renderComposedCardDataUrl(roleKey,nameTxt,styleOpts);
   if(!res.hasTemplate){
     alert("القالب غير موجود حالياً. اختر صورة القالب أولاً عبر زر «تثبيت قالب البطاقة».");
     return;
@@ -957,8 +1119,68 @@ $("ex-print-btn").onclick=async()=>{
       },400);
     });
   });
+}
+
+$("ex-print-btn").onclick=async()=>{
+  const nameTxt=$("ex-name-input").value.trim();
+  if(!nameTxt) $("ex-name-input").focus();
+  await triggerExaminerPrintWithOptions(selectedRoleKey,nameTxt,getExaminerStyleState());
 };
 window.addEventListener("afterprint",()=>document.body.classList.remove("printing-examiner"));
+
+/* ===== نموذج المعاينة التفاعلي المباشر داخل الصفحة ===== */
+function getSandboxOpts(){
+  return {
+    roleKey:$("sb-role").value||"external",
+    name:$("sb-name").value||"",
+    fontSize:Number($("sb-font").value)||67,
+    textDir:$("sb-dir").value||"rtl",
+    offsetX:Number($("sb-x").value)||0,
+    offsetY:Number($("sb-y").value)||0
+  };
+}
+async function refreshSandboxPreview(){
+  const s=getSandboxOpts();
+  if($("sb-font-val")) $("sb-font-val").textContent=s.fontSize+"px";
+  if($("sb-x-val")) $("sb-x-val").textContent=s.offsetX+"px";
+  if($("sb-y-val")) $("sb-y-val").textContent=s.offsetY+"px";
+  const res=await renderComposedCardDataUrl(s.roleKey,s.name,{
+    fontSize:s.fontSize,
+    textDir:s.textDir,
+    offsetX:s.offsetX,
+    offsetY:s.offsetY
+  });
+  if($("sb-preview-img")) $("sb-preview-img").src=res.dataUrl;
+}
+["sb-role","sb-name","sb-dir","sb-font","sb-x","sb-y"].forEach(id=>{
+  const elItem=$(id);
+  if(elItem){
+    elItem.addEventListener("input",refreshSandboxPreview);
+    elItem.addEventListener("change",refreshSandboxPreview);
+  }
+});
+if($("sb-reset-btn")){
+  $("sb-reset-btn").onclick=()=>{
+    $("sb-role").value="external";
+    $("sb-name").value="ماجد سعيد الزهراني";
+    $("sb-dir").value="rtl";
+    $("sb-font").value="67";
+    $("sb-x").value="0";
+    $("sb-y").value="0";
+    refreshSandboxPreview();
+  };
+}
+if($("sb-print-btn")){
+  $("sb-print-btn").onclick=async()=>{
+    const s=getSandboxOpts();
+    await triggerExaminerPrintWithOptions(s.roleKey,s.name.trim(),{
+      fontSize:s.fontSize,
+      textDir:s.textDir,
+      offsetX:s.offsetX,
+      offsetY:s.offsetY
+    });
+  };
+}
 
 const isFemaleRoom=room=>/شطر الطالبات|105/.test(room||"");
 const isFemaleWithoutExaminers=r=>isFemaleRoom(r.room) && !r.hasExaminers;
@@ -2424,6 +2646,7 @@ if(qp.get("card")==="1"){
 }else{
   purgeLegacyAdDraftKeys();
   closeAdModal();
+  refreshSandboxPreview();
 
   let idleTimer=null;
   const resetIdleTimer=()=>{
@@ -2515,6 +2738,7 @@ if(qp.get("card")==="1"){
      $("logout-btn").classList.remove("hide");
      resetIdleTimer();
      render();
+     refreshSandboxPreview();
      pull();
      clearInterval(pollTimer);
      clearInterval(refreshTimer);
