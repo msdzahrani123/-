@@ -411,20 +411,20 @@ footer strong{color:var(--pri)}
     <div>
       <input type="text" id="ex-name-input" placeholder="اكتب الاسم الجديد هنا" autocomplete="off">
     </div>
-    <div class="ex-preview-box">
+    <div class="ex-preview-box" id="ex-preview-box">
       <img id="ex-preview-img" alt="معاينة البطاقة">
     </div>
     <div id="ex-status-note" class="ex-status-note"></div>
     <div class="modal-btns">
       <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة</button>
       <button type="button" class="sm sec" id="ex-clear-btn">مسح الاسم</button>
-      <button type="button" class="sm sec" id="ex-pick-tpl-btn">تثبيت/تغيير قالب البطاقة</button>
+      <button type="button" class="sm ad-btn" id="ex-pick-tpl-btn">📌 تثبيت قالب البطاقة</button>
     </div>
     <input type="file" id="ex-tpl-file" accept="image/*" class="hide">
   </div>
 </div>
 
-<!-- عنصر الطباعة النهائي: صورة مدمجة (القالب الثابت + الاسم بخط Sultan Medium مقاس 50pt) -->
+<!-- عنصر الطباعة النهائي -->
 <div id="examiner-print-sheet" class="examiner-print-sheet" aria-hidden="true">
   <img id="ex-final-print-img" alt="بطاقة الطباعة">
 </div>
@@ -754,11 +754,12 @@ async function getSavedCustomTemplate(roleKey){
   return await kvGet("tpl_"+roleKey);
 }
 
-function loadRawImage(src){
-  return new Promise((resolve,reject)=>{
+function tryLoadImage(src){
+  return new Promise((resolve)=>{
+    if(!src) return resolve(null);
     const img=new Image();
     img.onload=()=>resolve(img);
-    img.onerror=()=>reject(new Error("تعذر تحميل الصورة: "+src));
+    img.onerror=()=>resolve(null);
     img.src=src;
   });
 }
@@ -767,24 +768,34 @@ async function getTemplateImage(roleKey){
   const cfg=ROLE_CARDS[roleKey]||ROLE_CARDS.external;
   const saved=await getSavedCustomTemplate(roleKey);
   if(saved){
-    try{
-      return await loadRawImage(saved);
-    }catch(_){}
+    const savedImg=await tryLoadImage(saved);
+    if(savedImg) return {img:savedImg,fromSaved:true};
   }
-  return await loadRawImage(cfg.defaultSrc);
+  const defaultImg=await tryLoadImage(cfg.defaultSrc);
+  if(defaultImg) return {img:defaultImg,fromSaved:false};
+  return {img:null,fromSaved:false};
 }
 
 async function renderComposedCardDataUrl(roleKey,personName){
-  const tplImg=await getTemplateImage(roleKey);
-  const w=tplImg.naturalWidth||1920;
-  const h=tplImg.naturalHeight||1080;
+  const {img:tplImg,fromSaved}=await getTemplateImage(roleKey);
+  const w=tplImg && tplImg.naturalWidth ? tplImg.naturalWidth : 1920;
+  const h=tplImg && tplImg.naturalHeight ? tplImg.naturalHeight : 1080;
 
   const canvas=document.createElement("canvas");
   canvas.width=w;
   canvas.height=h;
   const ctx=canvas.getContext("2d");
 
-  ctx.drawImage(tplImg,0,0,w,h);
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,w,h);
+
+  if(tplImg){
+    ctx.drawImage(tplImg,0,0,w,h);
+  }else{
+    ctx.strokeStyle="#cbd5e1";
+    ctx.lineWidth=Math.max(4,Math.round(w*0.004));
+    ctx.strokeRect(w*0.03,h*0.04,w*0.94,h*0.92);
+  }
 
   const txt=String(personName||"").trim();
   if(txt){
@@ -809,21 +820,26 @@ async function renderComposedCardDataUrl(roleKey,personName){
     ctx.fillText(txt,w/2,h*0.54);
   }
 
-  return canvas.toDataURL("image/png");
+  return {
+    dataUrl:canvas.toDataURL("image/png"),
+    hasTemplate:!!tplImg,
+    fromSaved
+  };
 }
 
 async function refreshExaminerPreview(){
   const nameVal=$("ex-name-input").value;
-  try{
-    const dataUrl=await renderComposedCardDataUrl(selectedRoleKey,nameVal);
-    $("ex-preview-img").src=dataUrl;
-    const hasCustom=await getSavedCustomTemplate(selectedRoleKey);
-    $("ex-status-note").textContent=hasCustom
-      ? "القالب مثبت ومحفوظ على هذا الجهاز ✓"
-      : "القالب يعمل من ملف المشروع (يمكنك تثبيته مرة واحدة بزر «تثبيت/تغيير قالب البطاقة»)";
-  }catch(_){
-    $("ex-status-note").textContent="اختر صورة القالب بالضغط على «تثبيت/تغيير قالب البطاقة» لتثبيتها.";
+  const res=await renderComposedCardDataUrl(selectedRoleKey,nameVal);
+  $("ex-preview-img").src=res.dataUrl;
+
+  if(res.fromSaved){
+    $("ex-status-note").textContent="القالب مثبت وجاهز للطباعة مع أي اسم ✓";
+  }else if(res.hasTemplate){
+    $("ex-status-note").textContent="القالب محمّل من ملف الصورة — اضغط «تثبيت قالب البطاقة» لحفظه دائماً على الجهاز";
+  }else{
+    $("ex-status-note").textContent="⚠️ لم يتم العثور على صورة القالب بعد؛ اضغط «تثبيت قالب البطاقة» لاختيار صورة القالب مرة واحدة";
   }
+  return res;
 }
 
 function openRolesMenu(){
@@ -899,28 +915,29 @@ $("ex-print-btn").onclick=async()=>{
     return;
   }
 
-  try{
-    const composedUrl=await renderComposedCardDataUrl(selectedRoleKey,nameTxt);
-    const finalImg=$("ex-final-print-img");
-    finalImg.src=composedUrl;
-    if(typeof finalImg.decode==="function"){
-      try{await finalImg.decode();}catch(_){}
-    }
-
-    document.body.classList.remove("printing-chart");
-    document.body.classList.add("printing-examiner");
-
-    requestAnimationFrame(()=>{
-      requestAnimationFrame(()=>{
-        window.print();
-        setTimeout(()=>{
-          document.body.classList.remove("printing-examiner");
-        },400);
-      });
-    });
-  }catch(_){
-    alert("تعذر تحميل قالب البطاقة. اضغط على «تثبيت/تغيير قالب البطاقة» لاختيار صورة القالب مرة واحدة.");
+  const res=await renderComposedCardDataUrl(selectedRoleKey,nameTxt);
+  if(!res.hasTemplate){
+    alert("القالب غير موجود حالياً. اختر صورة القالب أولاً عبر زر «تثبيت قالب البطاقة».");
+    return;
   }
+
+  const finalImg=$("ex-final-print-img");
+  finalImg.src=res.dataUrl;
+  if(typeof finalImg.decode==="function"){
+    try{await finalImg.decode();}catch(_){}
+  }
+
+  document.body.classList.remove("printing-chart");
+  document.body.classList.add("printing-examiner");
+
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      window.print();
+      setTimeout(()=>{
+        document.body.classList.remove("printing-examiner");
+      },400);
+    });
+  });
 };
 window.addEventListener("afterprint",()=>document.body.classList.remove("printing-examiner"));
 
@@ -2652,4 +2669,4 @@ if(qp.get("card")==="1"){
 </script>
 </body>
 </html>
-```[cite: 1]
+```[cite: 1, 2]
