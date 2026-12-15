@@ -946,15 +946,15 @@ async function renderComposedCardDataUrl(roleKey,personName,opts={}){
   ctx.fillRect(0,0,w,h);
 
   const scaleH=h/1080;
-  // رفع القالب بمقدار 1 سم للأعلى (~37.8px على مقياس 1080px)
-  const lift1CmPx=Math.round(37.795*scaleH);
+  // رفع جميع القوالب بمقدار 0.75 سم للأعلى (~28.35px على مقياس 1080px)
+  const lift075CmPx=Math.round(28.346*scaleH);
 
   if(tplImg){
-    ctx.drawImage(tplImg,0,-lift1CmPx,w,h);
+    ctx.drawImage(tplImg,0,-lift075CmPx,w,h);
   }else{
     ctx.strokeStyle="#cbd5e1";
     ctx.lineWidth=Math.max(4,Math.round(w*0.004));
-    ctx.strokeRect(w*0.03,h*0.04-lift1CmPx,w*0.94,h*0.92);
+    ctx.strokeRect(w*0.03,h*0.04-lift075CmPx,w*0.94,h*0.92);
   }
 
   const txt=String(personName||"").trim();
@@ -988,7 +988,9 @@ async function renderComposedCardDataUrl(roleKey,personName,opts={}){
       fontSize-=4;
     }while(fontSize>=20);
 
-    ctx.fillText(txt,(w/2)+offX,(h*0.54)-lift1CmPx+offY);
+    // ضبط موضع النص والمسافات الرأسية ليتناغم مع رفع القالب 0.75 سم
+    const baseTextY=(h*0.54)-lift075CmPx;
+    ctx.fillText(txt,(w/2)+offX,baseTextY+offY);
   }
 
   return {
@@ -1006,7 +1008,7 @@ async function refreshExaminerPreview(){
   $("ex-preview-img").src=res.dataUrl;
 
   if(res.fromSaved){
-    $("ex-status-note").textContent="القالب مثبت ومرفوع 1 سم وجاهز للطباعة ✓";
+    $("ex-status-note").textContent="القالب مثبت ومرفوع 0.75 سم وجاهز للطباعة ✓";
   }else if(res.hasTemplate){
     $("ex-status-note").textContent="القالب محمّل من ملف الصورة — اضغط «تثبيت قالب البطاقة» لحفظه دائماً على الجهاز";
   }else{
