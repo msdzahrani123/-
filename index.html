@@ -108,7 +108,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 /* نافذة باركود البطاقة المصورة والإعلان والتخطيط وبطاقات أسماء المناقشين */
 .modal-back{position:fixed;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 .modal-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:780px;width:100%;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px;margin:auto}
-.modal-box.compact-ext{max-width:430px;gap:12px}
+.modal-box.compact-ext{max-width:440px;gap:12px}
 .modal-box.wide{max-width:980px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:8px;gap:8px}
 .modal-head h3{margin:0;font-size:16.5px;color:var(--pri)}
@@ -146,7 +146,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .ad-notice.warn{background:#fffbeb;color:#92400e;border:1px solid #fcd34d}
 .ad-notice.err{background:#fef2f2;color:#991b1b;border:1px solid #fca5a5}
 
-/* طباعة بطاقة الاسم بخط Sultan Medium وحجم 50pt فوق القالب المخصص */
+/* طباعة بطاقة الاسم بخط Sultan Medium وحجم 50pt فوق القالب الثابت */
 .examiner-print-sheet{
   display:none;
   position:relative;
@@ -328,7 +328,7 @@ footer strong{color:var(--pri)}
   @page{size:A4 landscape;margin:0}
   body{background:#fff !important;color:#000 !important;font-size:11.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
-  /* طباعة بطاقة الاسم بخط Sultan Medium وحجم 50pt في الخلفية */
+  /* طباعة بطاقة الاسم بخط Sultan Medium وحجم 50pt فوق القالب الثابت */
   body.printing-examiner > *:not(#examiner-print-sheet){display:none !important}
   body.printing-examiner{margin:0 !important;padding:0 !important;background:#fff !important}
   body.printing-examiner #examiner-print-sheet{display:block !important;position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important}
@@ -390,7 +390,7 @@ footer strong{color:var(--pri)}
   </div>
 </div>
 
-<!-- شاشة إدخال الاسم وطباعته للبطاقة المختارة -->
+<!-- شاشة إدخال الاسم المتغير وطباعته فوق القالب الثابت -->
 <div id="examiner-modal" class="modal-back hide">
   <div class="modal-box compact-ext">
     <div class="modal-head">
@@ -398,18 +398,19 @@ footer strong{color:var(--pri)}
       <button type="button" class="sm sec" id="ex-close">إغلاق</button>
     </div>
     <div>
-      <input type="text" id="ex-name-input" placeholder="اكتب الاسم هنا" autocomplete="off">
+      <input type="text" id="ex-name-input" placeholder="اكتب الاسم الجديد هنا" autocomplete="off">
     </div>
     <div class="modal-btns">
       <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة</button>
+      <button type="button" class="sm sec" id="ex-clear-btn">مسح الاسم</button>
       <button type="button" class="sm sec" id="ex-font-dl-btn" title="تحميل ملف خط Sultan-Medium.ttf لوضعه بجانب الصفحة">تحميل خط Sultan Medium</button>
     </div>
   </div>
 </div>
 
-<!-- عنصر الطباعة الخفي للبطاقة المختارة بخط Sultan Medium وحجم 50pt -->
+<!-- عنصر الطباعة الخفي للبطاقة المختارة بخط Sultan Medium وحجم 50pt فوق القالب الثابت -->
 <div id="examiner-print-sheet" class="examiner-print-sheet" aria-hidden="true">
-  <img id="ex-print-bg" class="ext-bg-template" src="المناقش الخارجي.jpg" alt="">
+  <img id="ex-print-bg" class="ext-bg-template" src="المناقش الخارجي.jpg" alt="" onerror="this.style.display='none'">
   <div id="ex-print-name" class="examiner-print-name"></div>
 </div>
 
@@ -718,7 +719,7 @@ $("colleague-tel").oninput=()=>{
   }catch(e){}
 };
 
-/* ===== بطاقات أسماء المناقشين (4 فروع) وطباعتها بخط Sultan Medium مقاس 50pt ===== */
+/* ===== بطاقات أسماء المناقشين الثابتة (4 فروع) وطباعتها بخط Sultan Medium مقاس 50pt ===== */
 const ROLE_CARDS={
   external:{title:"المناقش الخارجي",img:"المناقش الخارجي.jpg"},
   student:{title:"الطالب",img:"image_309e5c.png"},
@@ -726,6 +727,12 @@ const ROLE_CARDS={
   rapporteur:{title:"المقرر",img:"المقرر.jpg"}
 };
 let selectedRoleKey="external";
+
+function setExaminerBgSource(imgSrc){
+  const bgImg=$("ex-print-bg");
+  bgImg.style.display="block";
+  bgImg.src=imgSrc;
+}
 
 function openRolesMenu(){
   $("roles-menu-modal").classList.remove("hide");
@@ -737,8 +744,9 @@ function openRoleInputModal(roleKey){
   const cfg=ROLE_CARDS[roleKey]||ROLE_CARDS.external;
   selectedRoleKey=roleKey;
   $("ex-modal-title").textContent=cfg.title;
-  $("ex-print-bg").src=cfg.img;
+  setExaminerBgSource(cfg.img);
   $("ex-name-input").value="";
+  $("ex-print-name").textContent="";
   closeRolesMenu();
   $("examiner-modal").classList.remove("hide");
   setTimeout(()=>$("ex-name-input").focus(),40);
@@ -759,6 +767,12 @@ document.querySelectorAll(".role-choice-btn").forEach(btn=>{
 $("ex-close").onclick=closeExaminerModal;
 $("examiner-modal").onclick=e=>{if(e.target===$("examiner-modal"))closeExaminerModal()};
 
+$("ex-clear-btn").onclick=()=>{
+  $("ex-name-input").value="";
+  $("ex-print-name").textContent="";
+  $("ex-name-input").focus();
+};
+
 $("ex-name-input").onkeydown=e=>{
   if(e.key==="Enter"){
     e.preventDefault();
@@ -767,7 +781,6 @@ $("ex-name-input").onkeydown=e=>{
 };
 
 function buildMinimalSultanTtfBytes(){
-  // يولّد ملف TrueType (TTF) صالحاً يحمل اسم العائلة والنمط "Sultan Medium" لاستخدامه محلياً بجانب الصفحة
   const writeU16=(arr,v)=>arr.push((v>>>8)&255,v&255);
   const writeU32=(arr,v)=>arr.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);
   const writeStr=(arr,s)=>{for(let i=0;i<s.length;i++)arr.push(s.charCodeAt(i)&255)};
@@ -960,12 +973,17 @@ $("ex-print-btn").onclick=()=>{
     return;
   }
   const cfg=ROLE_CARDS[selectedRoleKey]||ROLE_CARDS.external;
-  $("ex-print-bg").src=cfg.img;
+  setExaminerBgSource(cfg.img);
   $("ex-print-name").textContent=nameTxt;
   document.body.classList.remove("printing-chart");
   document.body.classList.add("printing-examiner");
   window.print();
-  setTimeout(()=>document.body.classList.remove("printing-examiner"),500);
+  setTimeout(()=>{
+    document.body.classList.remove("printing-examiner");
+    $("ex-name-input").value="";
+    $("ex-print-name").textContent="";
+    $("ex-name-input").focus();
+  },500);
 };
 window.addEventListener("afterprint",()=>document.body.classList.remove("printing-examiner"));
 
