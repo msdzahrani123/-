@@ -463,7 +463,7 @@ footer strong{color:var(--pri)}
       <div class="colleague-fields">
         <label for="colleague-tel">📢 نشر الإعلان:</label>
         <input id="colleague-tel" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="05XXXXXXXX">
-        <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF مع التحقق الصارم من مطابقة جميع بيانات البطاقة وتحويله إلى JPG">🖼️ إضافة الاعلان</button>
+        <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF، التحقق الصارم والشامل من مطابقة جميع بيانات البطاقة، وتحويله إلى JPG">🖼️ إضافة الاعلان</button>
         <span class="colleague-hint" id="colleague-st"></span>
       </div>
     </div>
@@ -894,7 +894,7 @@ function openShareModal(r){
 $("sm-close").onclick=()=>$("share-modal").classList.add("hide");
 $("share-modal").onclick=e=>{if(e.target===$("share-modal"))$("share-modal").classList.add("hide")};
 
-/* ===== التحقق الصارم من تطابق بيانات الإعلان مع البطاقة وتحويل PDF إلى JPG ===== */
+/* ===== التحقق الصارم والشامل من تطابق بيانات الإعلان مع البطاقة وتحويل PDF إلى JPG بألوانه الأصلية ===== */
 let pendingAdBookingId=null;
 
 function toWesternDigits(str){
@@ -932,7 +932,6 @@ function matchPersonNameInAd(normAdText,personName){
   if(!tokens.length) return false;
   if(tokens.length===1) return normAdText.includes(tokens[0]);
   const matched=tokens.filter(t=>normAdText.includes(t));
-  // يجب تطابق الاسم الأول والأخير، وأغلب مقاطع الاسم
   const firstOk=normAdText.includes(tokens[0]);
   const lastOk=normAdText.includes(tokens[tokens.length-1]);
   return firstOk && lastOk && matched.length>=Math.max(2,Math.ceil(tokens.length*0.75));
@@ -956,7 +955,6 @@ function matchDepartmentInAd(normAdText,dept){
   if(normAdText.includes(nd)) return true;
   const core=nd.replace(/^قسم\s+/,"").trim();
   if(core.length>=4 && normAdText.includes(core)) return true;
-  // التحقق من الكلمات المفتاحية للقسم
   const words=core.split(" ").filter(w=>w.length>=3 && w!=="والتخطيط" && w!=="وطرق");
   return words.length>=2 && words.every(w=>normAdText.includes(w));
 }
@@ -966,7 +964,6 @@ function matchRoomInAd(normAdText,room){
   if(!nr) return true;
   if(normAdText.includes(nr)) return true;
 
-  // استخراج رمز/رقم القاعة مثل 0.004-38 أو 1.107-38 أو 105
   const codeMatch=nr.match(/\b\d+(?:\.\d+)?-\d+\b/) || nr.match(/\b\d{3,4}\b/);
   if(codeMatch){
     const code=codeMatch[0];
@@ -974,7 +971,6 @@ function matchRoomInAd(normAdText,room){
     if(normAdText.includes(code) || normAdText.includes(codeReversed)) return true;
   }
 
-  // استخراج اسم القاعة الأساسي بدون الأقواس والأرقام
   const baseName=nr.replace(/\([^)]*\)/g,"").replace(/\b\d+(?:\.\d+)?-\d+\b/g,"").replace(/^قاعه\s+/,"").trim();
   if(baseName.length>=6 && normAdText.includes(baseName)) return true;
 
@@ -1072,7 +1068,20 @@ async function extractPdfTextAndPage(file){
   return {page,extractedText};
 }
 
-function removeLightWatermarksFromCanvas(canvas,maxDim=1800,quality=0.95){
+async function convertPdfPageToJpg(page,maxDim=1800,quality=0.95){
+  const baseVp=page.getViewport({scale:1});
+  const scale=Math.min(2.8,Math.max(1.8,maxDim/Math.max(baseVp.width||1,baseVp.height||1)));
+  const vp=page.getViewport({scale});
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.round(vp.width);
+  canvas.height=Math.round(vp.height);
+  const ctx=canvas.getContext("2d");
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality="high";
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+
   let targetCanvas=canvas;
   const w=canvas.width,h=canvas.height;
   const longest=Math.max(w,h);
@@ -1088,65 +1097,7 @@ function removeLightWatermarksFromCanvas(canvas,maxDim=1800,quality=0.95){
     targetCanvas=sc;
   }
 
-  const ctx=targetCanvas.getContext("2d");
-  const cw=targetCanvas.width,ch=targetCanvas.height;
-  const imgData=ctx.getImageData(0,0,cw,ch);
-  const d=imgData.data;
-  const orig=new Uint8ClampedArray(d);
-
-  // تخفيف العلامات المائية الباهتة جداً والمحايدة لونياً فقط، مع الإبقاء على النصوص والخطوط والرسوم الواضحة
-  let cleanedPixels=0;
-  for(let y=1;y<ch-1;y++){
-    for(let x=1;x<cw-1;x++){
-      const idx=(y*cw+x)*4;
-      const r=orig[idx],g=orig[idx+1],b=orig[idx+2];
-      const maxC=Math.max(r,g,b);
-      const minC=Math.min(r,g,b);
-      const luma=0.299*r+0.587*g+0.114*b;
-      const chroma=maxC-minC;
-
-      let minNeighborLuma=255;
-      for(let dy=-1;dy<=1;dy++){
-        for(let dx=-1;dx<=1;dx++){
-          if(dx===0&&dy===0)continue;
-          const nIdx=((y+dy)*cw+(x+dx))*4;
-          const nl=0.299*orig[nIdx]+0.587*orig[nIdx+1]+0.114*orig[nIdx+2];
-          if(nl<minNeighborLuma)minNeighborLuma=nl;
-        }
-      }
-
-      const isVeryFaintNeutral=luma>=228 && luma<253 && chroma<=12 && minNeighborLuma>=210;
-      if(isVeryFaintNeutral){
-        const blend=0.72;
-        d[idx]=Math.round(r+(255-r)*blend);
-        d[idx+1]=Math.round(g+(255-g)*blend);
-        d[idx+2]=Math.round(b+(255-b)*blend);
-        cleanedPixels++;
-      }
-    }
-  }
-
-  ctx.putImageData(imgData,0,0);
-  return {
-    jpgDataUrl:targetCanvas.toDataURL("image/jpeg",quality),
-    cleanedPixels
-  };
-}
-
-async function convertPdfPageToCleanJpg(page,maxDim=1800,quality=0.95){
-  const baseVp=page.getViewport({scale:1});
-  const scale=Math.min(2.8,Math.max(1.8,maxDim/Math.max(baseVp.width||1,baseVp.height||1)));
-  const vp=page.getViewport({scale});
-  const canvas=document.createElement("canvas");
-  canvas.width=Math.round(vp.width);
-  canvas.height=Math.round(vp.height);
-  const ctx=canvas.getContext("2d");
-  ctx.imageSmoothingEnabled=true;
-  ctx.imageSmoothingQuality="high";
-  ctx.fillStyle="#ffffff";
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-  await page.render({canvasContext:ctx,viewport:vp,intent:"print"}).promise;
-  return removeLightWatermarksFromCanvas(canvas,maxDim,quality);
+  return targetCanvas.toDataURL("image/jpeg",quality);
 }
 
 function setAdNotice(type,msg){
@@ -1308,7 +1259,7 @@ $("ad-pdf-input").onchange=async e=>{
       return;
     }
 
-    const {jpgDataUrl,cleanedPixels}=await convertPdfPageToCleanJpg(page,1800,0.95);
+    const jpgDataUrl=await convertPdfPageToJpg(page,1800,0.95);
     if(targetRec.adDeleteUrl){
       await deleteAdFromImgBB(targetRec.adDeleteUrl);
     }
@@ -1322,10 +1273,9 @@ $("ad-pdf-input").onchange=async e=>{
     };
     const ok=await put(updated);
     if(ok){
-      const cleanNote=(cleanedPixels>0?"تم تخفيف العلامات المائية الباهتة برفق. ":"");
       openAdModal(updated,{
         type:"ok",
-        text:"✓ تم التحقق من تطابق الإعلان بالكامل مع بيانات البطاقة (الاسم، الدرجة، القسم، القاعة، الوقت، المشرف العلمي) "+cleanNote+"وتحويله إلى JPG بنجاح."
+        text:"✓ تم التحقق من تطابق الإعلان بالكامل مع بيانات البطاقة (الاسم، الدرجة، القسم، القاعة، الوقت، المشرف العلمي) وتحويله إلى JPG بألوانه الأصلية."
       });
     }
   }catch(err){
@@ -1639,7 +1589,7 @@ function render(){
       bWa.onclick=()=>openShareModal(r);
 
       const bAd=el("button","sm ad-sec",r.adImg?"🖼️ عرض الإعلان":"🖼️ إضافة الاعلان");
-      bAd.title="رفع ملف PDF مع التحقق الصارم من مطابقة جميع بيانات البطاقة";
+      bAd.title="رفع ملف PDF مع التحقق الصارم والشامل من مطابقة جميع بيانات البطاقة وتحويله إلى JPG";
       bAd.onclick=()=>r.adImg?openAdModal(r):triggerPdfAdUpload(r);
 
       const bSaveAd=el("button","sm ad-save","💾 حفظ الاعلان");
