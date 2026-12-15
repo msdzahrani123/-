@@ -6,7 +6,7 @@
 <title>حجز مواعيد المناقشات العلمية</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f4f6fa;--card:#fff;--tx:#1b2433;--mut:#5f6b7e;--bd:#d5dbe6;--pri:#1f3f8f;--pri2:#152c66;--pri-tx:#fff;--bad:#c0262d;--badbg:#fde8e9;--warn:#fff3cd;--ok:#e8f3e4;--beige:#f6efdc;--gold:#c59b27;--wa:#16a34a;--wa2:#15803d}
+--bg:#f4f6fa;--card:#fff;--tx:#1b2433;--mut:#5f6b7e;--bd:#d5dbe6;--pri:#1f3f8f;--pri2:#152c66;--pri-tx:#fff;--bad:#c0262d;--badbg:#fde8e9;--warn:#fff3cd;--ok:#e8f3e4;--beige:#f6efdc;--gold:#c59b27;--wa:#16a34a;--wa2:#15803d;--teal:#0d5c63}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--card:#18202e;--tx:#e8ecf4;--mut:#9aa6ba;--bd:#2c3749;--pri:#6f98ff;--pri2:#4e77e0;--pri-tx:#0b1020;--bad:#ff8a90;--badbg:#3a1c20;--warn:#3b3316;--ok:#1d3020;--beige:#4a4126;--gold:#e0b84b}}
 :root[data-theme="dark"]{--bg:#10151f;--card:#18202e;--tx:#e8ecf4;--mut:#9aa6ba;--bd:#2c3749;--pri:#6f98ff;--pri2:#4e77e0;--pri-tx:#0b1020;--bad:#ff8a90;--badbg:#3a1c20;--warn:#3b3316;--ok:#1d3020;--beige:#4a4126;--gold:#e0b84b}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -67,6 +67,7 @@ button:hover{opacity:.92}
 button:disabled{opacity:.6;cursor:not-allowed}
 button.sec{background:var(--card);color:var(--pri);border:1px solid var(--pri)}
 button.prt{background:#0f766e;color:#fff}
+button.ext-btn{background:linear-gradient(135deg,#0d5c63,#134e4a);color:#fff}
 button.chart-btn{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
 button.wa{background:var(--wa);color:#fff}
 button.wa-sec{background:#ecfdf5;color:var(--wa2);border:1px solid #86efac}
@@ -96,7 +97,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .wa-chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--wa2);cursor:pointer;margin:0}
 .wa-chk input{width:17px;height:17px;accent-color:var(--wa);cursor:pointer}
 
-/* نافذة باركود البطاقة المصورة والإعلان */
+/* نافذة باركود البطاقة المصورة والإعلان والتخطيط والمناقش الخارجي */
 .modal-back{position:fixed;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 .modal-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:780px;width:100%;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px;margin:auto}
 .modal-box.wide{max-width:980px}
@@ -115,6 +116,91 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .ad-notice.ok{background:#ecfdf5;color:#166534;border:1px solid #86efac}
 .ad-notice.warn{background:#fffbeb;color:#92400e;border:1px solid #fcd34d}
 .ad-notice.err{background:#fef2f2;color:#991b1b;border:1px solid #fca5a5}
+
+/* بطاقة المناقش الخارجي */
+.ext-form-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.ext-preview-wrap{background:#f1f5f9;border:1px solid var(--bd);border-radius:14px;padding:16px;display:flex;justify-content:center;align-items:center}
+.ext-badge-sheet{
+  position:relative;
+  width:100%;
+  max-width:780px;
+  min-height:360px;
+  background:#ffffff;
+  color:#0f172a;
+  border:2px solid #cbd5e1;
+  border-radius:14px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  box-shadow:0 8px 24px rgba(15,23,42,.08);
+}
+.ext-top-pattern{
+  position:absolute;
+  top:-18px;
+  left:-18px;
+  width:140px;
+  height:140px;
+  opacity:.18;
+  background-image:repeating-linear-gradient(45deg,#475569 0,#475569 10px,transparent 10px,transparent 20px),repeating-linear-gradient(-45deg,#475569 0,#475569 10px,transparent 10px,transparent 20px);
+  border-radius:24px;
+  pointer-events:none;
+}
+.ext-header{
+  position:relative;
+  z-index:1;
+  padding:20px 26px 10px;
+  display:flex;
+  justify-content:flex-start;
+  align-items:flex-start;
+}
+.ext-logo-box{
+  border-right:4px solid #0d5c63;
+  padding-right:12px;
+  text-align:right;
+}
+.ext-logo-uni{font-size:19px;font-weight:900;color:#0d5c63;line-height:1.25}
+.ext-logo-col{font-size:16px;font-weight:800;color:#8a6814;line-height:1.25}
+.ext-logo-sub{font-size:10px;font-weight:700;letter-spacing:.4px;color:#0d5c63;margin-top:2px}
+.ext-center-body{
+  position:relative;
+  z-index:1;
+  padding:10px 28px 18px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+}
+.ext-role-pill{
+  display:inline-block;
+  background:#e6f4f1;
+  color:#0d5c63;
+  border:1.5px solid #99d5ce;
+  padding:5px 18px;
+  border-radius:999px;
+  font-size:15px;
+  font-weight:800;
+}
+.ext-name-display{
+  font-size:30px;
+  font-weight:900;
+  color:#0f172a;
+  line-height:1.35;
+  min-height:42px;
+  word-break:break-word;
+}
+.ext-bottom-bar{
+  position:relative;
+  z-index:1;
+  background:#0d5c63;
+  border-top:4px solid #b88c28;
+  color:#d8a93c;
+  text-align:center;
+  padding:10px 16px;
+  font-size:20px;
+  font-weight:900;
+}
 
 /* تنسيق لوحة التخطيط البياني */
 .chart-sheet{background:linear-gradient(155deg,#ffffff 0%,#f4f7ff 55%,#fdf4ff 100%);color:#0f172a;border:2px solid #c7d2fe;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(30,58,138,.08)}
@@ -259,26 +345,37 @@ footer strong{color:var(--pri)}
 .print-table-wrap{display:none}
 
 @media print{
-  @page{size:A4 landscape;margin:12mm}
+  @page{size:A4 landscape;margin:10mm}
   body{background:#fff !important;color:#000 !important;font-size:11.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body:not(.printing-chart) header{background:#1f3f8f !important;color:#fff !important;padding:12px 16px;border-bottom:3px solid #c59b27}
-  body:not(.printing-chart) .hdr-badge,
-  body:not(.printing-chart) .btn-logout,
-  body:not(.printing-chart) #form-card,
-  body:not(.printing-chart) #safe,
-  body:not(.printing-chart) .bar,
-  body:not(.printing-chart) .no-print,
-  body:not(.printing-chart) #warn,
-  body:not(.printing-chart) .cards-grid,
-  body:not(.printing-chart) .modal-back,
-  body:not(.printing-chart) #auth-box{display:none !important}
-  body:not(.printing-chart) main{max-width:100%;padding:10px 0}
-  body:not(.printing-chart) .stats{grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
-  body:not(.printing-chart) .stat-card{border:1px solid #bbb;box-shadow:none;padding:8px 10px;background:#f9fafb !important}
-  body:not(.printing-chart) .stat-info strong{font-size:16pt;color:#1f3f8f}
-  body:not(.printing-chart) .card{border:none;box-shadow:none;padding:0;margin:0}
-  body:not(.printing-chart) .print-only{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px solid #1f3f8f;font-size:12px;color:#333}
-  body:not(.printing-chart) .print-table-wrap{display:block !important;overflow:visible}
+
+  /* طباعة بطاقة المناقش الخارجي فقط في الخلفية */
+  body.printing-examiner > *:not(#examiner-modal){display:none !important}
+  body.printing-examiner #examiner-modal{position:static !important;display:block !important;background:#fff !important;padding:0 !important;overflow:visible !important}
+  body.printing-examiner .modal-box{box-shadow:none !important;border:none !important;max-width:100% !important;padding:0 !important;margin:0 !important;background:#fff !important}
+  body.printing-examiner .modal-head,
+  body.printing-examiner .ext-form-grid,
+  body.printing-examiner .modal-btns{display:none !important}
+  body.printing-examiner .ext-preview-wrap{background:#fff !important;border:none !important;padding:0 !important;box-shadow:none !important}
+  body.printing-examiner .ext-badge-sheet{box-shadow:none !important;max-width:100% !important;width:100% !important;border:1px solid #cbd5e1 !important}
+
+  body:not(.printing-chart):not(.printing-examiner) header{background:#1f3f8f !important;color:#fff !important;padding:12px 16px;border-bottom:3px solid #c59b27}
+  body:not(.printing-chart):not(.printing-examiner) .hdr-badge,
+  body:not(.printing-chart):not(.printing-examiner) .btn-logout,
+  body:not(.printing-chart):not(.printing-examiner) #form-card,
+  body:not(.printing-chart):not(.printing-examiner) #safe,
+  body:not(.printing-chart):not(.printing-examiner) .bar,
+  body:not(.printing-chart):not(.printing-examiner) .no-print,
+  body:not(.printing-chart):not(.printing-examiner) #warn,
+  body:not(.printing-chart):not(.printing-examiner) .cards-grid,
+  body:not(.printing-chart):not(.printing-examiner) .modal-back,
+  body:not(.printing-chart):not(.printing-examiner) #auth-box{display:none !important}
+  body:not(.printing-chart):not(.printing-examiner) main{max-width:100%;padding:10px 0}
+  body:not(.printing-chart):not(.printing-examiner) .stats{grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+  body:not(.printing-chart):not(.printing-examiner) .stat-card{border:1px solid #bbb;box-shadow:none;padding:8px 10px;background:#f9fafb !important}
+  body:not(.printing-chart):not(.printing-examiner) .stat-info strong{font-size:16pt;color:#1f3f8f}
+  body:not(.printing-chart):not(.printing-examiner) .card{border:none;box-shadow:none;padding:0;margin:0}
+  body:not(.printing-chart):not(.printing-examiner) .print-only{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px solid #1f3f8f;font-size:12px;color:#333}
+  body:not(.printing-chart):not(.printing-examiner) .print-table-wrap{display:block !important;overflow:visible}
   table{border-collapse:collapse;width:100%;border:1px solid #999;font-size:10pt}
   th{background:#1f3f8f !important;color:#fff !important;border:1px solid #1f3f8f;padding:7px 5px;white-space:nowrap}
   td{border:1px solid #ccc;padding:6px 5px;text-align:center;color:#000 !important}
@@ -288,7 +385,7 @@ footer strong{color:var(--pri)}
   tr.conf td{background:#fde8e9 !important}
   tr.exp td{color:#64748b !important;background:#f1f5f9 !important}
   td.wk{background:#fff3cd !important;font-weight:600}
-  body:not(.printing-chart) footer{border-top:1.5px solid #1f3f8f;padding-top:8px;margin-top:14px;color:#333;background:transparent !important}
+  body:not(.printing-chart):not(.printing-examiner) footer{border-top:1.5px solid #1f3f8f;padding-top:8px;margin-top:14px;color:#333;background:transparent !important}
 
   /* طباعة التخطيط البياني فقط عند تفعيل وضع التخطيط */
   body.printing-chart > *:not(#chart-modal){display:none !important}
@@ -301,6 +398,47 @@ footer strong{color:var(--pri)}
 </style>
 </head>
 <body>
+
+<!-- نافذة بطاقة المناقش الخارجي -->
+<div id="examiner-modal" class="modal-back hide">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <h3>🪪 بطاقة المناقش الخارجي</h3>
+      <button type="button" class="sm sec" id="ex-close">إغلاق</button>
+    </div>
+
+    <div class="ext-form-grid">
+      <div>
+        <label for="ex-name-input">اسم المناقش الخارجي</label>
+        <input type="text" id="ex-name-input" list="ex-saved-names" placeholder="اكتب اسم المناقش الخارجي هنا…" autocomplete="off">
+        <datalist id="ex-saved-names"></datalist>
+      </div>
+    </div>
+
+    <div class="ext-preview-wrap">
+      <div class="ext-badge-sheet" id="ex-badge-sheet">
+        <div class="ext-top-pattern" aria-hidden="true"></div>
+        <div class="ext-header">
+          <div class="ext-logo-box">
+            <div class="ext-logo-uni">جامعة أم القرى</div>
+            <div class="ext-logo-col">كلية التربية</div>
+            <div class="ext-logo-sub">UMM AL-QURA UNIVERSITY · COLLEGE OF EDUCATION</div>
+          </div>
+        </div>
+        <div class="ext-center-body">
+          <div class="ext-role-pill">المناقش الخارجي</div>
+          <div class="ext-name-display" id="ex-name-preview">—</div>
+        </div>
+        <div class="ext-bottom-bar">كلية التربية</div>
+      </div>
+    </div>
+
+    <div class="modal-btns">
+      <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة البطاقة</button>
+      <button type="button" class="sm sec" id="ex-close-2">إغلاق</button>
+    </div>
+  </div>
+</div>
 
 <!-- نافذة باركود بطاقة المناقشة -->
 <div id="share-modal" class="modal-back hide">
@@ -504,15 +642,18 @@ footer strong{color:var(--pri)}
     <div class="bar">
       <input id="q" placeholder="بحث بالاسم أو المشرف أو القاعة…">
       <select id="fdept" style="max-width:220px"></select>
-      <button class="chart-btn" id="open-chart-btn" title="عرض وطباعة تخطيط بياني للدكتوراه والماجستير وما تم مناقشته">
+      <button type="button" class="ext-btn" id="open-examiner-btn" title="إدخال اسم المناقش الخارجي وطباعة البطاقة في الخلفية">
+        🪪 بطاقة مناقش خارجي
+      </button>
+      <button type="button" class="chart-btn" id="open-chart-btn" title="عرض وطباعة تخطيط بياني للدكتوراه والماجستير وما تم مناقشته">
         📊 التخطيط البياني
       </button>
-      <button class="prt" id="prt" title="طباعة جدول المناقشات المسجلة">
+      <button type="button" class="prt" id="prt" title="طباعة جدول المناقشات المسجلة">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
         طباعة الجدول
       </button>
-      <button class="sec" id="imp">استيراد من Excel</button><input type="file" id="file" accept=".xlsx,.xls" class="hide"><button class="sec" id="exp">تصدير إلى Excel</button>
-      <select id="lead" style="max-width:165px"><option value="0">تنبيه عند الموعد</option><option value="15" selected>قبل 15 دقيقة</option><option value="30">قبل 30 دقيقة</option><option value="60">قبل ساعة</option></select><button class="sec" id="ntf">تفعيل التنبيهات</button><span style="font-size:12.5px;color:var(--mut)" id="ntfs"></span>
+      <button type="button" class="sec" id="imp">استيراد من Excel</button><input type="file" id="file" accept=".xlsx,.xls" class="hide"><button type="button" class="sec" id="exp">تصدير إلى Excel</button>
+      <select id="lead" style="max-width:165px"><option value="0">تنبيه عند الموعد</option><option value="15" selected>قبل 15 دقيقة</option><option value="30">قبل 30 دقيقة</option><option value="60">قبل ساعة</option></select><button type="button" class="sec" id="ntf">تفعيل التنبيهات</button><span style="font-size:12.5px;color:var(--mut)" id="ntfs"></span>
       <span class="cnt" id="cnt"></span>
     </div>
     <div id="cp" class="hide" style="margin-bottom:10px"><div id="cpm" style="color:var(--bad);font-weight:600;margin-bottom:6px"></div><textarea id="cpt" rows="5" dir="ltr" readonly></textarea></div>
@@ -555,7 +696,7 @@ const RMAP={"0.004-38 - قاعة مناقشات درجة الدكتوراه": "�
 const nrm=r=>({...r,room:RMAP[r.room]||r.room});
 const TIMES=[];for(let m=540;m<=1260;m+=30){let h=Math.floor(m/60),mi=m%60;TIMES.push((h>12?h-12:h)+":"+String(mi).padStart(2,"0")+" "+(h<12?"ص":"م"))}
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-const KEY="munaqashat-v1",WA_AUTO_KEY="munaqashat-wa-auto",AUTH_KEY="munaqashat-auth-session",COLLEAGUE_KEY="munaqashat-colleague-tel";
+const KEY="munaqashat-v1",WA_AUTO_KEY="munaqashat-wa-auto",AUTH_KEY="munaqashat-auth-session",COLLEAGUE_KEY="munaqashat-colleague-tel",EXT_NAMES_KEY="munaqashat-ext-examiners";
 const $=id=>document.getElementById(id);
 let data=[],editId=null,forced=false,quickFilter="all";
 let activeModalAdId=null;
@@ -603,6 +744,70 @@ $("colleague-tel").oninput=()=>{
     else localStorage.removeItem(COLLEAGUE_KEY);
   }catch(e){}
 };
+
+/* ===== بطاقة المناقش الخارجي وطباعتها في الخلفية ===== */
+function getSavedExaminerNames(){
+  try{
+    const arr=JSON.parse(localStorage.getItem(EXT_NAMES_KEY)||"[]");
+    return Array.isArray(arr)?arr:[];
+  }catch(e){return []}
+}
+function saveExaminerName(name){
+  const clean=String(name||"").trim();
+  if(!clean) return;
+  const list=getSavedExaminerNames().filter(n=>n!==clean);
+  list.unshift(clean);
+  try{localStorage.setItem(EXT_NAMES_KEY,JSON.stringify(list.slice(0,25)))}catch(e){}
+}
+function refreshExaminerDatalist(){
+  const dl=$("ex-saved-names");
+  if(!dl) return;
+  dl.textContent="";
+  getSavedExaminerNames().forEach(n=>{
+    const opt=document.createElement("option");
+    opt.value=n;
+    dl.append(opt);
+  });
+}
+function syncExaminerPreview(){
+  const valTxt=$("ex-name-input").value.trim();
+  $("ex-name-preview").textContent=valTxt || "—";
+}
+function openExaminerModal(){
+  refreshExaminerDatalist();
+  const saved=getSavedExaminerNames();
+  if(!$("ex-name-input").value.trim() && saved.length){
+    $("ex-name-input").value=saved[0];
+  }
+  syncExaminerPreview();
+  $("examiner-modal").classList.remove("hide");
+  setTimeout(()=>$("ex-name-input").focus(),50);
+}
+function closeExaminerModal(){
+  $("examiner-modal").classList.add("hide");
+  document.body.classList.remove("printing-examiner");
+}
+$("open-examiner-btn").onclick=openExaminerModal;
+$("ex-close").onclick=closeExaminerModal;
+$("ex-close-2").onclick=closeExaminerModal;
+$("examiner-modal").onclick=e=>{if(e.target===$("examiner-modal"))closeExaminerModal()};
+$("ex-name-input").oninput=syncExaminerPreview;
+$("ex-print-btn").onclick=()=>{
+  const nameTxt=$("ex-name-input").value.trim();
+  if(!nameTxt){
+    $("ex-name-input").focus();
+    alert("يرجى إدخال اسم المناقش الخارجي قبل الطباعة.");
+    return;
+  }
+  saveExaminerName(nameTxt);
+  refreshExaminerDatalist();
+  syncExaminerPreview();
+  document.body.classList.remove("printing-chart");
+  document.body.classList.add("printing-examiner");
+  window.print();
+  setTimeout(()=>document.body.classList.remove("printing-examiner"),500);
+};
+window.addEventListener("afterprint",()=>document.body.classList.remove("printing-examiner"));
 
 const isFemaleRoom=room=>/شطر الطالبات|105/.test(room||"");
 const isFemaleWithoutExaminers=r=>isFemaleRoom(r.room) && !r.hasExaminers;
@@ -1821,6 +2026,7 @@ $("ch-close-2").onclick=closeChartModal;
 $("chart-modal").onclick=e=>{if(e.target===$("chart-modal"))closeChartModal()};
 $("ch-print-btn").onclick=()=>{
   $("chart-render-area").innerHTML=buildChartHtml();
+  document.body.classList.remove("printing-examiner");
   document.body.classList.add("printing-chart");
   window.print();
   setTimeout(()=>document.body.classList.remove("printing-chart"),500);
@@ -1829,6 +2035,7 @@ window.addEventListener("afterprint",()=>document.body.classList.remove("printin
 
 $("prt").onclick=()=>{
   document.body.classList.remove("printing-chart");
+  document.body.classList.remove("printing-examiner");
   const now=new Date(),iso=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
   const filterLabels={all:"جميع المناقشات المسجلة",phd:"مناقشات درجة الدكتوراه",msc:"مناقشات درجة الماجستير",pend:"المناقشات ذات المعاملات التي لم تصل بعد",exp:"المناقشات المنتهية"};
   $("prt-title").textContent="";
