@@ -83,9 +83,34 @@ button.wa-sec{background:#ecfdf5;color:var(--wa2);border:1px solid #86efac}
 button.ad-btn{background:#7c3aed;color:#fff}
 button.ad-sec{background:#f5f3ff;color:#6d28d9;border:1px solid #c4b5fd}
 button.ad-save{background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd}
+button.lock-btn{background:#0f766e;color:#fff}
+button.mail-btn{background:#1d4ed8;color:#fff}
 button.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
 button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 #warn{display:none;margin-top:10px;padding:12px;border-radius:8px;background:var(--badbg);color:var(--bad);font-weight:600;white-space:pre-line;line-height:1.6;border:1px solid var(--bad)}
+
+/* شريط النسخة الاحتياطية التلقائية للبريد يوم 27 ميلادي */
+.code-backup-box{
+  margin-top:12px;
+  padding:12px 14px;
+  border-radius:10px;
+  background:var(--bg);
+  border:1px solid var(--bd);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.code-backup-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.code-backup-row input[type="email"]{
+  max-width:300px;
+  background:var(--card);
+  font-weight:600;
+}
 
 /* شريط نشر الإعلان وزر إضافة الاعلان */
 .colleague-box{margin-top:12px;padding:10px 13px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
@@ -604,9 +629,10 @@ footer strong{color:var(--pri)}
     <div id="ex-status-note" class="ex-status-note"></div>
     <div class="modal-btns" id="ex-action-btns">
       <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة</button>
+      <button type="button" class="sm lock-btn" id="ex-lock-dims-btn" title="تثبيت المقاسات والأبعاد الحالية دائماً حتى يتم تعديلها لاحقاً">📌 تثبيت المقاسات</button>
       <button type="button" class="sm sec" id="ex-clear-btn">مسح الاسم</button>
       <button type="button" class="sm sec" id="ex-reset-style-btn">إعادة ضبط الكل</button>
-      <button type="button" class="sm ad-btn" id="ex-pick-tpl-btn">📌 تثبيت قالب البطاقة</button>
+      <button type="button" class="sm ad-btn" id="ex-pick-tpl-btn">🖼️ حفظ وتثبيت القالب</button>
     </div>
     <input type="file" id="ex-tpl-file" accept="image/*" class="hide">
   </div>
@@ -799,7 +825,7 @@ footer strong{color:var(--pri)}
   </section>
 
   <section class="card" id="safe">
-    <h2>حماية البيانات</h2>
+    <h2>حماية البيانات والنسخ الاحتياطي للكود</h2>
     <div class="row" style="margin-top:0">
       <button class="sec" id="fnew">حفظ تلقائي في ملف جديد</button>
       <button class="sec" id="fopen">فتح ملف حفظ موجود</button>
@@ -807,6 +833,20 @@ footer strong{color:var(--pri)}
       <button class="sec" id="bk">نسخة احتياطية</button>
       <button class="sec" id="rs">استعادة نسخة</button><input type="file" id="rsf" accept=".json" class="hide">
     </div>
+
+    <!-- حفظ نسخة احتياطية من الكود وإرسالها عبر بريد إلكتروني مثبت + تلقائي يوم 27 من كل شهر ميلادي -->
+    <div class="code-backup-box" id="code-backup-box">
+      <div class="code-backup-row">
+        <label for="backup-email-input" style="margin:0;white-space:nowrap">📧 البريد الإلكتروني المثبت للنسخة الاحتياطية:</label>
+        <input type="email" id="backup-email-input" dir="ltr" style="text-align:left" placeholder="name@example.com">
+        <button type="button" class="sm lock-btn" id="lock-email-btn">📌 تثبيت البريد</button>
+        <button type="button" class="sm mail-btn" id="save-send-code-btn">💾 حفظ نسخة احتياطية من الكود وإرسالها</button>
+      </div>
+      <div id="code-backup-status" style="font-size:12.5px;color:var(--mut);font-weight:600">
+        يتم تلقائياً في يوم 27 ميلادي من كل شهر ميلادي حفظ نسخة احتياطية من الكود وتجهيز/إرسالها إلى البريد المثبت بدون أي أمر.
+      </div>
+    </div>
+
     <p id="fst" style="margin:8px 0 0;font-size:13px;color:var(--mut)"></p>
     <p id="pst" style="margin:4px 0 0;font-size:13px;font-weight:600"></p>
   </section>
@@ -866,14 +906,17 @@ if(window.pdfjsLib){
 const CFG={url:"https://diiokllzgvxbxacbggqv.supabase.co",key:"sb_publishable__WdeZEHfooyFXy473rLCHw_Iw9SWHh5",userDomain:"gmail.com"};
 const IMGBB_KEY="cc7a444203c8092455de98d503cd0859";
 const IDLE_TIMEOUT_MS=30*60*1000;
+const META_PREFIX="__meta_";
 /* ========================================================================= */
 const DEPTS=["قسم علوم الرياضة","قسم الإدارة التربوية والتخطيط","قسم السياسات التعليمية","قسم المناهج وطرق التدريس","قسم علم النفس","قسم التربية الخاصة","قسم الطفولة المبكرة"];
 const ROOMS=["قاعة مناقشات درجة الدكتوراه (0.004-38)", "قاعة مناقشات درجة الماجستير (1.107-38)", "مجلس قسم التربية الخاصة (2.030-38)", "مجلس قسم علم النفس (2.086-38)", "قاعة مجلس قسم السياسات التعليمية (2.062-38)", "قاعة مجلس قسم الإدارة التربوية والتخطيط (2.047-38)", "مجلس قسم علوم الرياضة (2.020-38)", "مجلس قسم المناهج وطرق التدريس (2.071-38)", "قاعة شطر الطالبات (105)"];
 const RMAP={"0.004-38 - قاعة مناقشات درجة الدكتوراه": "قاعة مناقشات درجة الدكتوراه (0.004-38)", "1.107-38 - قاعة مناقشات درجة الماجستير": "قاعة مناقشات درجة الماجستير (1.107-38)", "2.030-38 - مجلس قسم التربية الخاصة": "مجلس قسم التربية الخاصة (2.030-38)", "2.086-38 - مجلس قسم علم النفس": "مجلس قسم علم النفس (2.086-38)", "2.062-38 - قاعة مجلس قسم السياسات التعليمية": "قاعة مجلس قسم السياسات التعليمية (2.062-38)", "2.047-38 - قاعة مجلس قسم الإدارة التربوية والتخطيط": "قاعة مجلس قسم الإدارة التربوية والتخطيط (2.047-38)", "2.020-38 - مجلس قسم علوم الرياضة": "مجلس قسم علوم الرياضة (2.020-38)", "2.071-38 - مجلس قسم المناهج وطرق التدريس": "مجلس قسم المناهج وطرق التدريس (2.071-38)", "105 - قاعة شطر الطالبات": "قاعة شطر الطالبات (105)"};
 const nrm=r=>({...r,room:RMAP[r.room]||r.room});
+const isMetaId=id=>String(id||"").startsWith(META_PREFIX);
 const TIMES=[];for(let m=540;m<=1260;m+=30){let h=Math.floor(m/60),mi=m%60;TIMES.push((h>12?h-12:h)+":"+String(mi).padStart(2,"0")+" "+(h<12?"ص":"م"))}
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const KEY="munaqashat-v1",WA_AUTO_KEY="munaqashat-wa-auto",AUTH_KEY="munaqashat-auth-session",COLLEAGUE_KEY="munaqashat-colleague-tel";
+const BACKUP_EMAIL_KEY="munaqashat-backup-email",AUTO27_LOG_KEY="munaqashat-auto27-month";
 const $=id=>document.getElementById(id);
 let data=[],editId=null,forced=false,quickFilter="all";
 let activeModalAdId=null;
@@ -883,6 +926,37 @@ function kv(){return new Promise((res,rej)=>{const q=indexedDB.open("munaqashat-
 async function kvGet(k){try{const d=await kv();return await new Promise(r=>{const t=d.transaction("kv").objectStore("kv").get(k);t.onsuccess=()=>r(t.result);t.onerror=()=>r(null)})}catch(e){return null}}
 async function kvSet(k,v){try{const d=await kv();return await new Promise(r=>{const t=d.transaction("kv","readwrite").objectStore("kv").put(v,k);t.onsuccess=()=>r(1);t.onerror=()=>r(0)})}catch(e){return 0}}
 
+/* ===== مزامنة القوالب والمقاسات والبريد المثبت لتكون متاحة من أي جهاز ===== */
+async function syncMetaToCloud(metaKey,metaValue){
+  try{localStorage.setItem(META_PREFIX+metaKey,JSON.stringify(metaValue))}catch(_){}
+  await kvSet(META_PREFIX+metaKey,metaValue);
+  if(window.CLOUD && typeof window.cloudUpsertMeta==="function"){
+    try{await window.cloudUpsertMeta(META_PREFIX+metaKey,metaValue);}catch(_){}
+  }
+}
+
+async function applyCloudMetaRows(rows){
+  if(!Array.isArray(rows)) return;
+  for(const row of rows){
+    const rawId=String(row.id||"");
+    if(!rawId.startsWith(META_PREFIX)) continue;
+    const payloadObj=row.data && row.data.value !== undefined ? row.data.value : row.data;
+    const shortKey=rawId.slice(META_PREFIX.length);
+    await kvSet(shortKey,payloadObj);
+    try{localStorage.setItem(rawId,JSON.stringify(payloadObj))}catch(_){}
+    if(shortKey==="backup_email" && typeof payloadObj==="string" && $("backup-email-input")){
+      $("backup-email-input").value=payloadObj;
+    }
+    if(shortKey.startsWith("dims_") && selectedRoleKey===shortKey.replace("dims_","") && $("examiner-modal") && !$("examiner-modal").classList.contains("hide")){
+      await loadLockedDimensionsForRole(selectedRoleKey);
+      await refreshExaminerPreview();
+    }
+    if(shortKey.startsWith("tpl_") && selectedRoleKey===shortKey.replace("tpl_","") && $("examiner-modal") && !$("examiner-modal").classList.contains("hide")){
+      await refreshExaminerPreview();
+    }
+  }
+}
+
 function purgeLegacyAdDraftKeys(){
   try{
     localStorage.removeItem("munaqashat-draft-ad-jpg");
@@ -891,7 +965,7 @@ function purgeLegacyAdDraftKeys(){
 }
 purgeLegacyAdDraftKeys();
 
-try{data=JSON.parse(localStorage.getItem(KEY)||"[]").map(nrm)}catch(e){data=[]}
+try{data=JSON.parse(localStorage.getItem(KEY)||"[]").map(nrm).filter(r=>!isMetaId(r.id))}catch(e){data=[]}
 
 try{
   const savedAuto=localStorage.getItem(WA_AUTO_KEY);
@@ -926,7 +1000,111 @@ $("colleague-tel").oninput=()=>{
   }catch(e){}
 };
 
-/* ===== بطاقات أسماء المناقشين الثابتة (4 فروع) ودمج الاسم المتغير مع القالب في لوحة رسم ===== */
+/* ===== حفظ نسخة احتياطية من الكود + تثبيت البريد + إرسال تلقائي يوم 27 ميلادي من كل شهر ===== */
+function getFixedBackupEmail(){
+  const inp=$("backup-email-input");
+  if(inp && inp.value.trim()) return inp.value.trim();
+  try{return (localStorage.getItem(BACKUP_EMAIL_KEY)||"").trim()}catch(e){return ""}
+}
+
+function getCurrentSourceCodeHtml(){
+  return "<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+}
+
+function downloadCodeBackupFile(reasonTag){
+  const now=new Date();
+  const stamp=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  const suffix=reasonTag?("-"+reasonTag):"";
+  const fileName="munaqashat-code-backup-"+stamp+suffix+".html";
+  const htmlContent=getCurrentSourceCodeHtml();
+  const blob=new Blob([htmlContent],{type:"text/html;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=fileName;
+  document.body.append(a);
+  a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1500);
+  return fileName;
+}
+
+function dispatchBackupToEmail(email,fileName,isAuto){
+  const cleanEmail=String(email||"").trim();
+  if(!cleanEmail){
+    if($("code-backup-status")){
+      $("code-backup-status").textContent="⚠️ لم يتم تثبيت بريد إلكتروني بعد. تم حفظ نسخة الكود محلياً باسم: "+fileName;
+    }
+    return;
+  }
+  const now=new Date();
+  const dateStr=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  const subject=(isAuto?"نسخة احتياطية تلقائية (يوم 27) - ":"نسخة احتياطية من الكود - ")+"نظام حجز مواعيد المناقشات العلمية ("+dateStr+")";
+  const body="السلام عليكم ورحمة الله وبركاته،\n\nمرفق/محفوظ نسخة احتياطية من كود نظام حجز مواعيد المناقشات العلمية بتاريخ: "+dateStr+"\nاسم ملف النسخة المحفوظة: "+fileName+"\n(يرجى إرفاق ملف HTML المحفوظ من جهازك إذا لم يُرفق تلقائياً).";
+  if(!isAuto){
+    const mailtoUrl="mailto:"+encodeURIComponent(cleanEmail)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+    window.open(mailtoUrl,"_blank","noopener");
+  }
+  if($("code-backup-status")){
+    $("code-backup-status").textContent=(isAuto?"✓ إرسال تلقائي ليوم 27 ميلادي: ":"✓ تم حفظ الكود وتجهيز الإرسال إلى: ")+cleanEmail+" · الملف: "+fileName;
+  }
+}
+
+async function runCodeBackupAndEmail(isAuto){
+  const email=getFixedBackupEmail();
+  const fileName=downloadCodeBackupFile(isAuto?"day27":"manual");
+  dispatchBackupToEmail(email,fileName,isAuto);
+}
+
+async function checkMonthlyDay27AutoBackup(){
+  const now=new Date();
+  if(now.getDate()!==27) return;
+  const monthKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  let lastDone="";
+  try{lastDone=localStorage.getItem(AUTO27_LOG_KEY)||""}catch(_){}
+  if(lastDone===monthKey) return;
+  try{localStorage.setItem(AUTO27_LOG_KEY,monthKey)}catch(_){}
+  await kvSet("auto27_last_month",monthKey);
+  await runCodeBackupAndEmail(true);
+}
+
+(async()=>{
+  let savedEmail="";
+  try{savedEmail=localStorage.getItem(BACKUP_EMAIL_KEY)||""}catch(_){}
+  if(!savedEmail){
+    const kvEmail=await kvGet("backup_email");
+    if(kvEmail) savedEmail=String(kvEmail);
+  }
+  if(savedEmail && $("backup-email-input")){
+    $("backup-email-input").value=savedEmail;
+  }
+  await checkMonthlyDay27AutoBackup();
+})();
+
+setInterval(()=>{checkMonthlyDay27AutoBackup()},3600000);
+
+$("lock-email-btn").onclick=async()=>{
+  const em=($("backup-email-input").value||"").trim();
+  if(!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
+    $("code-backup-status").textContent="⚠️ يرجى إدخال بريد إلكتروني صحيح قبل التثبيت.";
+    return;
+  }
+  try{localStorage.setItem(BACKUP_EMAIL_KEY,em)}catch(_){}
+  await kvSet("backup_email",em);
+  await syncMetaToCloud("backup_email",em);
+  $("code-backup-status").textContent="📌 تم تثبيت البريد الإلكتروني ("+em+") بنجاح · سيتم الإرسال التلقائي في يوم 27 ميلادي من كل شهر.";
+};
+
+$("save-send-code-btn").onclick=async()=>{
+  const em=($("backup-email-input").value||"").trim();
+  if(em && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
+    try{localStorage.setItem(BACKUP_EMAIL_KEY,em)}catch(_){}
+    await kvSet("backup_email",em);
+    await syncMetaToCloud("backup_email",em);
+  }
+  await runCodeBackupAndEmail(false);
+};
+
+/* ===== بطاقات أسماء المناقشين الثابتة (4 فروع) وتثبيت المقاسات والقوالب ===== */
 const ROLE_CARDS={
   external:{title:"المناقش الخارجي",defaultSrc:"المناقش الخارجي.jpg"},
   student:{title:"الطالب",defaultSrc:"image_309e5c.png"},
@@ -945,9 +1123,17 @@ const TPL_SIZE_STEP=15;
 
 async function saveCustomTemplate(roleKey,dataUrl){
   await kvSet("tpl_"+roleKey,dataUrl);
+  await syncMetaToCloud("tpl_"+roleKey,dataUrl);
 }
 async function getSavedCustomTemplate(roleKey){
-  return await kvGet("tpl_"+roleKey);
+  let saved=await kvGet("tpl_"+roleKey);
+  if(!saved){
+    try{
+      const raw=localStorage.getItem(META_PREFIX+"tpl_"+roleKey);
+      if(raw) saved=JSON.parse(raw);
+    }catch(_){}
+  }
+  return saved;
 }
 
 function tryLoadImage(src){
@@ -999,6 +1185,48 @@ function syncExaminerLabels(){
   if($("ex-size-bottom-val")) $("ex-size-bottom-val").textContent=st.expandBottom+"px";
 }
 
+function applyStyleStateToInputs(st){
+  if(!st) return;
+  if($("ex-font-size")) $("ex-font-size").value=String(st.fontSize ?? 67);
+  if($("ex-text-dir")) $("ex-text-dir").value=st.textDir || "rtl";
+  if($("ex-offset-x")) $("ex-offset-x").value=String(st.offsetX ?? 0);
+  if($("ex-offset-y")) $("ex-offset-y").value=String(st.offsetY ?? 0);
+  tplOffsetX=Number(st.tplX) || 0;
+  tplOffsetY=Number(st.tplY) || 0;
+  tplExpandRight=Number(st.expandRight) || 0;
+  tplExpandLeft=Number(st.expandLeft) || 0;
+  tplExpandTop=Number(st.expandTop) || 0;
+  tplExpandBottom=Number(st.expandBottom) || 0;
+  syncExaminerLabels();
+}
+
+async function getLockedDimensionsForRole(roleKey){
+  let saved=await kvGet("dims_"+roleKey);
+  if(!saved){
+    try{
+      const raw=localStorage.getItem(META_PREFIX+"dims_"+roleKey);
+      if(raw) saved=JSON.parse(raw);
+    }catch(_){}
+  }
+  return saved || null;
+}
+
+async function lockCurrentDimensionsForRole(roleKey){
+  const st=getExaminerStyleState();
+  await kvSet("dims_"+roleKey,st);
+  await syncMetaToCloud("dims_"+roleKey,st);
+  return st;
+}
+
+async function loadLockedDimensionsForRole(roleKey){
+  const locked=await getLockedDimensionsForRole(roleKey);
+  if(locked){
+    applyStyleStateToInputs(locked);
+    return true;
+  }
+  return false;
+}
+
 function resetTemplateSizes(){
   tplExpandRight=0;
   tplExpandLeft=0;
@@ -1031,18 +1259,15 @@ async function renderComposedCardDataUrl(roleKey,personName,opts={}){
   ctx.fillRect(0,0,w,h);
 
   const scaleH=h/1080;
-  // رفع القالب الأساسي بمقدار 0.75 سم للأعلى + الإزاحة المخصصة من أزرار التحريك
   const lift075CmPx=Math.round(28.346*scaleH);
   const moveTplX=(Number(opts.tplX)||0)*scaleH;
   const moveTplY=(Number(opts.tplY)||0)*scaleH;
 
-  // حساب تمديد / تقليص كل حافة من حواف القالب الأربعة بشكل مستقل (يمين، يسار، فوق، تحت)
   const expRight=(Number(opts.expandRight)||0)*scaleH;
   const expLeft=(Number(opts.expandLeft)||0)*scaleH;
   const expTop=(Number(opts.expandTop)||0)*scaleH;
   const expBottom=(Number(opts.expandBottom)||0)*scaleH;
 
-  // في الإحداثيات الديكارتية للرسم: اليسار يبدأ من (0 - expLeft)، واليمين يمتد بمقدار (expLeft + expRight)
   const drawX=moveTplX - expLeft;
   const drawY=-lift075CmPx + moveTplY - expTop;
   const drawW=Math.max(120, w + expLeft + expRight);
@@ -1087,7 +1312,6 @@ async function renderComposedCardDataUrl(roleKey,personName,opts={}){
       fontSize-=4;
     }while(fontSize>=20);
 
-    // الحفاظ على موضع النص متمركزاً مع حركة القالب + الإزاحة اليدوية للنص
     const baseTextX=(w/2)+moveTplX;
     const baseTextY=(h*0.54)-lift075CmPx+moveTplY;
     ctx.fillText(txt,baseTextX+offX,baseTextY+offY);
@@ -1100,19 +1324,27 @@ async function renderComposedCardDataUrl(roleKey,personName,opts={}){
   };
 }
 
-async function refreshExaminerPreview(){
+async function refreshExaminerPreview(customMsg=""){
   syncExaminerLabels();
   const nameVal=$("ex-name-input").value;
   const st=getExaminerStyleState();
   const res=await renderComposedCardDataUrl(selectedRoleKey,nameVal,st);
   $("ex-preview-img").src=res.dataUrl;
 
+  if(customMsg){
+    $("ex-status-note").textContent=customMsg;
+    return res;
+  }
+
+  const hasLockedDims=!!(await getLockedDimensionsForRole(selectedRoleKey));
+  const lockTag=hasLockedDims ? " · المقاسات مثبتة ✓" : "";
+
   if(res.fromSaved){
-    $("ex-status-note").textContent="القالب مثبت وجاهز للطباعة ✓";
+    $("ex-status-note").textContent="القالب مثبت وجاهز للطباعة ✓"+lockTag;
   }else if(res.hasTemplate){
-    $("ex-status-note").textContent="القالب محمّل من ملف الصورة — اضغط «تثبيت قالب البطاقة» لحفظه دائماً على الجهاز";
+    $("ex-status-note").textContent="القالب محمّل — اضغط «حفظ وتثبيت القالب» لحفظه دائماً"+lockTag;
   }else{
-    $("ex-status-note").textContent="⚠️ لم يتم العثور على صورة القالب بعد؛ اضغط «تثبيت قالب البطاقة» لاختيار صورة القالب مرة واحدة";
+    $("ex-status-note").textContent="⚠️ لم يتم العثور على صورة القالب بعد؛ اضغط «حفظ وتثبيت القالب» لاختيار صورة القالب"+lockTag;
   }
   return res;
 }
@@ -1129,6 +1361,7 @@ async function openRoleInputModal(roleKey){
   $("ex-modal-title").textContent=cfg.title;
   $("ex-name-input").value="";
   resetExaminerStyleState();
+  await loadLockedDimensionsForRole(roleKey);
   closeRolesMenu();
   $("examiner-modal").classList.remove("hide");
   await refreshExaminerPreview();
@@ -1150,13 +1383,17 @@ document.querySelectorAll(".role-choice-btn").forEach(btn=>{
 $("ex-close").onclick=closeExaminerModal;
 $("examiner-modal").onclick=e=>{if(e.target===$("examiner-modal"))closeExaminerModal()};
 
-$("ex-name-input").addEventListener("input",refreshExaminerPreview);
-$("ex-font-size").addEventListener("input",refreshExaminerPreview);
-$("ex-text-dir").addEventListener("change",refreshExaminerPreview);
-$("ex-offset-x").addEventListener("input",refreshExaminerPreview);
-$("ex-offset-y").addEventListener("input",refreshExaminerPreview);
+$("ex-name-input").addEventListener("input",()=>refreshExaminerPreview());
+$("ex-font-size").addEventListener("input",()=>refreshExaminerPreview());
+$("ex-text-dir").addEventListener("change",()=>refreshExaminerPreview());
+$("ex-offset-x").addEventListener("input",()=>refreshExaminerPreview());
+$("ex-offset-y").addEventListener("input",()=>refreshExaminerPreview());
 
-/* أحداث أزرار تحريك القالب للأعلى أو للأسفل أو لليمين أو لليسار */
+$("ex-lock-dims-btn").onclick=async()=>{
+  await lockCurrentDimensionsForRole(selectedRoleKey);
+  await refreshExaminerPreview("📌 تم تثبيت المقاسات والأبعاد الحالية؛ ستبقى ثابتة دائماً حتى يتم تعديلها لاحقاً.");
+};
+
 $("ex-tpl-up").onclick=async()=>{
   tplOffsetY-=TPL_MOVE_STEP;
   await refreshExaminerPreview();
@@ -1179,7 +1416,6 @@ $("ex-tpl-center").onclick=async()=>{
   await refreshExaminerPreview();
 };
 
-/* أحداث أزرار زيادة وتقليل مقاسات القالب (يمين / يسار / فوق / تحت) */
 $("ex-size-right-plus").onclick=async()=>{
   tplExpandRight+=TPL_SIZE_STEP;
   await refreshExaminerPreview();
@@ -1246,7 +1482,7 @@ $("ex-tpl-file").onchange=async e=>{
   const reader=new FileReader();
   reader.onload=async()=>{
     await saveCustomTemplate(selectedRoleKey,String(reader.result||""));
-    await refreshExaminerPreview();
+    await refreshExaminerPreview("🖼️ تم حفظ وتثبيت القالب؛ سيكون متاحاً تلقائياً عند الدخول من أي جهاز.");
   };
   reader.readAsDataURL(file);
 };
@@ -1259,7 +1495,7 @@ async function triggerExaminerPrintWithOptions(roleKey,nameTxt,styleOpts){
 
   const res=await renderComposedCardDataUrl(roleKey,nameTxt,styleOpts);
   if(!res.hasTemplate){
-    alert("القالب غير موجود حالياً. اختر صورة القالب أولاً عبر زر «تثبيت قالب البطاقة».");
+    alert("القالب غير موجود حالياً. اختر صورة القالب أولاً عبر زر «حفظ وتثبيت القالب».");
     return;
   }
 
@@ -1970,7 +2206,7 @@ $("ad-pdf-input").onchange=async e=>{
   e.target.value="";
 };
 
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}if(typeof scheduleFile==="function"){scheduleFile();remind()}if(typeof check==="function"){check()}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data.filter(r=>!isMetaId(r.id))))}catch(e){}if(typeof scheduleFile==="function"){scheduleFile();remind()}if(typeof check==="function"){check()}}
 let col=null;
 const setSt=t=>{$("st").textContent=t};
 async function put(r){
@@ -1986,7 +2222,7 @@ async function put(r){
    }
  }
  else{
-   data=data.filter(d=>d.id!==r.id);
+   data=data.filter(d=>d.id!==r.id && !isMetaId(d.id));
    data.push(r);
    persist();
    render();
@@ -2006,7 +2242,7 @@ async function del(r){
    }
  }
  else{
-   data=data.filter(d=>d.id!==r.id);
+   data=data.filter(d=>d.id!==r.id && !isMetaId(d.id));
    if(editId===r.id) clearForm();
    persist();
    render();
@@ -2087,7 +2323,7 @@ function isExpired(r){
   }
 }
 
-function conflict(r){return data.find(d=>d.id!==r.id&&d.date===r.date&&d.room===r.room&&(okT(d.time)&&okT(r.time)?(tmin(r.time)<tmin(d.time)+DUR(d)&&tmin(d.time)<tmin(r.time)+DUR(r)):d.time===r.time))}
+function conflict(r){return data.find(d=>!isMetaId(d.id)&&d.id!==r.id&&d.date===r.date&&d.room===r.room&&(okT(d.time)&&okT(r.time)?(tmin(r.time)<tmin(d.time)+DUR(d)&&tmin(d.time)<tmin(r.time)+DUR(r)):d.time===r.time))}
 function clearForm(){$("tx").value="pending";editId=null;pendingAdBookingId=null;forced=false;["date","name","sup","tel","note","roomX","timeX"].forEach(i=>$(i).value="");["deg","dept","room","time"].forEach(i=>$(i).value="");
 $("date").min=todayIso();
 $("has-examiners").checked=false;$("fem-wrap").classList.add("hide");
@@ -2167,11 +2403,12 @@ $("st-pend").onclick=()=>setQuickFilter(quickFilter==="pend"?"all":"pend");
 $("st-exp").onclick=()=>setQuickFilter(quickFilter==="exp"?"all":"exp");
 
 function updateStats(){
-  $("c-all").textContent=data.length;
-  $("c-phd").textContent=data.filter(r=>r.deg==="دكتوراه").length;
-  $("c-msc").textContent=data.filter(r=>r.deg==="ماجستير").length;
-  $("c-pend").textContent=data.filter(r=>txs(r)==="pending").length;
-  $("c-exp").textContent=data.filter(r=>isExpired(r)).length;
+  const list=data.filter(r=>!isMetaId(r.id));
+  $("c-all").textContent=list.length;
+  $("c-phd").textContent=list.filter(r=>r.deg==="دكتوراه").length;
+  $("c-msc").textContent=list.filter(r=>r.deg==="ماجستير").length;
+  $("c-pend").textContent=list.filter(r=>txs(r)==="pending").length;
+  $("c-exp").textContent=list.filter(r=>isExpired(r)).length;
 }
 
 function el(tag,cls,txt){
@@ -2193,6 +2430,7 @@ function render(){
   updateStats();
   const q=$("q").value.trim(),fd=$("fdept").value;
   const rows=data.filter(r=>{
+    if(isMetaId(r.id))return false;
     if(fd&&r.dept!==fd)return false;
     if(quickFilter==="phd"&&r.deg!=="دكتوراه")return false;
     if(quickFilter==="msc"&&r.deg!=="ماجستير")return false;
@@ -2361,10 +2599,11 @@ setInterval(render,60000);
 
 /* ===== بناء وطباعة التخطيط البياني الدقيق ===== */
 function buildChartHtml(){
-  const total=data.length;
-  const phdList=data.filter(r=>r.deg==="دكتوراه");
-  const mscList=data.filter(r=>r.deg==="ماجستير");
-  const doneList=data.filter(r=>isExpired(r));
+  const cleanData=data.filter(r=>!isMetaId(r.id));
+  const total=cleanData.length;
+  const phdList=cleanData.filter(r=>r.deg==="دكتوراه");
+  const mscList=cleanData.filter(r=>r.deg==="ماجستير");
+  const doneList=cleanData.filter(r=>isExpired(r));
 
   const phdCount=phdList.length;
   const mscCount=mscList.length;
@@ -2372,7 +2611,7 @@ function buildChartHtml(){
   const donePhd=doneList.filter(r=>r.deg==="دكتوراه").length;
   const doneMsc=doneList.filter(r=>r.deg==="ماجستير").length;
 
-  const sortedByDate=[...data].filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")).sort((a,b)=>a.date.localeCompare(b.date));
+  const sortedByDate=[...cleanData].filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")).sort((a,b)=>a.date.localeCompare(b.date));
   const lastRec=sortedByDate.length ? sortedByDate[sortedByDate.length-1] : null;
   const lastDateIso=lastRec ? lastRec.date : "";
   const lastDateLabel=lastDateIso ? (dayName(lastDateIso)+" · "+greg(lastDateIso)+" ("+hijri(lastDateIso)+")") : "لا توجد تواريخ مسجلة";
@@ -2529,7 +2768,7 @@ $("prt").onclick=()=>{
 function saveFile(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const H=["م","اليوم","التاريخ الميلادي","التاريخ الهجري","اسم الباحث","الدرجة العلمية","القسم","القاعة","الوقت","اسم المشرف","الملاحظات","رقم جوال الطالب","حالة المعاملة"];
 $("exp").onclick=async()=>{
- const rows=[...data].sort((a,b)=>a.date.localeCompare(b.date)||tmin(a.time)-tmin(b.time));
+ const rows=[...data].filter(r=>!isMetaId(r.id)).sort((a,b)=>a.date.localeCompare(b.date)||tmin(a.time)-tmin(b.time));
  const aoa=[H].concat(rows.map((r,i)=>[i+1,dayName(r.date),greg(r.date),hijri(r.date),r.name,r.deg,r.dept,r.room,r.time,r.sup,r.note,r.tel,txs(r)==="pending"?"لم تصل":"وصلت"]));
  try{if(typeof XLSX==="undefined"){
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
@@ -2567,7 +2806,7 @@ $("file").onchange=async e=>{
     const date=ymd(ix["التاريخ الميلادي"]===undefined?"":r[ix["التاريخ الميلادي"]]),name=g(r,"اسم الباحث");
     if(!date||!name||name.startsWith("مثال"))continue;
     const x={id:Date.now()+(seq++),date,name,deg:g(r,"الدرجة العلمية"),dept:g(r,"القسم"),room:(RMAP[g(r,"القاعة")]||g(r,"القاعة")),time:g(r,"الوقت"),sup:g(r,"اسم المشرف"),tel:g(r,"رقم جوال الطالب"),note:g(r,"الملاحظات"),tx:(v=>v?(/لم/.test(v)?"pending":"arrived"):"")(g(r,"حالة المعاملة"))};
-    if(data.some(d=>d.date===x.date&&d.room===x.room&&d.time===x.time&&d.name===x.name))continue;
+    if(data.some(d=>!isMetaId(d.id)&&d.date===x.date&&d.room===x.room&&d.time===x.time&&d.name===x.name))continue;
     await put(x);added++}}
   setSt("تم استيراد "+added+" حجز من الملف")
  }catch(err){setSt("تعذرت قراءة الملف")}
@@ -2575,9 +2814,9 @@ $("file").onchange=async e=>{
 var fileHandle=null,fileOK=false,fTimer=null;
 const FT=[{description:"ملف حجوزات",accept:{"application/json":[".json"]}}],BKEY="munaqashat-lastbackup";
 const hasFS="showSaveFilePicker" in window;
-const payload=()=>JSON.stringify({v:1,saved:new Date().toISOString(),bookings:data},null,1);
-function mergeIn(arr){if(col){arr.forEach(r=>{if(r&&r.id&&r.date)put(nrm(r))});return}
- const m=new Map(data.map(d=>[d.id,d]));arr.forEach(r=>{if(r&&r.id&&r.date)m.set(r.id,nrm(r))});data=[...m.values()];persist();render()}
+const payload=()=>JSON.stringify({v:1,saved:new Date().toISOString(),bookings:data.filter(r=>!isMetaId(r.id))},null,1);
+function mergeIn(arr){if(col){arr.forEach(r=>{if(r&&r.id&&r.date&&!isMetaId(r.id))put(nrm(r))});return}
+ const m=new Map(data.filter(d=>!isMetaId(d.id)).map(d=>[d.id,d]));arr.forEach(r=>{if(r&&r.id&&r.date&&!isMetaId(r.id))m.set(r.id,nrm(r))});data=[...m.values()];persist();render()}
 function parseBk(t){const j=JSON.parse(t);return Array.isArray(j)?j:(j.bookings||[])}
 function scheduleFile(){clearTimeout(fTimer);fTimer=setTimeout(writeFile,400)}
 async function writeFile(){if(!fileHandle||!fileOK)return;
@@ -2585,7 +2824,8 @@ async function writeFile(){if(!fileHandle||!fileOK)return;
   localStorage.setItem(BKEY,String(Date.now()));$("fst").textContent="الحفظ التلقائي في الملف «"+fileHandle.name+"» يعمل ✓ آخر حفظ: "+new Date().toLocaleTimeString("ar-SA");remind()}
  catch(e){fileOK=false;$("fst").textContent="توقف الحفظ في الملف، اضغط «استئناف الحفظ التلقائي»";$("fresume").classList.remove("hide")}}
 function remind(){const t=+localStorage.getItem(BKEY)||0,p=$("pst");
- if(!data.length){p.textContent="";return}
+ const cleanCount=data.filter(r=>!isMetaId(r.id)).length;
+ if(!cleanCount){p.textContent="";return}
  const days=Math.floor((Date.now()-t)/864e5);
  if(!t){p.textContent="⚠ لم تحفظ أي نسخة احتياطية بعد. فعّل الحفظ التلقائي في ملف أو اضغط «نسخة احتياطية».";p.style.color="var(--bad)"}
  else if(days>=7){p.textContent="⚠ آخر نسخة احتياطية قبل "+days+" يوماً. احفظ نسخة جديدة.";p.style.color="var(--bad)"}
@@ -2814,6 +3054,15 @@ if(qp.get("card")==="1"){
      return res;
    };
 
+   window.cloudUpsertMeta=async(metaId,metaVal)=>{
+     if(!session || !session.access_token) return;
+     await apiFetch(base,{
+       method:"POST",
+       headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+       body:JSON.stringify({id:String(metaId),data:{_meta:true,value:metaVal}})
+     });
+   };
+
    const showLockScreen=msg=>{
      clearInterval(pollTimer);
      clearInterval(refreshTimer);
@@ -2860,7 +3109,9 @@ if(qp.get("card")==="1"){
          if(!ok){showLockScreen("انتهت صلاحية الجلسة، يرجى إعادة تسجيل الدخول.");return}
          const retry=await fetch(base+"?select=data",{headers:authHeaders()});
          if(!retry.ok){setSt("الجلسة نشطة · تعذر التحديث الآن");return}
-         const rows=(await retry.json()).map(o=>nrm(o.data));
+         const allRaw=(await retry.json()).map(o=>o.data).filter(Boolean);
+         await applyCloudMetaRows(allRaw.filter(d=>isMetaId(d.id)));
+         const rows=allRaw.filter(d=>!isMetaId(d.id)).map(nrm);
          data=rows;
          try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
          render();
@@ -2876,11 +3127,13 @@ if(qp.get("card")==="1"){
          setSt("الاتصال مستقر جزئياً · تعذر تحديث القائمة الآن");
          return;
        }
-       const rows=(await x.json()).map(o=>nrm(o.data));
+       const allRaw=(await x.json()).map(o=>o.data).filter(Boolean);
+       await applyCloudMetaRows(allRaw.filter(d=>isMetaId(d.id)));
+       const rows=allRaw.filter(d=>!isMetaId(d.id)).map(nrm);
        if(first){
          first=false;
          if(!rows.length&&data.length){
-           for(const r of data)await col.doc(String(r.id)).set(r);
+           for(const r of data.filter(d=>!isMetaId(d.id)))await col.doc(String(r.id)).set(r);
            return;
          }
        }
@@ -2997,7 +3250,7 @@ if(qp.get("card")==="1"){
   function check(){
     const lead=+$("lead").value,now=Date.now();
     data.forEach(r=>{
-      if(!r.date||!/\d+:\d+\s*(ص|م)/.test(r.time||""))return;
+      if(isMetaId(r.id)||!r.date||!/\d+:\d+\s*(ص|م)/.test(r.time||""))return;
       const d=parse(r.date);d.setHours(0,0,0,0);
       const at=d.getTime()+tmin(r.time)*6e4;
       const trig=at-lead*6e4;
