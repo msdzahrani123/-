@@ -109,7 +109,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 /* نافذة باركود البطاقة المصورة والإعلان والتخطيط وبطاقات أسماء المناقشين */
 .modal-back{position:fixed;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 .modal-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:780px;width:100%;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px;margin:auto}
-.modal-box.compact-ext{max-width:560px;gap:12px}
+.modal-box.compact-ext{max-width:600px;gap:11px}
 .modal-box.wide{max-width:980px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:8px;gap:8px}
 .modal-head h3{margin:0;font-size:16.5px;color:var(--pri)}
@@ -133,7 +133,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
   border-color:var(--pri);
 }
 
-/* أدوات التحكم بحجم الخط واتجاه النص والمسافة وتحريك القالب */
+/* أدوات التحكم بحجم الخط واتجاه النص والمسافة وتحريك القالب ومقاساته */
 .ex-controls-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -145,10 +145,10 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 }
 @media (max-width:480px){.ex-controls-grid{grid-template-columns:1fr}}
 .ex-ctrl-item{display:flex;flex-direction:column;gap:4px}
-.ex-ctrl-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--tx)}
+.ex-ctrl-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--tx);gap:6px;flex-wrap:wrap}
 .ex-ctrl-val{color:var(--pri);font-weight:800}
 
-/* لوحة تحريك القالب (أعلى / أسفل / يمين / يسار) */
+/* لوحة تحريك القالب ومقاسات القالب */
 .tpl-move-box{
   grid-column:1/-1;
   border-top:1px dashed var(--bd);
@@ -166,8 +166,8 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
   align-items:center;
 }
 .tpl-move-btns button{
-  padding:6px 11px;
-  font-size:12.5px;
+  padding:6px 10px;
+  font-size:12px;
   border-radius:8px;
   background:var(--card);
   color:var(--tx);
@@ -180,11 +180,58 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
   border-color:var(--pri);
 }
 
+.tpl-size-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+@media (max-width:480px){.tpl-size-grid{grid-template-columns:1fr}}
+.tpl-edge-ctrl{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:9px;
+  padding:6px 8px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.tpl-edge-lbl{
+  font-size:12px;
+  font-weight:700;
+  color:var(--tx);
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.tpl-edge-lbl b{
+  color:var(--pri);
+  font-weight:800;
+}
+.tpl-edge-actions{
+  display:inline-flex;
+  gap:4px;
+}
+.tpl-edge-actions button{
+  padding:4px 8px;
+  font-size:12px;
+  border-radius:6px;
+  background:var(--bg);
+  color:var(--tx);
+  border:1px solid var(--bd);
+  font-weight:800;
+}
+.tpl-edge-actions button:hover{
+  background:var(--pri);
+  color:var(--pri-tx);
+  border-color:var(--pri);
+}
+
 .ex-preview-box{
   position:relative;
   width:100%;
   aspect-ratio:16/9;
-  max-height:230px;
+  max-height:220px;
   background:#fff;
   border:1.5px solid var(--bd);
   border-radius:12px;
@@ -465,7 +512,7 @@ footer strong{color:var(--pri)}
       <input type="text" id="ex-name-input" placeholder="اكتب الاسم الجديد هنا" autocomplete="off">
     </div>
 
-    <!-- خيارات تعديل حجم الخط واتجاه النص والمسافة وتحريك القالب -->
+    <!-- خيارات تعديل حجم الخط واتجاه النص والمسافة وتحريك القالب ومقاساته -->
     <div class="ex-controls-grid">
       <div class="ex-ctrl-item">
         <div class="ex-ctrl-top">
@@ -500,7 +547,7 @@ footer strong{color:var(--pri)}
       <!-- حركة تحريك القالب للأعلى أو للأسفل أو لليمين أو لليسار -->
       <div class="tpl-move-box">
         <div class="ex-ctrl-top">
-          <span>تحريك القالب بالكامل (أعلى / أسفل / يمين / يسار)</span>
+          <span>تحريك موضع القالب (أعلى / أسفل / يمين / يسار)</span>
           <span class="ex-ctrl-val" id="ex-tpl-pos-val">أفقي: 0px · رأسي: 0px</span>
         </div>
         <div class="tpl-move-btns">
@@ -508,7 +555,45 @@ footer strong{color:var(--pri)}
           <button type="button" id="ex-tpl-down" title="تحريك القالب للأسفل">⬇️ للأسفل</button>
           <button type="button" id="ex-tpl-right" title="تحريك القالب لليمين">➡️ لليمين</button>
           <button type="button" id="ex-tpl-left" title="تحريك القالب لليسار">⬅️ لليسار</button>
-          <button type="button" id="ex-tpl-center" title="إعادة القالب لوضعه الافتراضي">🎯 توسيط</button>
+          <button type="button" id="ex-tpl-center" title="توسيط موضع القالب">🎯 توسيط</button>
+        </div>
+      </div>
+
+      <!-- زيادة أو تقليل مقاسات القالب (يمين / يسار / فوق / تحت) -->
+      <div class="tpl-move-box">
+        <div class="ex-ctrl-top">
+          <span>زيادة / تقليل مقاسات القالب (يمين / يسار / فوق / تحت)</span>
+          <button type="button" class="sm sec" id="ex-tpl-size-reset" style="padding:3px 8px;font-size:11.5px">🔄 ضبط المقاسات</button>
+        </div>
+        <div class="tpl-size-grid">
+          <div class="tpl-edge-ctrl">
+            <span class="tpl-edge-lbl">حجم اليمين: <b id="ex-size-right-val">0px</b></span>
+            <div class="tpl-edge-actions">
+              <button type="button" id="ex-size-right-plus" title="زيادة مقاس القالب جهة اليمين">➕</button>
+              <button type="button" id="ex-size-right-minus" title="تقليل مقاس القالب جهة اليمين">➖</button>
+            </div>
+          </div>
+          <div class="tpl-edge-ctrl">
+            <span class="tpl-edge-lbl">حجم اليسار: <b id="ex-size-left-val">0px</b></span>
+            <div class="tpl-edge-actions">
+              <button type="button" id="ex-size-left-plus" title="زيادة مقاس القالب جهة اليسار">➕</button>
+              <button type="button" id="ex-size-left-minus" title="تقليل مقاس القالب جهة اليسار">➖</button>
+            </div>
+          </div>
+          <div class="tpl-edge-ctrl">
+            <span class="tpl-edge-lbl">حجم الأعلى (فوق): <b id="ex-size-top-val">0px</b></span>
+            <div class="tpl-edge-actions">
+              <button type="button" id="ex-size-top-plus" title="زيادة مقاس القالب من الأعلى">➕</button>
+              <button type="button" id="ex-size-top-minus" title="تقليل مقاس القالب من الأعلى">➖</button>
+            </div>
+          </div>
+          <div class="tpl-edge-ctrl">
+            <span class="tpl-edge-lbl">حجم الأسفل (تحت): <b id="ex-size-bottom-val">0px</b></span>
+            <div class="tpl-edge-actions">
+              <button type="button" id="ex-size-bottom-plus" title="زيادة مقاس القالب من الأسفل">➕</button>
+              <button type="button" id="ex-size-bottom-minus" title="تقليل مقاس القالب من الأسفل">➖</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -520,7 +605,7 @@ footer strong{color:var(--pri)}
     <div class="modal-btns" id="ex-action-btns">
       <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة</button>
       <button type="button" class="sm sec" id="ex-clear-btn">مسح الاسم</button>
-      <button type="button" class="sm sec" id="ex-reset-style-btn">إعادة ضبط الخط والقالب</button>
+      <button type="button" class="sm sec" id="ex-reset-style-btn">إعادة ضبط الكل</button>
       <button type="button" class="sm ad-btn" id="ex-pick-tpl-btn">📌 تثبيت قالب البطاقة</button>
     </div>
     <input type="file" id="ex-tpl-file" accept="image/*" class="hide">
@@ -851,7 +936,12 @@ const ROLE_CARDS={
 let selectedRoleKey="external";
 let tplOffsetX=0;
 let tplOffsetY=0;
+let tplExpandRight=0;
+let tplExpandLeft=0;
+let tplExpandTop=0;
+let tplExpandBottom=0;
 const TPL_MOVE_STEP=10;
+const TPL_SIZE_STEP=15;
 
 async function saveCustomTemplate(roleKey,dataUrl){
   await kvSet("tpl_"+roleKey,dataUrl);
@@ -889,7 +979,11 @@ function getExaminerStyleState(){
     offsetX:Number($("ex-offset-x") ? $("ex-offset-x").value : 0) || 0,
     offsetY:Number($("ex-offset-y") ? $("ex-offset-y").value : 0) || 0,
     tplX:tplOffsetX,
-    tplY:tplOffsetY
+    tplY:tplOffsetY,
+    expandRight:tplExpandRight,
+    expandLeft:tplExpandLeft,
+    expandTop:tplExpandTop,
+    expandBottom:tplExpandBottom
   };
 }
 
@@ -899,6 +993,18 @@ function syncExaminerLabels(){
   if($("ex-offset-x-val")) $("ex-offset-x-val").textContent=st.offsetX+"px";
   if($("ex-offset-y-val")) $("ex-offset-y-val").textContent=st.offsetY+"px";
   if($("ex-tpl-pos-val")) $("ex-tpl-pos-val").textContent="أفقي: "+st.tplX+"px · رأسي: "+st.tplY+"px";
+  if($("ex-size-right-val")) $("ex-size-right-val").textContent=st.expandRight+"px";
+  if($("ex-size-left-val")) $("ex-size-left-val").textContent=st.expandLeft+"px";
+  if($("ex-size-top-val")) $("ex-size-top-val").textContent=st.expandTop+"px";
+  if($("ex-size-bottom-val")) $("ex-size-bottom-val").textContent=st.expandBottom+"px";
+}
+
+function resetTemplateSizes(){
+  tplExpandRight=0;
+  tplExpandLeft=0;
+  tplExpandTop=0;
+  tplExpandBottom=0;
+  syncExaminerLabels();
 }
 
 function resetExaminerStyleState(){
@@ -908,7 +1014,7 @@ function resetExaminerStyleState(){
   if($("ex-offset-y")) $("ex-offset-y").value="0";
   tplOffsetX=0;
   tplOffsetY=0;
-  syncExaminerLabels();
+  resetTemplateSizes();
 }
 
 async function renderComposedCardDataUrl(roleKey,personName,opts={}){
@@ -929,15 +1035,25 @@ async function renderComposedCardDataUrl(roleKey,personName,opts={}){
   const lift075CmPx=Math.round(28.346*scaleH);
   const moveTplX=(Number(opts.tplX)||0)*scaleH;
   const moveTplY=(Number(opts.tplY)||0)*scaleH;
-  const finalTplX=moveTplX;
-  const finalTplY=-lift075CmPx+moveTplY;
+
+  // حساب تمديد / تقليص كل حافة من حواف القالب الأربعة بشكل مستقل (يمين، يسار، فوق، تحت)
+  const expRight=(Number(opts.expandRight)||0)*scaleH;
+  const expLeft=(Number(opts.expandLeft)||0)*scaleH;
+  const expTop=(Number(opts.expandTop)||0)*scaleH;
+  const expBottom=(Number(opts.expandBottom)||0)*scaleH;
+
+  // في الإحداثيات الديكارتية للرسم: اليسار يبدأ من (0 - expLeft)، واليمين يمتد بمقدار (expLeft + expRight)
+  const drawX=moveTplX - expLeft;
+  const drawY=-lift075CmPx + moveTplY - expTop;
+  const drawW=Math.max(120, w + expLeft + expRight);
+  const drawH=Math.max(80, h + expTop + expBottom);
 
   if(tplImg){
-    ctx.drawImage(tplImg,finalTplX,finalTplY,w,h);
+    ctx.drawImage(tplImg,drawX,drawY,drawW,drawH);
   }else{
     ctx.strokeStyle="#cbd5e1";
     ctx.lineWidth=Math.max(4,Math.round(w*0.004));
-    ctx.strokeRect((w*0.03)+finalTplX,(h*0.04)+finalTplY,w*0.94,h*0.92);
+    ctx.strokeRect((w*0.03)+drawX,(h*0.04)+drawY,Math.max(80,drawW*0.94),Math.max(60,drawH*0.92));
   }
 
   const txt=String(personName||"").trim();
@@ -971,7 +1087,7 @@ async function renderComposedCardDataUrl(roleKey,personName,opts={}){
       fontSize-=4;
     }while(fontSize>=20);
 
-    // تحريك النص مع القالب تلقائياً بالإضافة إلى إزاحة النص المستقلة
+    // الحفاظ على موضع النص متمركزاً مع حركة القالب + الإزاحة اليدوية للنص
     const baseTextX=(w/2)+moveTplX;
     const baseTextY=(h*0.54)-lift075CmPx+moveTplY;
     ctx.fillText(txt,baseTextX+offX,baseTextY+offY);
@@ -1060,6 +1176,44 @@ $("ex-tpl-left").onclick=async()=>{
 $("ex-tpl-center").onclick=async()=>{
   tplOffsetX=0;
   tplOffsetY=0;
+  await refreshExaminerPreview();
+};
+
+/* أحداث أزرار زيادة وتقليل مقاسات القالب (يمين / يسار / فوق / تحت) */
+$("ex-size-right-plus").onclick=async()=>{
+  tplExpandRight+=TPL_SIZE_STEP;
+  await refreshExaminerPreview();
+};
+$("ex-size-right-minus").onclick=async()=>{
+  tplExpandRight-=TPL_SIZE_STEP;
+  await refreshExaminerPreview();
+};
+$("ex-size-left-plus").onclick=async()=>{
+  tplExpandLeft+=TPL_SIZE_STEP;
+  await refreshExaminerPreview();
+};
+$("ex-size-left-minus").onclick=async()=>{
+  tplExpandLeft-=TPL_SIZE_STEP;
+  await refreshExaminerPreview();
+};
+$("ex-size-top-plus").onclick=async()=>{
+  tplExpandTop+=TPL_SIZE_STEP;
+  await refreshExaminerPreview();
+};
+$("ex-size-top-minus").onclick=async()=>{
+  tplExpandTop-=TPL_SIZE_STEP;
+  await refreshExaminerPreview();
+};
+$("ex-size-bottom-plus").onclick=async()=>{
+  tplExpandBottom+=TPL_SIZE_STEP;
+  await refreshExaminerPreview();
+};
+$("ex-size-bottom-minus").onclick=async()=>{
+  tplExpandBottom-=TPL_SIZE_STEP;
+  await refreshExaminerPreview();
+};
+$("ex-tpl-size-reset").onclick=async()=>{
+  resetTemplateSizes();
   await refreshExaminerPreview();
 };
 
