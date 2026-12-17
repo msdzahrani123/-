@@ -131,7 +131,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .wa-chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--wa2);cursor:pointer;margin:0}
 .wa-chk input{width:17px;height:17px;accent-color:var(--wa);cursor:pointer}
 
-/* نافذة باركود البطاقة المصورة والإعلان والتخطيط وبطاقات أسماء المناقشين */
+/* النوافذ المنبثقة */
 .modal-back{position:fixed;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 .modal-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;max-width:780px;width:100%;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px;margin:auto}
 .modal-box.compact-ext{max-width:600px;gap:11px}
@@ -158,7 +158,6 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
   border-color:var(--pri);
 }
 
-/* أدوات التحكم بحجم الخط واتجاه النص والمسافة وتحريك القالب ومقاساته */
 .ex-controls-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -173,7 +172,6 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .ex-ctrl-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--tx);gap:6px;flex-wrap:wrap}
 .ex-ctrl-val{color:var(--pri);font-weight:800}
 
-/* لوحة تحريك القالب ومقاسات القالب */
 .tpl-move-box{
   grid-column:1/-1;
   border-top:1px dashed var(--bd);
@@ -341,7 +339,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .cnt{color:var(--mut);font-size:13px;margin-inline-start:auto;font-weight:600}
 .hide{display:none !important}
 
-/* ===== شبكة مربعات (بطاقات) المناقشات بألوان فاتحة جذابة ===== */
+/* شبكة بطاقات المناقشات */
 .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(335px,1fr));gap:15px}
 .m-card{
   border-radius:15px;
@@ -397,7 +395,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 
 .mc-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid rgba(0,0,0,.07)}
 
-/* ===== تنسيق المناقشة المنتهية ===== */
+/* تنسيق المناقشة المنتهية */
 .m-card.expired{
   background:#f8fafc !important;
   border:1.5px dashed #cbd5e1 !important;
@@ -449,7 +447,6 @@ footer strong{color:var(--pri)}
   @page{size:A4 landscape;margin:0}
   body{background:#fff !important;color:#000 !important;font-size:11.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
-  /* طباعة بطاقة الاسم المدمجة */
   body.printing-examiner > *:not(#examiner-print-sheet){display:none !important}
   body.printing-examiner{margin:0 !important;padding:0 !important;background:#fff !important}
   body.printing-examiner #examiner-print-sheet{
@@ -498,7 +495,6 @@ footer strong{color:var(--pri)}
   td.wk{background:#fff3cd !important;font-weight:600}
   body:not(.printing-chart):not(.printing-examiner) footer{border-top:1.5px solid #1f3f8f;padding-top:8px;margin-top:14px;color:#333;background:transparent !important}
 
-  /* طباعة التخطيط البياني فقط عند تفعيل وضع التخطيط */
   body.printing-chart > *:not(#chart-modal){display:none !important}
   body.printing-chart #chart-modal{position:static !important;display:block !important;background:#fff !important;padding:0 !important;overflow:visible !important}
   body.printing-chart .modal-box{box-shadow:none !important;border:none !important;max-width:100% !important;padding:0 !important;margin:0 !important}
@@ -510,7 +506,6 @@ footer strong{color:var(--pri)}
 </head>
 <body>
 
-<!-- شاشة تفرع الأيقونات الأربع لبطاقات أسماء المناقشين -->
 <div id="roles-menu-modal" class="modal-back hide">
   <div class="modal-box compact-ext">
     <div class="modal-head">
@@ -526,7 +521,6 @@ footer strong{color:var(--pri)}
   </div>
 </div>
 
-<!-- شاشة إدخال الاسم المتغير وطباعته فوق القالب الثابت -->
 <div id="examiner-modal" class="modal-back hide">
   <div class="modal-box compact-ext">
     <div class="modal-head">
@@ -537,7 +531,6 @@ footer strong{color:var(--pri)}
       <input type="text" id="ex-name-input" placeholder="اكتب الاسم الجديد هنا" autocomplete="off">
     </div>
 
-    <!-- خيارات تعديل حجم الخط واتجاه النص والمسافة وتحريك القالب ومقاساته -->
     <div class="ex-controls-grid">
       <div class="ex-ctrl-item">
         <div class="ex-ctrl-top">
@@ -569,7 +562,6 @@ footer strong{color:var(--pri)}
         <input type="range" id="ex-offset-y" min="-250" max="250" step="5" value="0">
       </div>
 
-      <!-- حركة تحريك القالب للأعلى أو للأسفل أو لليمين أو لليسار -->
       <div class="tpl-move-box">
         <div class="ex-ctrl-top">
           <span>تحريك موضع القالب (أعلى / أسفل / يمين / يسار)</span>
@@ -584,7 +576,6 @@ footer strong{color:var(--pri)}
         </div>
       </div>
 
-      <!-- زيادة أو تقليل مقاسات القالب (يمين / يسار / فوق / تحت) -->
       <div class="tpl-move-box">
         <div class="ex-ctrl-top">
           <span>زيادة / تقليل مقاسات القالب (يمين / يسار / فوق / تحت)</span>
@@ -638,12 +629,10 @@ footer strong{color:var(--pri)}
   </div>
 </div>
 
-<!-- عنصر الطباعة النهائي -->
 <div id="examiner-print-sheet" class="examiner-print-sheet" aria-hidden="true">
   <img id="ex-final-print-img" alt="بطاقة الطباعة">
 </div>
 
-<!-- نافذة باركود بطاقة المناقشة -->
 <div id="share-modal" class="modal-back hide">
   <div class="modal-box">
     <div class="modal-head">
@@ -667,7 +656,6 @@ footer strong{color:var(--pri)}
   </div>
 </div>
 
-<!-- نافذة باركود صورة الإعلان (JPG) -->
 <div id="ad-modal" class="modal-back hide">
   <div class="modal-box">
     <div class="modal-head">
@@ -695,7 +683,6 @@ footer strong{color:var(--pri)}
   </div>
 </div>
 
-<!-- نافذة التخطيط البياني وطباعته -->
 <div id="chart-modal" class="modal-back hide">
   <div class="modal-box wide">
     <div class="modal-head">
@@ -710,7 +697,6 @@ footer strong{color:var(--pri)}
   </div>
 </div>
 
-<!-- مدخل ملف PDF الإعلان المخفي -->
 <input type="file" id="ad-pdf-input" accept="application/pdf,.pdf" class="hide">
 
 <header id="main-header">
@@ -732,7 +718,6 @@ footer strong{color:var(--pri)}
   </div>
 </header>
 
-<!-- شاشة تسجيل الدخول الخاصة -->
 <section id="auth-box" class="auth-wrap hide" aria-label="تسجيل الدخول">
   <h2>🔐 دخول خاص لصاحب الحساب</h2>
   <p>يتم قفل الجلسة تلقائياً بعد 30 دقيقة من عدم الاستخدام لحماية البيانات.</p>
@@ -751,7 +736,6 @@ footer strong{color:var(--pri)}
 </section>
 
 <main id="main-app">
-  <!-- بطاقات الإحصائيات -->
   <section class="stats" aria-label="إحصائيات المناقشات">
     <div class="stat-card active" id="st-all" title="عرض جميع المناقشات">
       <div class="stat-info"><span>إجمالي المناقشات</span><strong id="c-all">0</strong></div>
@@ -799,7 +783,6 @@ footer strong{color:var(--pri)}
       <div style="grid-column:1/-1"><label>الملاحظات</label><textarea id="note" rows="2"></textarea></div>
     </div>
 
-    <!-- خانة نشر الإعلان وزر إضافة الاعلان -->
     <div class="colleague-box">
       <div class="colleague-fields">
         <label for="colleague-tel">📢 نشر الإعلان:</label>
@@ -809,7 +792,6 @@ footer strong{color:var(--pri)}
       </div>
     </div>
 
-    <!-- خيار إظهار باركود البطاقة تلقائياً عند الحفظ -->
     <div class="qr-opt-bar">
       <label class="wa-chk">
         <input type="checkbox" id="wa-auto" checked> إظهار بطاقة الباركود تلقائياً بعد حفظ أي مناقشة جديدة (باستثناء شطر الطالبات بدون مناقشين)
@@ -834,7 +816,6 @@ footer strong{color:var(--pri)}
       <button class="sec" id="rs">استعادة نسخة</button><input type="file" id="rsf" accept=".json" class="hide">
     </div>
 
-    <!-- حفظ نسخة احتياطية من الكود وإرسالها عبر بريد إلكتروني مثبت + تلقائي يوم 27 من كل شهر ميلادي -->
     <div class="code-backup-box" id="code-backup-box">
       <div class="code-backup-row">
         <label for="backup-email-input" style="margin:0;white-space:nowrap">📧 البريد الإلكتروني المثبت للنسخة الاحتياطية:</label>
@@ -915,12 +896,28 @@ const nrm=r=>({...r,room:RMAP[r.room]||r.room});
 const isMetaId=id=>String(id||"").startsWith(META_PREFIX);
 const TIMES=[];for(let m=540;m<=1260;m+=30){let h=Math.floor(m/60),mi=m%60;TIMES.push((h>12?h-12:h)+":"+String(mi).padStart(2,"0")+" "+(h<12?"ص":"م"))}
 const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-const KEY="munaqashat-v1",WA_AUTO_KEY="munaqashat-wa-auto",AUTH_KEY="munaqashat-auth-session",COLLEAGUE_KEY="munaqashat-colleague-tel";
+const KEY="munaqashat-v1",DEL_KEY="munaqashat-deleted-ids",WA_AUTO_KEY="munaqashat-wa-auto",AUTH_KEY="munaqashat-auth-session",COLLEAGUE_KEY="munaqashat-colleague-tel";
 const BACKUP_EMAIL_KEY="munaqashat-backup-email",AUTO27_LOG_KEY="munaqashat-auto27-month";
 const $=id=>document.getElementById(id);
 let data=[],editId=null,forced=false,quickFilter="all";
 let activeModalAdId=null;
 let onAutoLogout=null;
+let deletedIds=new Set();
+
+try{
+  const rawDel=JSON.parse(localStorage.getItem(DEL_KEY)||"[]");
+  if(Array.isArray(rawDel)) deletedIds=new Set(rawDel.map(String));
+}catch(_){}
+
+function markDeleted(id){
+  deletedIds.add(String(id));
+  try{localStorage.setItem(DEL_KEY,JSON.stringify([...deletedIds].slice(-500)))}catch(_){}
+}
+function unmarkDeleted(id){
+  if(deletedIds.delete(String(id))){
+    try{localStorage.setItem(DEL_KEY,JSON.stringify([...deletedIds]))}catch(_){}
+  }
+}
 
 function kv(){return new Promise((res,rej)=>{const q=indexedDB.open("munaqashat-db",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function kvGet(k){try{const d=await kv();return await new Promise(r=>{const t=d.transaction("kv").objectStore("kv").get(k);t.onsuccess=()=>r(t.result);t.onerror=()=>r(null)})}catch(e){return null}}
@@ -965,7 +962,32 @@ function purgeLegacyAdDraftKeys(){
 }
 purgeLegacyAdDraftKeys();
 
-try{data=JSON.parse(localStorage.getItem(KEY)||"[]").map(nrm).filter(r=>!isMetaId(r.id))}catch(e){data=[]}
+function loadInitialBookings(){
+  let lsRows=[];
+  try{
+    lsRows=JSON.parse(localStorage.getItem(KEY)||"[]").map(nrm).filter(r=>r && r.id && !isMetaId(r.id) && !deletedIds.has(String(r.id)));
+  }catch(e){lsRows=[]}
+  return lsRows;
+}
+data=loadInitialBookings();
+
+(async()=>{
+  const idbRows=await kvGet("bookings_cache");
+  if(Array.isArray(idbRows) && idbRows.length){
+    const map=new Map(data.map(r=>[String(r.id),r]));
+    idbRows.map(nrm).forEach(r=>{
+      if(r && r.id && !isMetaId(r.id) && !deletedIds.has(String(r.id)) && !map.has(String(r.id))){
+        map.set(String(r.id),r);
+      }
+    });
+    const merged=[...map.values()];
+    if(merged.length!==data.length){
+      data=merged;
+      try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}
+      render();
+    }
+  }
+})();
 
 try{
   const savedAuto=localStorage.getItem(WA_AUTO_KEY);
@@ -1008,7 +1030,24 @@ function getFixedBackupEmail(){
 }
 
 function getCurrentSourceCodeHtml(){
-  return "<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll("input, textarea, select").forEach(el=>{
+    if(el.tagName==="INPUT"){
+      if(el.type==="checkbox" || el.type==="radio"){
+        if(el.checked) el.setAttribute("checked","");
+        else el.removeAttribute("checked");
+      }else{
+        el.setAttribute("value","");
+      }
+    }else if(el.tagName==="TEXTAREA"){
+      el.textContent="";
+    }
+  });
+  ["cards","tb","sm-qr-box","ad-qr-box","chart-render-area"].forEach(id=>{
+    const node=clone.querySelector("#"+id);
+    if(node) node.textContent="";
+  });
+  return "<!DOCTYPE html>\n"+clone.outerHTML;
 }
 
 function downloadCodeBackupFile(reasonTag){
@@ -1394,69 +1433,23 @@ $("ex-lock-dims-btn").onclick=async()=>{
   await refreshExaminerPreview("📌 تم تثبيت المقاسات والأبعاد الحالية؛ ستبقى ثابتة دائماً حتى يتم تعديلها لاحقاً.");
 };
 
-$("ex-tpl-up").onclick=async()=>{
-  tplOffsetY-=TPL_MOVE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-tpl-down").onclick=async()=>{
-  tplOffsetY+=TPL_MOVE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-tpl-right").onclick=async()=>{
-  tplOffsetX+=TPL_MOVE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-tpl-left").onclick=async()=>{
-  tplOffsetX-=TPL_MOVE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-tpl-center").onclick=async()=>{
-  tplOffsetX=0;
-  tplOffsetY=0;
-  await refreshExaminerPreview();
-};
+$("ex-tpl-up").onclick=async()=>{tplOffsetY-=TPL_MOVE_STEP;await refreshExaminerPreview()};
+$("ex-tpl-down").onclick=async()=>{tplOffsetY+=TPL_MOVE_STEP;await refreshExaminerPreview()};
+$("ex-tpl-right").onclick=async()=>{tplOffsetX+=TPL_MOVE_STEP;await refreshExaminerPreview()};
+$("ex-tpl-left").onclick=async()=>{tplOffsetX-=TPL_MOVE_STEP;await refreshExaminerPreview()};
+$("ex-tpl-center").onclick=async()=>{tplOffsetX=0;tplOffsetY=0;await refreshExaminerPreview()};
 
-$("ex-size-right-plus").onclick=async()=>{
-  tplExpandRight+=TPL_SIZE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-size-right-minus").onclick=async()=>{
-  tplExpandRight-=TPL_SIZE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-size-left-plus").onclick=async()=>{
-  tplExpandLeft+=TPL_SIZE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-size-left-minus").onclick=async()=>{
-  tplExpandLeft-=TPL_SIZE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-size-top-plus").onclick=async()=>{
-  tplExpandTop+=TPL_SIZE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-size-top-minus").onclick=async()=>{
-  tplExpandTop-=TPL_SIZE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-size-bottom-plus").onclick=async()=>{
-  tplExpandBottom+=TPL_SIZE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-size-bottom-minus").onclick=async()=>{
-  tplExpandBottom-=TPL_SIZE_STEP;
-  await refreshExaminerPreview();
-};
-$("ex-tpl-size-reset").onclick=async()=>{
-  resetTemplateSizes();
-  await refreshExaminerPreview();
-};
+$("ex-size-right-plus").onclick=async()=>{tplExpandRight+=TPL_SIZE_STEP;await refreshExaminerPreview()};
+$("ex-size-right-minus").onclick=async()=>{tplExpandRight-=TPL_SIZE_STEP;await refreshExaminerPreview()};
+$("ex-size-left-plus").onclick=async()=>{tplExpandLeft+=TPL_SIZE_STEP;await refreshExaminerPreview()};
+$("ex-size-left-minus").onclick=async()=>{tplExpandLeft-=TPL_SIZE_STEP;await refreshExaminerPreview()};
+$("ex-size-top-plus").onclick=async()=>{tplExpandTop+=TPL_SIZE_STEP;await refreshExaminerPreview()};
+$("ex-size-top-minus").onclick=async()=>{tplExpandTop-=TPL_SIZE_STEP;await refreshExaminerPreview()};
+$("ex-size-bottom-plus").onclick=async()=>{tplExpandBottom+=TPL_SIZE_STEP;await refreshExaminerPreview()};
+$("ex-size-bottom-minus").onclick=async()=>{tplExpandBottom-=TPL_SIZE_STEP;await refreshExaminerPreview()};
+$("ex-tpl-size-reset").onclick=async()=>{resetTemplateSizes();await refreshExaminerPreview()};
 
-$("ex-reset-style-btn").onclick=async()=>{
-  resetExaminerStyleState();
-  await refreshExaminerPreview();
-};
+$("ex-reset-style-btn").onclick=async()=>{resetExaminerStyleState();await refreshExaminerPreview()};
 
 $("ex-clear-btn").onclick=async()=>{
   $("ex-name-input").value="";
@@ -1945,35 +1938,26 @@ function validateAdAgainstBooking(extractedText,booking){
   }
 
   const mismatches=[];
-
   if(booking.name && !matchPersonNameInAd(normAd,booking.name)){
     mismatches.push("• اسم الباحث: المسجل في البطاقة «"+booking.name+"» غير مطابق لما ورد في الإعلان.");
   }
-
   if(booking.deg && !matchDegreeInAd(normAd,booking.deg)){
     mismatches.push("• الدرجة العلمية: المسجلة في البطاقة «"+booking.deg+"» غير مطابقة لما ورد في الإعلان.");
   }
-
   if(booking.dept && !matchDepartmentInAd(normAd,booking.dept)){
     mismatches.push("• القسم العلمي: المسجل في البطاقة «"+booking.dept+"» غير مطابق لما ورد في الإعلان.");
   }
-
   if(booking.room && !matchRoomInAd(normAd,booking.room)){
     mismatches.push("• القاعة: المسجلة في البطاقة «"+booking.room+"» غير مطابقة لما ورد في الإعلان.");
   }
-
   if(booking.time && !matchTimeInAd(normAd,booking.time)){
     mismatches.push("• الوقت: المسجل في البطاقة «"+booking.time+"» غير مطابق لما ورد في الإعلان.");
   }
-
   if(booking.sup && !matchPersonNameInAd(normAd,booking.sup)){
     mismatches.push("• المشرف العلمي: المسجل في البطاقة «"+booking.sup+"» غير مطابق لما ورد في الإعلان.");
   }
 
-  return {
-    ok:mismatches.length===0,
-    mismatches
-  };
+  return {ok:mismatches.length===0,mismatches};
 }
 
 async function extractPdfTextAndPage(file){
@@ -2126,9 +2110,7 @@ $("ad-close").onclick=closeAdModal;
 $("ad-modal").onclick=e=>{if(e.target===$("ad-modal"))closeAdModal()};
 
 function triggerPdfAdUpload(bookingObj){
-  if(!bookingObj || !bookingObj.id){
-    return;
-  }
+  if(!bookingObj || !bookingObj.id) return;
   pendingAdBookingId=bookingObj.id;
   $("ad-pdf-input").value="";
   $("ad-pdf-input").click();
@@ -2206,48 +2188,60 @@ $("ad-pdf-input").onchange=async e=>{
   e.target.value="";
 };
 
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(data.filter(r=>!isMetaId(r.id))))}catch(e){}if(typeof scheduleFile==="function"){scheduleFile();remind()}if(typeof check==="function"){check()}}
+/* ===== حفظ وعرض البيانات محلياً وسحابياً دون إخفاء أو فقدان الحجوزات ===== */
+function persist(){
+  const clean=data.filter(r=>!isMetaId(r.id) && !deletedIds.has(String(r.id)));
+  try{localStorage.setItem(KEY,JSON.stringify(clean))}catch(e){}
+  kvSet("bookings_cache",clean);
+  if(typeof scheduleFile==="function"){scheduleFile();remind()}
+  if(typeof check==="function"){check()}
+}
+
 let col=null;
 const setSt=t=>{$("st").textContent=t};
+
 async function put(r){
- if(col){
-   try{
-     await col.doc(String(r.id)).set(r);
-     if(typeof check==="function") check();
-     return true;
-   }catch(e){
-     const msg=(e&&e.message)?e.message:"تحقق من الجلسة أو صلاحيات قاعدة البيانات (RLS)";
-     setSt("تنبيه حفظ: "+msg);
-     return false;
-   }
- }
- else{
-   data=data.filter(d=>d.id!==r.id && !isMetaId(d.id));
-   data.push(r);
-   persist();
-   render();
-   return true;
- }
+  const normRec=nrm(r);
+  unmarkDeleted(normRec.id);
+  data=data.filter(d=>String(d.id)!==String(normRec.id) && !isMetaId(d.id) && !deletedIds.has(String(d.id)));
+  data.push(normRec);
+  persist();
+  render();
+
+  if(col){
+    try{
+      await col.doc(String(normRec.id)).set(normRec);
+      if(typeof check==="function") check();
+      return true;
+    }catch(e){
+      const msg=(e&&e.message)?e.message:"تحقق من الجلسة أو صلاحيات قاعدة البيانات (RLS)";
+      setSt("محفوظ محلياً · تنبيه سحابي: "+msg);
+      return true;
+    }
+  }
+  return true;
 }
+
 async function del(r){
- if(r && r.adDeleteUrl){
-   await deleteAdFromImgBB(r.adDeleteUrl);
- }
- if(col){
-   try{
-     await col.doc(String(r.id)).delete();
-     if(editId===r.id) clearForm();
-   }catch(e){
-     setSt("تنبيه حذف: تحقق من الجلسة أو الصلاحيات");
-   }
- }
- else{
-   data=data.filter(d=>d.id!==r.id && !isMetaId(d.id));
-   if(editId===r.id) clearForm();
-   persist();
-   render();
- }
+  if(!r || !r.id) return;
+  markDeleted(r.id);
+  if(r.adDeleteUrl){
+    await deleteAdFromImgBB(r.adDeleteUrl);
+  }
+  data=data.filter(d=>String(d.id)!==String(r.id) && !isMetaId(d.id));
+  if(editId===r.id) clearForm();
+  persist();
+  render();
+
+  if(col){
+    try{
+      await col.doc(String(r.id)).delete();
+    }catch(e){
+      setSt("تنبيه حذف سحابي: تحقق من الجلسة أو الصلاحيات");
+    }
+  }
 }
+
 setSt("محفوظ على هذا الجهاز · صدّر نسخة إلى Excel بشكل دوري");
 function fill(sel,arr,first,extra){sel.textContent="";if(first)sel.add(new Option(first,""));arr.forEach(v=>sel.add(new Option(v,v)));if(extra)sel.add(new Option(extra,"__x"))}
 fill($("dept"),DEPTS,"اختر…");fill($("room"),ROOMS,"اختر…","أخرى (اكتب رقم القاعة)…");fill($("time"),TIMES,"اختر…","أخرى (اكتب الوقت)…");fill($("fdept"),DEPTS,"كل الأقسام");
@@ -2323,7 +2317,7 @@ function isExpired(r){
   }
 }
 
-function conflict(r){return data.find(d=>!isMetaId(d.id)&&d.id!==r.id&&d.date===r.date&&d.room===r.room&&(okT(d.time)&&okT(r.time)?(tmin(r.time)<tmin(d.time)+DUR(d)&&tmin(d.time)<tmin(r.time)+DUR(r)):d.time===r.time))}
+function conflict(r){return data.find(d=>!isMetaId(d.id)&&String(d.id)!==String(r.id)&&d.date===r.date&&d.room===r.room&&(okT(d.time)&&okT(r.time)?(tmin(r.time)<tmin(d.time)+DUR(d)&&tmin(d.time)<tmin(r.time)+DUR(r)):d.time===r.time))}
 function clearForm(){$("tx").value="pending";editId=null;pendingAdBookingId=null;forced=false;["date","name","sup","tel","note","roomX","timeX"].forEach(i=>$(i).value="");["deg","dept","room","time"].forEach(i=>$(i).value="");
 $("date").min=todayIso();
 $("has-examiners").checked=false;$("fem-wrap").classList.add("hide");
@@ -2336,7 +2330,7 @@ function sanitizeText(v,maxLen){
 
 async function handleSave(forceShowQr){
   const isNew=!editId;
-  const existing=editId?data.find(d=>d.id===editId):null;
+  const existing=editId?data.find(d=>String(d.id)===String(editId)):null;
 
   const roomVal=sanitizeText(val("room","roomX"),120);
   const r={
@@ -2403,7 +2397,7 @@ $("st-pend").onclick=()=>setQuickFilter(quickFilter==="pend"?"all":"pend");
 $("st-exp").onclick=()=>setQuickFilter(quickFilter==="exp"?"all":"exp");
 
 function updateStats(){
-  const list=data.filter(r=>!isMetaId(r.id));
+  const list=data.filter(r=>!isMetaId(r.id) && !deletedIds.has(String(r.id)));
   $("c-all").textContent=list.length;
   $("c-phd").textContent=list.filter(r=>r.deg==="دكتوراه").length;
   $("c-msc").textContent=list.filter(r=>r.deg==="ماجستير").length;
@@ -2430,7 +2424,7 @@ function render(){
   updateStats();
   const q=$("q").value.trim(),fd=$("fdept").value;
   const rows=data.filter(r=>{
-    if(isMetaId(r.id))return false;
+    if(isMetaId(r.id) || deletedIds.has(String(r.id)))return false;
     if(fd&&r.dept!==fd)return false;
     if(quickFilter==="phd"&&r.deg!=="دكتوراه")return false;
     if(quickFilter==="msc"&&r.deg!=="ماجستير")return false;
@@ -2599,7 +2593,7 @@ setInterval(render,60000);
 
 /* ===== بناء وطباعة التخطيط البياني الدقيق ===== */
 function buildChartHtml(){
-  const cleanData=data.filter(r=>!isMetaId(r.id));
+  const cleanData=data.filter(r=>!isMetaId(r.id) && !deletedIds.has(String(r.id)));
   const total=cleanData.length;
   const phdList=cleanData.filter(r=>r.deg==="دكتوراه");
   const mscList=cleanData.filter(r=>r.deg==="ماجستير");
@@ -2768,7 +2762,7 @@ $("prt").onclick=()=>{
 function saveFile(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const H=["م","اليوم","التاريخ الميلادي","التاريخ الهجري","اسم الباحث","الدرجة العلمية","القسم","القاعة","الوقت","اسم المشرف","الملاحظات","رقم جوال الطالب","حالة المعاملة"];
 $("exp").onclick=async()=>{
- const rows=[...data].filter(r=>!isMetaId(r.id)).sort((a,b)=>a.date.localeCompare(b.date)||tmin(a.time)-tmin(b.time));
+ const rows=[...data].filter(r=>!isMetaId(r.id) && !deletedIds.has(String(r.id))).sort((a,b)=>a.date.localeCompare(b.date)||tmin(a.time)-tmin(b.time));
  const aoa=[H].concat(rows.map((r,i)=>[i+1,dayName(r.date),greg(r.date),hijri(r.date),r.name,r.deg,r.dept,r.room,r.time,r.sup,r.note,r.tel,txs(r)==="pending"?"لم تصل":"وصلت"]));
  try{if(typeof XLSX==="undefined"){
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
@@ -2811,12 +2805,24 @@ $("file").onchange=async e=>{
   setSt("تم استيراد "+added+" حجز من الملف")
  }catch(err){setSt("تعذرت قراءة الملف")}
  e.target.value=""};
+
 var fileHandle=null,fileOK=false,fTimer=null;
 const FT=[{description:"ملف حجوزات",accept:{"application/json":[".json"]}}],BKEY="munaqashat-lastbackup";
 const hasFS="showSaveFilePicker" in window;
-const payload=()=>JSON.stringify({v:1,saved:new Date().toISOString(),bookings:data.filter(r=>!isMetaId(r.id))},null,1);
-function mergeIn(arr){if(col){arr.forEach(r=>{if(r&&r.id&&r.date&&!isMetaId(r.id))put(nrm(r))});return}
- const m=new Map(data.filter(d=>!isMetaId(d.id)).map(d=>[d.id,d]));arr.forEach(r=>{if(r&&r.id&&r.date&&!isMetaId(r.id))m.set(r.id,nrm(r))});data=[...m.values()];persist();render()}
+const payload=()=>JSON.stringify({v:1,saved:new Date().toISOString(),bookings:data.filter(r=>!isMetaId(r.id) && !deletedIds.has(String(r.id)))},null,1);
+function mergeIn(arr){
+ const m=new Map(data.filter(d=>!isMetaId(d.id) && !deletedIds.has(String(d.id))).map(d=>[String(d.id),d]));
+ arr.forEach(r=>{
+   if(r && r.id && r.date && !isMetaId(r.id) && !deletedIds.has(String(r.id))){
+     const norm=nrm(r);
+     m.set(String(norm.id),norm);
+     if(col) col.doc(String(norm.id)).set(norm).catch(()=>{});
+   }
+ });
+ data=[...m.values()];
+ persist();
+ render();
+}
 function parseBk(t){const j=JSON.parse(t);return Array.isArray(j)?j:(j.bookings||[])}
 function scheduleFile(){clearTimeout(fTimer);fTimer=setTimeout(writeFile,400)}
 async function writeFile(){if(!fileHandle||!fileOK)return;
@@ -2824,7 +2830,7 @@ async function writeFile(){if(!fileHandle||!fileOK)return;
   localStorage.setItem(BKEY,String(Date.now()));$("fst").textContent="الحفظ التلقائي في الملف «"+fileHandle.name+"» يعمل ✓ آخر حفظ: "+new Date().toLocaleTimeString("ar-SA");remind()}
  catch(e){fileOK=false;$("fst").textContent="توقف الحفظ في الملف، اضغط «استئناف الحفظ التلقائي»";$("fresume").classList.remove("hide")}}
 function remind(){const t=+localStorage.getItem(BKEY)||0,p=$("pst");
- const cleanCount=data.filter(r=>!isMetaId(r.id)).length;
+ const cleanCount=data.filter(r=>!isMetaId(r.id) && !deletedIds.has(String(r.id))).length;
  if(!cleanCount){p.textContent="";return}
  const days=Math.floor((Date.now()-t)/864e5);
  if(!t){p.textContent="⚠ لم تحفظ أي نسخة احتياطية بعد. فعّل الحفظ التلقائي في ملف أو اضغط «نسخة احتياطية».";p.style.color="var(--bad)"}
@@ -2887,11 +2893,11 @@ if(qp.get("card")==="1"){
       if(navigator.canShare && navigator.canShare({files:[file]})){
         await navigator.share({files:[file],title:"موعد مناقشة: "+r.name});
       }else{
-        const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط الصورة:\n"+window.location.href;
+        const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط البطاقة:\n"+window.location.href;
         window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
       }
     }catch(e){
-      const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط الصورة:\n"+window.location.href;
+      const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط البطاقة:\n"+window.location.href;
       window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
     }
   };
@@ -2901,7 +2907,7 @@ if(qp.get("card")==="1"){
     const bCol=el("button","sec","📲 إرسال للرقم المحفوظ ("+colTel+")");
     bCol.onclick=()=>{
       const waPhone=formatSaWaPhone(colTel);
-      const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط الصورة:\n"+window.location.href;
+      const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط البطاقة:\n"+window.location.href;
       window.open("https://api.whatsapp.com/send?phone="+encodeURIComponent(waPhone)+"&text="+encodeURIComponent(msg),"_blank","noopener");
     };
     btnRow.append(bCol);
@@ -3100,6 +3106,41 @@ if(qp.get("card")==="1"){
      refreshTimer=setInterval(()=>{refreshSession()},20*60*1000);
    };
 
+   const applyCloudBookingsSafely=async(rows)=>{
+     const cloudMap=new Map();
+     rows.forEach(r=>{
+       if(r && r.id && !isMetaId(r.id) && !deletedIds.has(String(r.id))){
+         cloudMap.set(String(r.id),nrm(r));
+       }
+     });
+
+     if(first){
+       first=false;
+       const localOnly=data.filter(d=>!isMetaId(d.id) && !deletedIds.has(String(d.id)) && !cloudMap.has(String(d.id)));
+       if(localOnly.length){
+         for(const r of localOnly){
+           cloudMap.set(String(r.id),r);
+           try{await col.doc(String(r.id)).set(r)}catch(_){}
+         }
+       }
+     }else{
+       data.forEach(d=>{
+         if(d && d.id && !isMetaId(d.id) && !deletedIds.has(String(d.id)) && !cloudMap.has(String(d.id))){
+           const ageMs=Date.now()-(Number(d.id)||0);
+           if(Number(d.id)>1e11 && ageMs>=0 && ageMs<10*60*1000){
+             cloudMap.set(String(d.id),d);
+             col.doc(String(d.id)).set(d).catch(()=>{});
+           }
+         }
+       });
+     }
+
+     data=[...cloudMap.values()];
+     persist();
+     render();
+     if(typeof check==="function") check();
+   };
+
    const pull=async()=>{
      if(!session||!session.access_token){showLockScreen();return}
      try{
@@ -3111,11 +3152,7 @@ if(qp.get("card")==="1"){
          if(!retry.ok){setSt("الجلسة نشطة · تعذر التحديث الآن");return}
          const allRaw=(await retry.json()).map(o=>o.data).filter(Boolean);
          await applyCloudMetaRows(allRaw.filter(d=>isMetaId(d.id)));
-         const rows=allRaw.filter(d=>!isMetaId(d.id)).map(nrm);
-         data=rows;
-         try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
-         render();
-         if(typeof check==="function") check();
+         await applyCloudBookingsSafely(allRaw.filter(d=>!isMetaId(d.id)));
          setSt("متصل ومؤمّن بحسابك الشخصي ✓");
          return;
        }
@@ -3124,23 +3161,12 @@ if(qp.get("card")==="1"){
          return;
        }
        if(!x.ok){
-         setSt("الاتصال مستقر جزئياً · تعذر تحديث القائمة الآن");
+         setSt("الاتصال مستقر جزئياً · بياناتك المحلية محفوظة");
          return;
        }
        const allRaw=(await x.json()).map(o=>o.data).filter(Boolean);
        await applyCloudMetaRows(allRaw.filter(d=>isMetaId(d.id)));
-       const rows=allRaw.filter(d=>!isMetaId(d.id)).map(nrm);
-       if(first){
-         first=false;
-         if(!rows.length&&data.length){
-           for(const r of data.filter(d=>!isMetaId(d.id)))await col.doc(String(r.id)).set(r);
-           return;
-         }
-       }
-       data=rows;
-       try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
-       render();
-       if(typeof check==="function") check();
+       await applyCloudBookingsSafely(allRaw.filter(d=>!isMetaId(d.id)));
        setSt("متصل ومؤمّن بحسابك الشخصي ✓");
      }catch(e){
        render();
