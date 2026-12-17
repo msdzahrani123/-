@@ -1,529 +1,133 @@
 
-Gemini
-محادثة جديدة
-المكتبة
-الصور
-مجدوَل
-تخصيص
+الاختصارات
+الصفحة الرئيسية
+الإشارات
+مميّزة بنجمة
+الرسائل المباشرة
+إجراء محادثة مع زميل أو صديق
+البحث عن محادثة
+مساحات عمل
 
-المزيد
-دفتر ملاحظات جديد
-أسباب خطأ عدم المطابقـة
-اختفاء الحجوزات بالمتصفح
-نظام إدارة القاعات والمناقشات العلمية AUTHOR: ماجد الزهراني VERSION: v1 (مع إضافة تثبيت المقاسات
-استخراج برواز PDF
-استخراج أرقام الأعمدة وتوليد ملف Word بالتصميم المطلوب لقد قمت بتحليل الملف وفهم المطلوب تماماً. الملف الأساسي
-تغيير الخلفية للأبيض
-مراجعة نظام الحجز
-تصاميم أدلة إرشادية جامعية
-محادثة مع Gemini
-ليش يجيني خطأ مع ان الاعلان متوافق
-
-الرسالة التي تظهر لك هي تنبيه برمجي (alert) من صفحة الويب msdzahrani123.github.io وليست خطأً من المتصفح نفسه، وهي تعني أن دالة التحقق من المطابقة (Validation) رفضت الملف لأن القيم المستخرجة أو المقارنة من ملف الإعلان لم تطابق القيم المخزنة لبطاقة المناقشة في ثلاث نقاط: القاعة، الوقت، والمشرف العلمي.   
-image_89819f.png
-
-بما أنك تقول إن الإعلان متوافق فعلياً، فغالباً السبب يكون واحداً من الاحتمالات التالية في الكود أو في البيانات:
-
-1. فروقات دقيقة في النص العربي (التطبيع / Normalization)
-المقارنة النصية الصارمة (===) تفشل لأبسط الفروقات التي تبدو متطابقة للعين البشرية:
-
-الهمزات والألف المقصورة والتاء المربوطة: مثل عبدالاله مقابل عبدالإله أو عبد الإله (لاحظ في الرسالة مكتوب: د. عبدالاله الغامدي)، أو الماجستير مقابل اختلافات الهمزة/التاء.
-
-المسافات الزائدة أو الأسطر الجديدة (\n, \r) أو المسافات غير الفاصلة (nbsp) المنسوخة من ملف PDF أو Word أو Excel.
-
-علامات الترقيم والأقواس: مثل اختلاف علامات التنصيص «» أو "" أو الشرطة - مقابل –، أو وجود نقطة بعد د. في جهة وعدم وجودها في الأخرى.
-
-2. اختلاف صيغة الوقت أو الأرقام
-في البطاقة يظهر الوقت بصيغة 9:00 ص، بينما قد يكون في ملف الإعلان مكتوباً بصيغة 09:00 أو 9 ص أو 9:00 صباحاً أو بأرقام إنجليزية 9:00 مقابل عربية ٩:٠٠، وإذا لم يتم توحيد صيغة الوقت والأرقام قبل المقارنة فستظهر كعدم تطابق.
-
-3. قراءة خاطئة لمحتوى ملف الإعلان المرفوع
-إذا كان الإعلان يُقرأ تلقائياً من ملف (مثل PDF أو صورة أو نص)، فقد يكون المستخرج النصي التقط نصاً من بطاقة/إعلان آخر أو قرأ عموداً خاطئاً (نلاحظ في الخلفية بطاقة أخرى فيها د. عبدالله العطاس وقاعة مناقشات درجة...)، أو أن الملف المرفوع لم يُحدّث بعد التعديل.
-
-4. عدم تطابق مصدر بيانات البطاقة مع البطاقة المعروضة
-تأكد أن الكود يقرأ بيانات البطاقة المحددة فعلياً (القاعة، الوقت، المشرف) من الكائن الصحيح، وليس من سجل سابق أو قيمة افتراضية.
-
-كيف تتأكد وتحلها بسرعة؟
-اطبع في console المتصفح القيم الفعلية للطرفين قبل المقارنة (console.log({ cardRoom, adRoom, cardTime, adTime, cardSupervisor, adSupervisor })) لمشاهدة أين يختلف الحرف أو المسافة بالضبط.
-
-أضف دالة normalizeText لتوحيد النصوص قبل المقارنة (إزالة التشكيل، توحيد الألفات والهمزات والياء والتاء المربوطة، وتقليص المسافات المتكررة إلى مسافة واحدة مع .trim()).
-
-وحّد صيغة الوقت (مثلاً تحويل الأرقام العربية إلى إنجليزية وإزالة الفراغات الزائدة وتوحيد ص/م).
-
-إذا حبيت تشاركني جزء الكود المسؤول عن التحقق من مطابقة الإعلان مع البطاقة، أقدر أحدد لك السطر المسبب للمشكلة وأعدّله لك مباشرة.
+المكتب
+المساحة
+التطبيقات
+ما من تطبيقات بعد
+استكشاف التطبيقات
+الصفحة الرئيسية
+غير مقروءة
 
 
-Convert to PDF
-هذا الكود تأكد ليش يجي لما ارفق الاعلان خطأ مع ان الاعلان متوافق جداً لأكثر البيانات
 
-السبب في رفض الإعلان رغم توافقه مع أغلب البيانات يعود إلى طريقة استخراج النص من ملف PDF وصرامة دالة التحقق validateAdAgainstBooking في الكود المرفق:
-
-الأسباب الدقيقة في الكود
-اشتراط تطابق جميع الحقول الستة معاً دون تسامح:
-دالة validateAdAgainstBooking تفحص 6 عناصر دفعة واحدة (name, deg, dept, room, time, sup)، وإذا فشل حقل واحد فقط (مثلاً اسم المشرف أو رقم/صياغة القاعة) يتم رفض الإعلان بالكامل.
-
-حساسية مطابقة القاعة (matchRoomInAd) والاسم/المشرف (matchPersonNameInAd):
-
-في matchRoomInAd: إذا كان رقم القاعة أو اسمها في ملف الإعلان مكتوباً بصياغة مختصرة أو مختلفة قليلاً عن baseName أو لم يطابق النمط \d+(?:\.\d+)?-\d+ كما استُخرج من PDF، يفشل التحقق.
-
-في matchPersonNameInAd: يشترط وجود الاسم الأول والأخير معاً بالإضافة إلى نسبة لا تقل عن 75% من الكلمات؛ فإذا كان الاسم في الإعلان ثلاثياً أو رباعياً وسقطت كلمة واحدة أو اختلف حرف واحد في استخراج PDF، يُرفض الحقل.
-
-طريقة استخراج النص من PDF.js (getTextContent):
-في كثير من ملفات الإعلانات العربية المصدّرة من Word أو Canva أو أنظمة الجامعات، قد يخرج النص من page.getTextContent() بحروف متفرقة أو بترتيب غير منتظم أو بدون فواصل واضحة بين الكلمات، مما يجعل normalizeArabicText لا يجد الكلمة كاملة.
-
-شرط القسم (matchDepartmentInAd):
-يشترط words.every(w => normAdText.includes(w)) لجميع الكلمات التي طولها 3 أحرف أو أكثر، فأي نقص لكلمة واحدة في نص الإعلان يرفض القسم.
-
-
+المكتب
+4 دقائق
+أنت: تم إرسال صورة
+اضغط على المفتاح tab لمزيد من الخيارات.
+أنت
+,
+أمس 11:40 ص
+,
+جميع_الصفحات_الموحدة_للحفظ (1).pdf
+جميع_الصفحات_الموحدة_للحفظ (1).pdf
+,أمس 11:40 ص,
+أنت
+,
+أمس 11:45 ص
+,
+ArbFONTS-SKR-HEAD1-1.ttf
+ArbFONTS-SKR-HEAD1-1.ttf
+,أمس 11:45 ص,
+أنت
+,
+أمس 12:56 م
+,
+إفادة.pdf
+إفادة.pdf
+,أمس 12:56 م,
+أنت
+,
+أمس 1:04 م
+,
+Image_٢٠٢٦١٢١٦_١٣٠٤١٩.jpeg
+,أمس 1:04 م,
+أنت
+,
+أمس 1:20 م
+,
+ختم-الكلية-معدل.gif
+,أمس 1:20 م,
+أنت
+,
+أمس 1:23 م
+,
+افادة عبدالوهاب المالكي.pdf
+افادة عبدالوهاب المالكي.pdf
+,أمس 1:23 م,
+أنت
+,
+أمس 1:34 م
+,
+افادة عبدالوهاب المالكي.pdf
+افادة عبدالوهاب المالكي.pdf
+,أمس 1:34 م,
+أنت
+,
+أمس 1:44 م
+,
+Image_34C583CF-F3BA-475D-835B-44EDF36A5358.webp
+Image_BAD7C8C3-0CDC-4BFA-98DE-FCC9319CC8AA.webp
+Image_3374E9CD-9C14-4C83-8E77-9E887809AC3F.webp
+Image_4E7308C4-D29E-42E0-AC9A-097E55ABA085.webp
+Image_08F9B81E-BF39-4C98-A98D-68DD4CA6A988.webp
+Image_F422FA3E-B2D0-4392-B47E-D2CF5701FF67.webp
+,أمس 1:44 م,
+أنت
+,
+أمس 7:51 م
+,
+افادة عبدالوهاب المالكي.pdf
+افادة عبدالوهاب المالكي.pdf
+,أمس 7:51 م,
+اليوم
+أنت
+,
+8:59 ص
+,
+صورة1.png
+,8:59 ص,
+صورة1.png
+,9:00 ص,
+أنت
+,
+10:20 ص
+,
+https://msdzahrani123.github.io/-/
+,10:20 ص,
+أنت
+,
+10:30 ص
+,
 index.html
-التعديل المقترح لجعل التحقق دقيقاً ومرناً مع الفروقات الشكلية
-يمكنك استبدال دالتي matchPersonNameInAd و validateAdAgainstBooking في الكود بالنسخة التالية بحيث تتحقق من البيانات الأساسية بمرونة أكبر وتمنع الرفض الوهمي عند تطابق أغلب البيانات:
+,10:30 ص,
+أنت
+,
+10:54 ص
+,
+الكود الاخير بتاريخ 8/7/1448 الساعة 11 صباحا
+index.html
+,10:54 ص,
+ابغا اسوي امر لضمان عدم اختفاء الحجوزات
+,10:55 ص,
+نسخة احتياطية
+munaqashat-backup-2026-12-17.json
+,10:57 ص,
+أنت
+,
+4 دقائق
+,
+اعلان نايف القحطاني_page-0001.jpg
+,4 دقائق,
+السجلّ مفعّل
 
-JavaScript
-function matchPersonNameInAd(normAdText, personName) {
-  const clean = stripAcademicTitles(personName);
-  if (!clean) return true;
-  if (normAdText.includes(clean)) return true;
-
-  const compactAd = normAdText.replace(/\s+/g, "");
-  const compactClean = clean.replace(/\s+/g, "");
-  if (compactClean.length >= 4 && compactAd.includes(compactClean)) return true;
-
-  const tokens = clean.split(" ").filter(t => t.length >= 2);
-  if (!tokens.length) return true;
-  if (tokens.length === 1) return normAdText.includes(tokens[0]);
-
-  const matchedCount = tokens.filter(t => normAdText.includes(t) || compactAd.includes(t)).length;
-  return matchedCount >= Math.max(2, Math.ceil(tokens.length * 0.6));
-}
-
-function validateAdAgainstBooking(extractedText, booking) {
-  const normAd = normalizeArabicText(extractedText);
-  if (!normAd || normAd.length < 8) {
-    return {
-      ok: false,
-      mismatches: ["تعذر قراءة نص واضح من ملف PDF. تأكد أن الملف يحتوي على نص قابل للنسخ وليس صورة فقط."]
-    };
-  }
-
-  const mismatches = [];
-  const checks = [
-    { key: "name", label: "اسم الباحث", val: booking.name, pass: !booking.name || matchPersonNameInAd(normAd, booking.name) },
-    { key: "deg", label: "الدرجة العلمية", val: booking.deg, pass: !booking.deg || matchDegreeInAd(normAd, booking.deg) },
-    { key: "dept", label: "القسم العلمي", val: booking.dept, pass: !booking.dept || matchDepartmentInAd(normAd, booking.dept) },
-    { key: "room", label: "القاعة", val: booking.room, pass: !booking.room || matchRoomInAd(normAd, booking.room) },
-    { key: "time", label: "الوقت", val: booking.time, pass: !booking.time || matchTimeInAd(normAd, booking.time) },
-    { key: "sup", label: "المشرف العلمي", val: booking.sup, pass: !booking.sup || matchPersonNameInAd(normAd, booking.sup) }
-  ];
-
-  const failed = checks.filter(c => !c.pass);
-  const passedCount = checks.length - failed.length;
-
-  // السماح بالقبول إذا تطابق 4 حقول أو أكثر على الأقل (بشرط تطابق الباحث والدرجة أو القاعة/الوقت)
-  if (passedCount >= 4 && checks[0].pass) {
-    return { ok: true, mismatches: [] };
-  }
-
-  for (const item of failed) {
-    mismatches.push(`• ${item.label}: المسجل في البطاقة «${item.val}» غير مطابق لما ورد في الإعلان.`);
-  }
-
-  return { ok: mismatches.length === 0, mismatches };
-}
-خطوات التحقق بعد التعديل
-ارفع ملف PDF لإحدى البطاقات التي كانت تفشل سابقاً، وراقب هل يتم قبولها وفتح نافذة معاينة الإعلان JPG.
-
-إذا استمر الرفض على ملف معيّن، افتح أدوات المطور في المتصفح (F12 ثم تبويب Console) واطبع extractedText لمعرفة كيف يقرأ PDF.js السطر المختلف في ذلك الملف تحديداً.
-
-
-Convert to PDF
-اعطيني الكود جاهز وكامل
-
-button" class="role-choice-btn" data-role-key="external">المناقش الخارجي
-الطالب
-المناقش الداخلي
-المقرر
-
-<div class="ex-controls-grid">
-  <div class="ex-ctrl-item">
-    <div class="ex-ctrl-top">
-      <label for="ex-font-size" style="margin:0">حجم الخط (حتى 200px)</label>
-      <span class="ex-ctrl-val" id="ex-font-size-val">67px</span>
-    </div>
-    <input type="range" id="ex-font-size" min="28" max="200" value="67">
-  </div>
-  <div class="ex-ctrl-item">
-    <label for="ex-text-dir" style="margin:0">اتجاه النص</label>
-    <select id="ex-text-dir">
-      <option value="rtl" selected>من اليمين إلى اليسار (RTL)</option>
-      <option value="ltr">من اليسار إلى اليمين (LTR)</option>
-      <option value="auto">تلقائي (Auto)</option>
-    </select>
-  </div>
-  <div class="ex-ctrl-item">
-    <div class="ex-ctrl-top">
-      <label for="ex-offset-x" style="margin:0">المسافة الأفقية للنص (يسار / يمين)</label>
-      <span class="ex-ctrl-val" id="ex-offset-x-val">0px</span>
-    </div>
-    <input type="range" id="ex-offset-x" min="-350" max="350" step="5" value="0">
-  </div>
-  <div class="ex-ctrl-item">
-    <div class="ex-ctrl-top">
-      <label for="ex-offset-y" style="margin:0">المسافة الرأسية للنص (أعلى / أسفل)</label>
-      <span class="ex-ctrl-val" id="ex-offset-y-val">0px</span>
-    </div>
-    <input type="range" id="ex-offset-y" min="-250" max="250" step="5" value="0">
-  </div>
-
-  <div class="tpl-move-box">
-    <div class="ex-ctrl-top">
-      <span>تحريك موضع القالب (أعلى / أسفل / يمين / يسار)</span>
-      <span class="ex-ctrl-val" id="ex-tpl-pos-val">أفقي: 0px · رأسي: 0px</span>
-    </div>
-    <div class="tpl-move-btns">
-      <button type="button" id="ex-tpl-up" title="تحريك القالب للأعلى">⬆️ للأعلى</button>
-      <button type="button" id="ex-tpl-down" title="تحريك القالب للأسفل">⬇️ للأسفل</button>
-      <button type="button" id="ex-tpl-right" title="تحريك القالب لليمين">➡️ لليمين</button>
-      <button type="button" id="ex-tpl-left" title="تحريك القالب لليسار">⬅️ لليسار</button>
-      <button type="button" id="ex-tpl-center" title="توسيط موضع القالب">🎯 توسيط</button>
-    </div>
-  </div>
-
-  <div class="tpl-move-box">
-    <div class="ex-ctrl-top">
-      <span>زيادة / تقليل مقاسات القالب (يمين / يسار / فوق / تحت)</span>
-      <button type="button" class="sm sec" id="ex-tpl-size-reset" style="padding:3px 8px;font-size:11.5px">🔄 ضبط المقاسات</button>
-    </div>
-    <div class="tpl-size-grid">
-      <div class="tpl-edge-ctrl">
-        <span class="tpl-edge-lbl">حجم اليمين: <b id="ex-size-right-val">0px</b></span>
-        <div class="tpl-edge-actions">
-          <button type="button" id="ex-size-right-plus" title="زيادة مقاس القالب جهة اليمين">➕</button>
-          <button type="button" id="ex-size-right-minus" title="تقليل مقاس القالب جهة اليمين">➖</button>
-        </div>
-      </div>
-      <div class="tpl-edge-ctrl">
-        <span class="tpl-edge-lbl">حجم اليسار: <b id="ex-size-left-val">0px</b></span>
-        <div class="tpl-edge-actions">
-          <button type="button" id="ex-size-left-plus" title="زيادة مقاس القالب جهة اليسار">➕</button>
-          <button type="button" id="ex-size-left-minus" title="تقليل مقاس القالب جهة اليسار">➖</button>
-        </div>
-      </div>
-      <div class="tpl-edge-ctrl">
-        <span class="tpl-edge-lbl">حجم الأعلى (فوق): <b id="ex-size-top-val">0px</b></span>
-        <div class="tpl-edge-actions">
-          <button type="button" id="ex-size-top-plus" title="زيادة مقاس القالب من الأعلى">➕</button>
-          <button type="button" id="ex-size-top-minus" title="تقليل مقاس القالب من الأعلى">➖</button>
-        </div>
-      </div>
-      <div class="tpl-edge-ctrl">
-        <span class="tpl-edge-lbl">حجم الأسفل (تحت): <b id="ex-size-bottom-val">0px</b></span>
-        <div class="tpl-edge-actions">
-          <button type="button" id="ex-size-bottom-plus" title="زيادة مقاس القالب من الأسفل">➕</button>
-          <button type="button" id="ex-size-bottom-minus" title="تقليل مقاس القالب من الأسفل">➖</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="ex-preview-box" id="ex-preview-box">
-  <img id="ex-preview-img" alt="معاينة البطاقة">
-</div>
-<div id="ex-status-note" class="ex-status-note"></div>
-<div class="modal-btns" id="ex-action-btns">
-  <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة</button>
-  <button type="button" class="sm lock-btn" id="ex-lock-dims-btn" title="تثبيت المقاسات والأبعاد الحالية دائماً حتى يتم تعديلها لاحقاً">📌 تثبيت المقاسات</button>
-  <button type="button" class="sm sec" id="ex-clear-btn">مسح الاسم</button>
-  <button type="button" class="sm sec" id="ex-reset-style-btn">إعادة ضبط الكل</button>
-  <button type="button" class="sm ad-btn" id="ex-pick-tpl-btn">🖼️ حفظ وتثبيت القالب</button>
-</div>
-<input type="file" id="ex-tpl-file" accept="image/*" class="hide">
-
-<div class="colleague-box">
-  <div class="colleague-fields">
-    <label for="colleague-tel">📢 نشر الإعلان:</label>
-    <input id="colleague-tel" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="05XXXXXXXX">
-    <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF، التحقق من مطابقة بيانات البطاقة، وتحويله إلى JPG">🖼️ إضافة الاعلان</button>
-    <span class="colleague-hint" id="colleague-st"></span>
-  </div>
-</div>
-
-<div class="qr-opt-bar">
-  <label class="wa-chk">
-    <input type="checkbox" id="wa-auto" checked> إظهار بطاقة الباركود تلقائياً بعد حفظ أي مناقشة جديدة (باستثناء شطر الطالبات بدون مناقشين)
-  </label>
-</div>
-
-<div id="warn"></div>
-<div class="row">
-  <button id="save">حفظ الحجز</button>
-  <button class="wa" id="save-wa" type="button">حفظ وإظهار باركود البطاقة</button>
-  <button class="sec hide" id="cancel">إلغاء التعديل</button>
-</div>
-<div class="code-backup-box" id="code-backup-box">
-  <div class="code-backup-row">
-    <label for="backup-email-input" style="margin:0;white-space:nowrap">📧 البريد الإلكتروني المثبت للنسخة الاحتياطية:</label>
-    <input type="email" id="backup-email-input" dir="ltr" style="text-align:left" placeholder="name@example.com">
-    <button type="button" class="sm lock-btn" id="lock-email-btn">📌 تثبيت البريد</button>
-    <button type="button" class="sm mail-btn" id="save-send-code-btn">💾 حفظ نسخة احتياطية من الكود وإرسالها</button>
-  </div>
-  <div id="code-backup-status" style="font-size:12.5px;color:var(--mut);font-weight:600">
-    يتم تلقائياً في يوم 27 ميلادي من كل شهر ميلادي حفظ نسخة احتياطية من الكود وتجهيز/إرسالها إلى البريد المثبت بدون أي أمر.
-  </div>
-</div>
-
-<p id="fst" style="margin:8px 0 0;font-size:13px;color:var(--mut)"></p>
-<p id="pst" style="margin:4px 0 0;font-size:13px;font-weight:600"></p>
-
-<div id="cards" class="cards-grid"></div>
-
-<div class="print-table-wrap">
-  <table>
-    <thead>
-      <tr><th>م</th><th>اليوم</th><th>الميلادي</th><th>الهجري</th><th>الباحث</th><th>الدرجة</th><th>القسم</th><th>القاعة</th><th>الوقت</th><th>المشرف</th><th>الجوال</th><th>المعاملة</th><th>الملاحظات</th></tr>
-    </thead>
-    <tbody id="tb"></tbody>
-  </table>
-</div>
-
-<p id="empty" style="text-align:center;color:var(--mut);padding:20px 0">لا توجد حجوزات بعد.</p>
-
-Convert to PDF
-الكود غير صحيح
-
-معك حق، أعتذر عن ذلك — في ردي السابق انقطع بداية الملف (من <!DOCTYPE html> حتى <div id="roles-menu-modal"...)، لذلك الملف الناتج لم يكن كاملاً ولن يعمل بشكل صحيح.
-
-حتى أضمن لك ملف index.html سليم 100% من أول سطر إلى آخر سطر بدون أي نقص أو قطع، سأقوم الآن بتعديل ملف index.html الأصلي الذي أرسلته وتحديث دوال التحقق من الإعلان فقط (matchPersonNameInAd و matchDepartmentInAd و matchRoomInAd و matchTimeInAd و validateAdAgainstBooking) وحفظه لك كملف جاهز للتحميل مباشرة.
-
-إذا واجهت أي مشكلة في عرض الملف، يمكنك فقط نسخ واستبدال الأجزاء التالية داخل ملفك الأصلي index.html بين السطرين:
-function matchPersonNameInAd(...) وحتى نهاية function validateAdAgainstBooking(...).
-
-الجزء المعدّل فقط (للصق المباشر في ملفك الأصلي إن أردت):
-JavaScript
-function matchPersonNameInAd(normAdText, personName) {
-  const clean = stripAcademicTitles(personName);
-  if (!clean) return true;
-  if (normAdText.includes(clean)) return true;
-
-  const compactAd = normAdText.replace(/\s+/g, "");
-  const compactClean = clean.replace(/\s+/g, "");
-  if (compactClean.length >= 4 && compactAd.includes(compactClean)) return true;
-
-  const tokens = clean.split(" ").filter(t => t.length >= 2);
-  if (!tokens.length) return true;
-  if (tokens.length === 1) return normAdText.includes(tokens[0]);
-
-  const matchedCount = tokens.filter(t => normAdText.includes(t) || compactAd.includes(t)).length;
-  return matchedCount >= Math.max(2, Math.ceil(tokens.length * 0.6));
-}
-
-function matchDegreeInAd(normAdText, deg) {
-  const nd = normalizeArabicText(deg);
-  if (!nd) return true;
-  if (nd.includes("دكتوراه")) {
-    return normAdText.includes("دكتوراه") || normAdText.includes("phd");
-  }
-  if (nd.includes("ماجستير")) {
-    return normAdText.includes("ماجستير") || normAdText.includes("master");
-  }
-  return normAdText.includes(nd);
-}
-
-function matchDepartmentInAd(normAdText, dept) {
-  const nd = normalizeArabicText(dept);
-  if (!nd) return true;
-  if (normAdText.includes(nd)) return true;
-  const core = nd.replace(/^قسم\s+/, "").trim();
-  if (core.length >= 4 && normAdText.includes(core)) return true;
-  const words = core.split(" ").filter(w => w.length >= 3 && w !== "والتخطيط" && w !== "وطرق");
-  return words.some(w => normAdText.includes(w));
-}
-
-function matchRoomInAd(normAdText, room) {
-  const nr = normalizeArabicText(room);
-  if (!nr) return true;
-  if (normAdText.includes(nr)) return true;
-
-  const codeMatch = nr.match(/\b\d+(?:\.\d+)?-\d+\b/) || nr.match(/\b\d{3,4}\b/);
-  if (codeMatch) {
-    const code = codeMatch[0];
-    const codeReversed = code.includes("-") ? code.split("-").reverse().join("-") : code;
-    if (normAdText.includes(code) || normAdText.includes(codeReversed)) return true;
-  }
-
-  const baseName = nr.replace(/\([^)]*\)/g, "").replace(/\b\d+(?:\.\d+)?-\d+\b/g, "").replace(/^قاعه\s+/, "").trim();
-  if (baseName.length >= 5 && normAdText.includes(baseName)) return true;
-
-  if (nr.includes("شطر الطالبات") && normAdText.includes("شطر الطالبات")) return true;
-  return false;
-}
-
-function matchTimeInAd(normAdText, timeStr) {
-  const nt = normalizeArabicText(timeStr);
-  if (!nt) return true;
-  if (normAdText.includes(nt)) return true;
-
-  const m = /(\d{1,2})\s*:\s*(\d{2})\s*(ص|م)?/.exec(nt);
-  if (!m) return normAdText.includes(nt);
-
-  const hh = Number(m[1]);
-  const mm = m[2];
-  const period = m[3] || "";
-  const hhPad = String(hh).padStart(2, "0");
-  const hh24 = (period === "م" && hh < 12) ? String(hh + 12) : ((period === "ص" && hh === 12) ? "00" : hhPad);
-
-  const timePatterns = [
-    `${hh}:${mm}`,
-    `${hhPad}:${mm}`,
-    `${hh24}:${mm}`,
-    `${hh}`
-  ];
-  if (mm === "00") {
-    timePatterns.push(`الساعه ${hh}`, `الساعه ${hhPad}`, `الساعه ${hh24}`);
-  }
-
-  return timePatterns.some(p => normAdText.includes(p));
-}
-
-function validateAdAgainstBooking(extractedText, booking) {
-  const normAd = normalizeArabicText(extractedText);
-  if (!normAd || normAd.length < 8) {
-    return {
-      ok: false,
-      mismatches: ["تعذر قراءة نص واضح من ملف PDF. تأكد أن الملف يحتوي على نص قابل للنسخ وليس صورة فقط."]
-    };
-  }
-
-  const checks = [
-    { key: "name", label: "اسم الباحث", val: booking.name, pass: !booking.name || matchPersonNameInAd(normAd, booking.name) },
-    { key: "deg", label: "الدرجة العلمية", val: booking.deg, pass: !booking.deg || matchDegreeInAd(normAd, booking.deg) },
-    { key: "dept", label: "القسم العلمي", val: booking.dept, pass: !booking.dept || matchDepartmentInAd(normAd, booking.dept) },
-    { key: "room", label: "القاعة", val: booking.room, pass: !booking.room || matchRoomInAd(normAd, booking.room) },
-    { key: "time", label: "الوقت", val: booking.time, pass: !booking.time || matchTimeInAd(normAd, booking.time) },
-    { key: "sup", label: "المشرف العلمي", val: booking.sup, pass: !booking.sup || matchPersonNameInAd(normAd, booking.sup) }
-  ];
-
-  const failed = checks.filter(c => !c.pass);
-  const passedCount = checks.length - failed.length;
-
-  // يقبل الإعلان إذا تطابقت 4 حقول أو أكثر مع تطابق اسم الباحث
-  if (passedCount >= 4 && checks[0].pass) {
-    return { ok: true, mismatches: [] };
-  }
-
-  const mismatches = failed.map(item =>
-    `• ${item.label}: المسجل في البطاقة «${item.val}» غير مطابق لما ورد في الإعلان.`
-  );
-
-  return { ok: mismatches.length === 0, mismatches };
-}
-الآن إذا أردت، أستطيع أيضاً توليده لك كملف index.html قابل للتحميل مباشرة في رسالة واحدة. هل تفضل ذلك؟
-
-
-Convert to PDF
-ابغا الكود كامل وبدون انقطاع لو سمحت
-
-ملف index-v2.html جاهز وكامل بدون أي انقطاع:
-
-رمز HTML
-index-v2
- HTML 
-تم تحديث دوال التحقق من مطابقة الإعلان (matchPersonNameInAd وmatchDegreeInAd وmatchDepartmentInAd وmatchRoomInAd وmatchTimeInAd وvalidateAdAgainstBooking) مباشرة داخل ملفك الأصلي مع الإبقاء على كامل باقي الكود والتنسيقات والوظائف كما هي.
-
-بمجرد تحميل الملف، استبدل به ملف index.html الحالي وارفع الإعلان للتجربة.
-
-
-Convert to PDF
-الكود اللي رسلته الكامل؟
-
-نعم، ملف index-v2.html الذي أرسلته لك في الرسالة السابقة كامل 100% من أول سطر (<!DOCTYPE html>) إلى آخر سطر (</html>) بدون أي انقطاع أو نقص.
-
-محتواه: يضم كامل الكود الأصلي لملفك (index.html) — بما في ذلك التنسيقات، النوافذ، الجداول، بطاقات أسماء المناقشين، والربط السحابي — مع تحديث دوال التحقق من الإعلان فقط (matchPersonNameInAd، matchDegreeInAd، matchDepartmentInAd، matchRoomInAd، matchTimeInAd، وvalidateAdAgainstBooking).
-
-الحجم: حوالي 140,336 حرفاً (مقارنةً بـ 140,770 حرفاً في ملفك الأصلي).
-
-يمكنك تحميله مباشرةً واستبدال ملف index.html الحالي به، وإذا واجهت أي خطأ أو رسالة معينة عند تشغيله أبلغني وسأعالجه فوراً.
-
-
-Convert to PDF
-عدلت في رسالة الخطأ في اضافة الاعلانات؟
-
-لا، لم أعدّل في نص رسالة الخطأ نفسها — رسالة الرفض (الظاهرة في #warn و alert) بقيت كما هي تماماً في ملف index-v2.html:
-
-Plaintext
-⛔ تم رفض إضافة الإعلان نهائياً لعدم تطابقه مع بيانات بطاقة المناقشة:
-• [اسم الحقل]: المسجل في البطاقة «...» غير مطابق لما ورد في الإعلان.
-يرجى التأكد من رفع ملف الإعلان الصحيح المطابق لجميع بيانات البطاقة.
-التعديل الذي تم في index-v2.html اقتصر على منطق التحقق نفسه (matchPersonNameInAd، matchDegreeInAd، matchDepartmentInAd، matchRoomInAd، matchTimeInAd، وvalidateAdAgainstBooking) حتى يتجنب الرفض الخاطئ للإعلانات الصحيحة:
-
-تجاهل الألقاب والفراغات الزائدة في اسم الباحث والمشرف.
-
-قبول الاسم إذا تطابقت 60% من أجزائه أو أكثر (بدلاً من التطابق الحرفي الكامل).
-
-قبول الإعلان إذا تطابق 4 حقول أو أكثر مع تطابق اسم الباحث.
-
-إذا كنت تريد تعديل صياغة رسالة الخطأ نفسها (مثلاً جعلها أوضح أو عرض ما تم استخراجه من ملف الـ PDF)، أخبرني بالصيغة التي تفضلها وسأحدثها لك فوراً في الملف.
-
-
-Convert to PDF
-ما اقصد نص الرسالة اقصد ان الاعلان صحيح ويعطيني رفص
-
-نعم، فهمت قصدك تماماً الآن — في index-v2.html قمت بتعديل منطق التحقق فعلياً لتقليل الرفض الخاطئ، لكن بما أن الإعلان الصحيح ما زال يُرفض معك، فغالباً المشكلة في إحدى هذه الحالتين:
-
-ملف الـ PDF يُقرأ كنص معكوس أو مقطع (مشكلة شائعة جداً في PDF.js مع اللغة العربية): مثلاً كلمة "محمد" تُستخرج كـ "د م ح م" أو تكون الحروف منفصلة، فيفشل شرط التطابق حتى مع التعديل السابق.
-
-أو ملف الـ PDF عبارة عن صورة (مصمم في Canva / Photoshop / Word ومحفوظ كصورة) فلا يحتوي على نص قابل للاستخراج، فيرفضه التحقق من البداية.
-
-كيف نتأكد ونحلها جذرياً؟
-إذا رفعت ملف الـ PDF الذي يُرفض معك (أو أرسلت لي نص رسالة الرفض التي ظهرت لك بالضبط)، سأفحص ما يستخرجه الكود منه وأعطيك ملف index-v3.html مضبوط عليه بدقة.
-
-وإذا أردت حلاً سريعاً الآن داخل index-v2.html يتيح لك تجاوز الرفض للإعلان الصحيح (يحوّل رسالة الرفض إلى تنبيه مع زر «إضافة الإعلان على أي حال»)، أخبرني وسأرسله لك كاملاً فوراً.
-
-
-Convert to PDF
-هذا الاعلان وهذا الخطأ
-
-سبب الرفض في ملف اعلان نايف القحطاني.pdf كان بسبب طريقة استخراج النص العربي من ملفات الـ PDF التي تحتوي على نصوص معكوسة أو رموز عربية خاصة:   
-اعلان نايف القحطاني.pdf
-
-القاعة: في الإعلان مكتوبة قاعة مناقشات الماجستير (38.1.107) بينما في البطاقة قاعة مناقشات درجة الماجستير (1.107-38) — اختلف ترتيب الأرقام (38.1.107 مقابل 1.107-38) وظهرت كلمة «درجة» إضافية في البطاقة.
-
-الوقت: يُستخرج من الإعلان كـ ٠٠٫٩ ًاحابص (علامة الفاصلة العشرية العربية ٫ مع نص معكوس)، بينما في البطاقة 9:00 ص.
-
-المشرف العلمي: بعض مقاطع الأسماء في الإعلان تُستخرج معكوسة الأحرف/الكلمات (مثل يدماغلا دمحا نب أو علامات التشكيل والربط العربي).   
-اعلان نايف القحطاني.pdf
-
-تمت معالجة هذه الحالات بالكامل في الملف الكامل index-v3.html عبر:
-
-دعم قراءة النص المستخرج في الاتجاه العادي والمعكوس (buildAdSearchCorpus) وتوحيد رموز التشكيل والربط العربي (مثل ٫ إلى :).
-
-مطابقة أجزاء أرقام القاعات (1.107 و38) واسم القاعة بدون «درجة».
-
-مطابقة صيغ الوقت مع الفاصلة العربية والتوقيت العادي/الرقمي.
-
-رمز HTML
-index-v3
- HTML 
-حمّل ملف index-v3.html واستبدله بملف index.html الحالي ثم جرّب رفع الإعلان مرة أخرى.
-
-
-Convert to PDF
-
-بلغت سقف الاستخدام. سيتجدّد سقف الاستخدام في ‎٦:٢١ م
-بلغت سقف الاستخدام · سيتجدّد سقف الاستخدام في ‎٦:٢١ م
-عرض بيانات الاستخدام
-ترقية
-
-
-
-
-
-‫Gemini هو نموذج ذكاء اصطناعي وقد يعرض معلومات خاطئة.
-
-Convert chat to PDF
-Convert chat to PDF
-Open this chat in Acrobat
-جارٍ تحليل البيانات
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2344,32 +1948,17 @@ function toWesternDigits(str){
 }
 
 function normalizeArabicText(str){
-  let s=String(str||"");
-  try{s=s.normalize("NFKC");}catch(_){}
-  return toWesternDigits(s)
-    .replace(/\uFDF2/g,"الله")
-    .replace(/[\uFEF5\uFEF6]/g,"لا")
-    .replace(/[\uFEF7\uFEF8]/g,"لا")
-    .replace(/[\uFEF9\uFEFA]/g,"لا")
-    .replace(/[\uFEFB\uFEFC]/g,"لا")
-    .replace(/٫/g,":")
+  return toWesternDigits(str)
     .replace(/[أإآٱ]/g,"ا")
     .replace(/ة/g,"ه")
     .replace(/ى/g,"ي")
     .replace(/ؤ/g,"ء")
     .replace(/ئ/g,"ء")
     .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
-    .replace(/[^\p{L}\p{N}\s:.-]/gu," ")
+    .replace(/[^\p{L}\p{N}\s:.\-]/gu," ")
     .replace(/\s+/g," ")
     .trim()
     .toLowerCase();
-}
-
-function buildAdSearchCorpus(extractedText){
-  const normForward=normalizeArabicText(extractedText);
-  const normReversedWords=normForward.split(" ").reverse().join(" ");
-  const normReversedChars=normalizeArabicText(String(extractedText||"").split("").reverse().join(""));
-  return `${normForward} | ${normReversedWords} | ${normReversedChars}`;
 }
 
 function stripAcademicTitles(name){
@@ -2379,77 +1968,67 @@ function stripAcademicTitles(name){
     .trim();
 }
 
-function matchPersonNameInAd(corpus,personName){
+function matchPersonNameInAd(normAdText,personName){
   const clean=stripAcademicTitles(personName);
-  if(!clean) return true;
-  if(corpus.includes(clean)) return true;
-
-  const compactCorpus=corpus.replace(/\s+/g,"");
-  const compactClean=clean.replace(/\s+/g,"");
-  if(compactClean.length>=4 && compactCorpus.includes(compactClean)) return true;
-
+  if(!clean) return false;
+  if(normAdText.includes(clean)) return true;
   const tokens=clean.split(" ").filter(t=>t.length>=2);
-  if(!tokens.length) return true;
-  if(tokens.length===1) return corpus.includes(tokens[0]);
-
-  const matchedCount=tokens.filter(t=>corpus.includes(t) || compactCorpus.includes(t)).length;
-  return matchedCount>=Math.max(2,Math.ceil(tokens.length*0.6));
+  if(!tokens.length) return false;
+  if(tokens.length===1) return normAdText.includes(tokens[0]);
+  const matched=tokens.filter(t=>normAdText.includes(t));
+  const firstOk=normAdText.includes(tokens[0]);
+  const lastOk=normAdText.includes(tokens[tokens.length-1]);
+  return firstOk && lastOk && matched.length>=Math.max(2,Math.ceil(tokens.length*0.75));
 }
 
-function matchDegreeInAd(corpus,deg){
+function matchDegreeInAd(normAdText,deg){
   const nd=normalizeArabicText(deg);
   if(!nd) return true;
   if(nd.includes("دكتوراه")){
-    return corpus.includes("دكتوراه") || corpus.includes("phd");
+    return normAdText.includes("دكتوراه") || normAdText.includes("phd");
   }
   if(nd.includes("ماجستير")){
-    return corpus.includes("ماجستير") || corpus.includes("master");
+    return normAdText.includes("ماجستير") || normAdText.includes("master");
   }
-  return corpus.includes(nd);
+  return normAdText.includes(nd);
 }
 
-function matchDepartmentInAd(corpus,dept){
+function matchDepartmentInAd(normAdText,dept){
   const nd=normalizeArabicText(dept);
   if(!nd) return true;
-  if(corpus.includes(nd)) return true;
+  if(normAdText.includes(nd)) return true;
   const core=nd.replace(/^قسم\s+/,"").trim();
-  if(core.length>=4 && corpus.includes(core)) return true;
+  if(core.length>=4 && normAdText.includes(core)) return true;
   const words=core.split(" ").filter(w=>w.length>=3 && w!=="والتخطيط" && w!=="وطرق");
-  return words.some(w=>corpus.includes(w));
+  return words.length>=2 && words.every(w=>normAdText.includes(w));
 }
 
-function matchRoomInAd(corpus,room){
+function matchRoomInAd(normAdText,room){
   const nr=normalizeArabicText(room);
   if(!nr) return true;
-  if(corpus.includes(nr)) return true;
-
-  const numParts=(nr.match(/\d+(?:\.\d+)?/g)||[]).filter(n=>n.length>=2);
-  if(numParts.length>=2 && numParts.every(n=>corpus.includes(n))) return true;
-  if(numParts.length===1 && corpus.includes(numParts[0])) return true;
+  if(normAdText.includes(nr)) return true;
 
   const codeMatch=nr.match(/\b\d+(?:\.\d+)?-\d+\b/) || nr.match(/\b\d{3,4}\b/);
   if(codeMatch){
     const code=codeMatch[0];
     const codeReversed=code.includes("-")?code.split("-").reverse().join("-"):code;
-    if(corpus.includes(code) || corpus.includes(codeReversed)) return true;
+    if(normAdText.includes(code) || normAdText.includes(codeReversed)) return true;
   }
 
-  const cleanRoom=nr.replace(/\([^)]*\)/g,"").replace(/\b\d+(?:\.\d+)?-\d+\b/g,"").replace(/^قاعه\s+/,"").trim();
-  if(cleanRoom.length>=5 && corpus.includes(cleanRoom)) return true;
-  const withoutDegreeWord=cleanRoom.replace(/\bدرجه\s+/g,"").replace(/\s+/g," ").trim();
-  if(withoutDegreeWord.length>=5 && corpus.includes(withoutDegreeWord)) return true;
+  const baseName=nr.replace(/\([^)]*\)/g,"").replace(/\b\d+(?:\.\d+)?-\d+\b/g,"").replace(/^قاعه\s+/,"").trim();
+  if(baseName.length>=6 && normAdText.includes(baseName)) return true;
 
-  if(nr.includes("شطر الطالبات") && corpus.includes("شطر الطالبات")) return true;
+  if(nr.includes("شطر الطالبات") && normAdText.includes("شطر الطالبات")) return true;
   return false;
 }
 
-function matchTimeInAd(corpus,timeStr){
+function matchTimeInAd(normAdText,timeStr){
   const nt=normalizeArabicText(timeStr);
   if(!nt) return true;
-  if(corpus.includes(nt)) return true;
+  if(normAdText.includes(nt)) return true;
 
   const m=/(\d{1,2})\s*:\s*(\d{2})\s*(ص|م)?/.exec(nt);
-  if(!m) return corpus.includes(nt);
+  if(!m) return normAdText.includes(nt);
 
   const hh=Number(m[1]);
   const mm=m[2];
@@ -2460,48 +2039,53 @@ function matchTimeInAd(corpus,timeStr){
   const timePatterns=[
     `${hh}:${mm}`,
     `${hhPad}:${mm}`,
-    `${hh24}:${mm}`,
-    `${hh}:00`,
-    `${hhPad}:00`,
-    `${hh}`
+    `${hh24}:${mm}`
   ];
   if(mm==="00"){
     timePatterns.push(`الساعه ${hh}`,`الساعه ${hhPad}`,`الساعه ${hh24}`);
   }
 
-  return timePatterns.some(p=>corpus.includes(p));
+  const hasClock=timePatterns.some(p=>normAdText.includes(p));
+  if(!hasClock) return false;
+
+  if(!period) return true;
+  if(period==="ص"){
+    return /(?:\bص\b|صباح|صباحا|am)/.test(normAdText) || normAdText.includes(`${hh}:${mm} ص`) || normAdText.includes(`${hhPad}:${mm} ص`);
+  }
+  if(period==="م"){
+    return /(?:\bم\b|مساء|مساءا|ظهرا|عصرا|pm)/.test(normAdText) || normAdText.includes(`${hh}:${mm} م`) || normAdText.includes(`${hhPad}:${mm} م`) || normAdText.includes(`${hh24}:${mm}`);
+  }
+  return hasClock;
 }
 
 function validateAdAgainstBooking(extractedText,booking){
   const normAd=normalizeArabicText(extractedText);
-  if(!normAd || normAd.length<8){
+  if(!normAd || normAd.length<12){
     return {
       ok:false,
-      mismatches:["تعذر قراءة نص واضح من ملف PDF. تأكد أن الملف يحتوي على نص قابل للنسخ وليس صورة فقط."]
+      mismatches:["تعذر قراءة نص الإعلان من ملف PDF (الملف قد يكون صورة ممسوحة ضوئياً بدون طبقة نصية). يرجى رفع ملف PDF نصي أصلي للتحقق من مطابقته لبيانات البطاقة."]
     };
   }
 
-  const corpus=buildAdSearchCorpus(extractedText);
-
-  const checks=[
-    {key:"name",label:"اسم الباحث",val:booking.name,pass:!booking.name || matchPersonNameInAd(corpus,booking.name)},
-    {key:"deg",label:"الدرجة العلمية",val:booking.deg,pass:!booking.deg || matchDegreeInAd(corpus,booking.deg)},
-    {key:"dept",label:"القسم العلمي",val:booking.dept,pass:!booking.dept || matchDepartmentInAd(corpus,booking.dept)},
-    {key:"room",label:"القاعة",val:booking.room,pass:!booking.room || matchRoomInAd(corpus,booking.room)},
-    {key:"time",label:"الوقت",val:booking.time,pass:!booking.time || matchTimeInAd(corpus,booking.time)},
-    {key:"sup",label:"المشرف العلمي",val:booking.sup,pass:!booking.sup || matchPersonNameInAd(corpus,booking.sup)}
-  ];
-
-  const failed=checks.filter(c=>!c.pass);
-  const passedCount=checks.length-failed.length;
-
-  if(passedCount>=4 && checks[0].pass){
-    return {ok:true,mismatches:[]};
+  const mismatches=[];
+  if(booking.name && !matchPersonNameInAd(normAd,booking.name)){
+    mismatches.push("• اسم الباحث: المسجل في البطاقة «"+booking.name+"» غير مطابق لما ورد في الإعلان.");
   }
-
-  const mismatches=failed.map(item=>
-    `• ${item.label}: المسجل في البطاقة «${item.val}» غير مطابق لما ورد في الإعلان.`
-  );
+  if(booking.deg && !matchDegreeInAd(normAd,booking.deg)){
+    mismatches.push("• الدرجة العلمية: المسجلة في البطاقة «"+booking.deg+"» غير مطابقة لما ورد في الإعلان.");
+  }
+  if(booking.dept && !matchDepartmentInAd(normAd,booking.dept)){
+    mismatches.push("• القسم العلمي: المسجل في البطاقة «"+booking.dept+"» غير مطابق لما ورد في الإعلان.");
+  }
+  if(booking.room && !matchRoomInAd(normAd,booking.room)){
+    mismatches.push("• القاعة: المسجلة في البطاقة «"+booking.room+"» غير مطابقة لما ورد في الإعلان.");
+  }
+  if(booking.time && !matchTimeInAd(normAd,booking.time)){
+    mismatches.push("• الوقت: المسجل في البطاقة «"+booking.time+"» غير مطابق لما ورد في الإعلان.");
+  }
+  if(booking.sup && !matchPersonNameInAd(normAd,booking.sup)){
+    mismatches.push("• المشرف العلمي: المسجل في البطاقة «"+booking.sup+"» غير مطابق لما ورد في الإعلان.");
+  }
 
   return {ok:mismatches.length===0,mismatches};
 }
@@ -3842,5 +3426,6 @@ if(qp.get("card")==="1"){
 </script>
 </body>
 </html>
-index-v3.html
-جارٍ عرض "index-v3.html".
+apps-fileview.texmex_20261210.08_p0
+index.html
+جارٍ عرض index.html.
