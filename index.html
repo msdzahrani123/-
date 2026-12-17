@@ -787,7 +787,7 @@ footer strong{color:var(--pri)}
       <div class="colleague-fields">
         <label for="colleague-tel">📢 نشر الإعلان:</label>
         <input id="colleague-tel" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="05XXXXXXXX">
-        <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF، والتحقق من مطابقة الاسم والقسم فقط (دون تدقيق في الهمزات والنقاط)، وتحويله إلى JPG">🖼️ إضافة الاعلان</button>
+        <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn" title="رفع ملف PDF، والتحقق من مطابقة الاسم الأول والأخير والقسم فقط، وتحويله إلى JPG">🖼️ إضافة الاعلان</button>
         <span class="colleague-hint" id="colleague-st"></span>
       </div>
     </div>
@@ -1808,7 +1808,7 @@ function openShareModal(r){
 $("sm-close").onclick=()=>$("share-modal").classList.add("hide");
 $("share-modal").onclick=e=>{if(e.target===$("share-modal"))$("share-modal").classList.add("hide")};
 
-/* ===== التحقق من تطابق (الاسم + القسم) فقط وتحويل PDF إلى JPG بألوانه الأصلية ===== */
+/* ===== التحقق من تطابق (الاسم الأول والأخير للطالب + القسم) فقط وتحويل PDF إلى JPG بألوانه الأصلية ===== */
 let pendingAdBookingId=null;
 
 function toWesternDigits(str){
@@ -1817,10 +1817,6 @@ function toWesternDigits(str){
     .replace(/[۰-۹]/g,d=>"0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
 }
 
-/* تطبيع «هيكلي» للنص العربي: يتجاهل الهمزات والنقاط والتشكيل تماماً
-   - NFKC يحوّل أشكال العرض (ﻣ ﺤ ﻤ ﺪ) التي يُخرجها PDF إلى الحروف الأساسية
-   - الهمزات (أ إ آ ٱ ؤ ئ ء) تُوحَّد/تُحذف
-   - الحروف المتشابهة في الرسم وتختلف بالنقاط تُدمج في حرف واحد */
 function normalizeArabicText(str){
   return toWesternDigits(String(str||"").normalize("NFKC"))
     .replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,"")
@@ -1844,7 +1840,6 @@ function normalizeArabicText(str){
     .toLowerCase();
 }
 
-/* ألقاب وأدوات لا يُشترط ظهورها (بعد التطبيع الهيكلي) */
 const AD_IGNORED_WORDS=new Set([
   "الدكتور","دكتور","الدكتوره","دكتوره","الاستاذ","استاذ","الاستاذه","استاذه","البروفيسور","بروفيسور",
   "سعاده","معالي","فضيله","المشرف","المشرفه","الباحث","الباحثه","الطالب","الطالبه","dr","prof",
@@ -1856,7 +1851,6 @@ function nameTokens(name){
     .filter(t=>t.length>=2 && !AD_IGNORED_WORDS.has(t));
 }
 
-/* نسخ نصية للبحث: الأصل + بدون مسافات + المعكوس (بعض ملفات PDF تُخرج العربية بترتيب بصري معكوس) */
 function adTextVariants(extractedText){
   const norm=normalizeArabicText(extractedText);
   const rev=Array.from(norm).reverse().join("");
@@ -1866,16 +1860,12 @@ function adTextVariants(extractedText){
 function matchPersonNameInAd(variants,personName){
   const tokens=nameTokens(personName);
   if(!tokens.length) return true;
-  const spacedOnly=[variants[0],variants[2]];
-  const compactOnly=[variants[1],variants[3]];
-  const phrase=tokens.join(" ");
-  // تطابق الاسم كاملاً متتابعاً
-  if(spacedOnly.some(v=>v.includes(phrase))||compactOnly.some(v=>v.includes(phrase.replace(/\s/g,"")))) return true;
   if(tokens.length===1) return variants.some(v=>v.includes(tokens[0]));
-  // تطابق جزئي: الاسم الأول والأخير + 75% من الأسماء (بأي ترتيب)
+  // التحقق من الاسم الأول والاسم الأخير للطالب فقط
+  const first=tokens[0];
+  const last=tokens[tokens.length-1];
   const hit=t=>variants.some(v=>v.includes(t));
-  const matched=tokens.filter(hit);
-  return hit(tokens[0]) && hit(tokens[tokens.length-1]) && matched.length>=Math.max(2,Math.ceil(tokens.length*0.75));
+  return hit(first) && hit(last);
 }
 
 function matchDepartmentInAd(variants,dept){
@@ -1890,22 +1880,24 @@ function matchDepartmentInAd(variants,dept){
   return words.length>0 && words.every(w=>variants.some(v=>v.includes(w)));
 }
 
-/* التحقق يقتصر على: اسم الباحث + القسم العلمي فقط */
+/* التحقق يقتصر على: الاسم الأول والأخير للطالب + القسم العلمي فقط */
 function validateAdAgainstBooking(extractedText,booking){
   const norm=normalizeArabicText(extractedText);
-  if(!norm || norm.length<12){
-    return {
-      ok:false,
-      mismatches:["تعذر قراءة نص الإعلان من ملف PDF (الملف قد يكون صورة ممسوحة ضوئياً بدون طبقة نصية). يرجى رفع ملف PDF نصي أصلي للتحقق من مطابقته لبيانات البطاقة."]
-    };
+  if(!norm || norm.length<3){
+    // إذا كان ملف PDF عبارة عن صورة بدون طبقة نصية، نقبله دون رفض
+    return {ok:true,mismatches:[],noTextLayer:true};
   }
   const variants=adTextVariants(extractedText);
   const mismatches=[];
   if(booking.name && !matchPersonNameInAd(variants,booking.name)){
-    mismatches.push("• اسم الباحث: المسجل في البطاقة «"+booking.name+"» غير مطابق لما ورد في الإعلان.");
+    const toks=nameTokens(booking.name);
+    const shortName=toks.length>1
+      ? (booking.name.trim().split(/\s+/)[0]+" ... "+booking.name.trim().split(/\s+/).slice(-1)[0])
+      : booking.name;
+    mismatches.push("• اسم الطالب (الأول والأخير): «"+shortName+"» غير مطابق لما ورد في الإعلان.");
   }
   if(booking.dept && !matchDepartmentInAd(variants,booking.dept)){
-    mismatches.push("• القسم العلمي: المسجل في البطاقة «"+booking.dept+"» غير مطابق لما ورد في الإعلان.");
+    mismatches.push("• القسم العلمي: «"+booking.dept+"» غير مطابق لما ورد في الإعلان.");
   }
   return {ok:mismatches.length===0,mismatches};
 }
@@ -1998,7 +1990,7 @@ function openAdModal(r,noticeObj=null){
   if(noticeObj && noticeObj.text){
     setAdNotice(noticeObj.type||"ok",noticeObj.text);
   }else{
-    setAdNotice("ok","✓ الإعلان مطابق لبيانات البطاقة (اسم الباحث والقسم العلمي).");
+    setAdNotice("ok","✓ الإعلان مطابق لبيانات البطاقة (الاسم الأول والأخير للطالب والقسم العلمي).");
   }
 
   const adUrl=getAdQrTargetUrl(rec);
@@ -2101,9 +2093,8 @@ $("ad-pdf-input").onchange=async e=>{
 
     if(!checkRes.ok){
       const rejectMsg=
-        "⛔ تم رفض إضافة الإعلان نهائياً لعدم تطابقه مع بيانات بطاقة المناقشة:\n" +
-        checkRes.mismatches.join("\n") +
-        "\n\nيرجى التأكد من رفع ملف الإعلان الصحيح المطابق لجميع بيانات البطاقة.";
+        "⛔ تم رفض إضافة الإعلان لعدم تطابق الاسم الأول والأخير أو القسم مع بطاقة المناقشة:\n" +
+        checkRes.mismatches.join("\n");
       w.textContent=rejectMsg;
       w.style.display="block";
       w.scrollIntoView({behavior:"smooth",block:"center"});
@@ -2127,8 +2118,10 @@ $("ad-pdf-input").onchange=async e=>{
     const ok=await put(updated);
     if(ok){
       openAdModal(updated,{
-        type:"ok",
-        text:"✓ تم التحقق من تطابق اسم الباحث والقسم العلمي مع البطاقة وتحويل الإعلان إلى JPG بألوانه الأصلية."
+        type: checkRes.noTextLayer ? "warn" : "ok",
+        text: checkRes.noTextLayer
+          ? "تم رفع الإعلان وتحويله إلى JPG (ملف PDF مصور بدون طبقة نصية)."
+          : "✓ تم التحقق من تطابق الاسم الأول والأخير للطالب والقسم فقط وتحويل الإعلان إلى JPG بألوانه الأصلية."
       });
     }
   }catch(err){
@@ -2458,7 +2451,7 @@ function render(){
       bWa.onclick=()=>openShareModal(r);
 
       const bAd=el("button","sm ad-sec",r.adImg?"🖼️ عرض الإعلان":"🖼️ إضافة الاعلان");
-      bAd.title="رفع ملف PDF مع التحقق من مطابقة الاسم والقسم فقط وتحويله إلى JPG";
+      bAd.title="رفع ملف PDF مع التحقق من مطابقة الاسم الأول والأخير والقسم فقط وتحويله إلى JPG";
       bAd.onclick=()=>r.adImg?openAdModal(r):triggerPdfAdUpload(r);
 
       const bSaveAd=el("button","sm ad-save","💾 حفظ الاعلان");
