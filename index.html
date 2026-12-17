@@ -1,3 +1,125 @@
+
+الاختصارات
+الصفحة الرئيسية
+الإشارات
+مميّزة بنجمة
+الرسائل المباشرة
+إجراء محادثة مع زميل أو صديق
+البحث عن محادثة
+مساحات عمل
+
+المكتب
+المساحة
+التطبيقات
+ما من تطبيقات بعد
+استكشاف التطبيقات
+الصفحة الرئيسية
+غير مقروءة
+
+
+
+المكتب
+2:29 م
+أنت: تم إرسال مُرفق
+اضغط على المفتاح tab لمزيد من الخيارات.
+أنت
+,
+أمس 12:56 م
+,
+إفادة.pdf
+إفادة.pdf
+,أمس 12:56 م,
+أنت
+,
+أمس 1:04 م
+,
+Image_٢٠٢٦١٢١٦_١٣٠٤١٩.jpeg
+,أمس 1:04 م,
+أنت
+,
+أمس 1:20 م
+,
+ختم-الكلية-معدل.gif
+,أمس 1:20 م,
+أنت
+,
+أمس 1:23 م
+,
+افادة عبدالوهاب المالكي.pdf
+افادة عبدالوهاب المالكي.pdf
+,أمس 1:23 م,
+أنت
+,
+أمس 1:34 م
+,
+افادة عبدالوهاب المالكي.pdf
+افادة عبدالوهاب المالكي.pdf
+,أمس 1:34 م,
+أنت
+,
+أمس 1:44 م
+,
+Image_34C583CF-F3BA-475D-835B-44EDF36A5358.webp
+Image_BAD7C8C3-0CDC-4BFA-98DE-FCC9319CC8AA.webp
+Image_3374E9CD-9C14-4C83-8E77-9E887809AC3F.webp
+Image_4E7308C4-D29E-42E0-AC9A-097E55ABA085.webp
+Image_08F9B81E-BF39-4C98-A98D-68DD4CA6A988.webp
+Image_F422FA3E-B2D0-4392-B47E-D2CF5701FF67.webp
+,أمس 1:44 م,
+أنت
+,
+أمس 7:51 م
+,
+افادة عبدالوهاب المالكي.pdf
+افادة عبدالوهاب المالكي.pdf
+,أمس 7:51 م,
+اليوم
+أنت
+,
+8:59 ص
+,
+صورة1.png
+,8:59 ص,
+صورة1.png
+,9:00 ص,
+أنت
+,
+10:20 ص
+,
+https://msdzahrani123.github.io/-/
+,10:20 ص,
+أنت
+,
+10:30 ص
+,
+index.html
+,10:30 ص,
+أنت
+,
+10:54 ص
+,
+الكود الاخير بتاريخ 8/7/1448 الساعة 11 صباحا
+index.html
+,10:54 ص,
+ابغا اسوي امر لضمان عدم اختفاء الحجوزات
+,10:55 ص,
+نسخة احتياطية
+munaqashat-backup-2026-12-17.json
+,10:57 ص,
+أنت
+,
+2:00 م
+,
+اعلان نايف القحطاني_page-0001.jpg
+,2:00 م,
+أنت
+,
+2:29 م
+,
+index.html.html
+,2:29 م,
+السجلّ مفعّل
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2432,7 +2554,7 @@ function render(){
     if(quickFilter==="exp"&&!isExpired(r))return false;
     if(q&&![r.name,r.sup,r.room,r.dept,r.deg].join(" ").includes(q))return false;
     return true;
-  }).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||tmin(a.time)-tmin(b.time));
+  }).sort((a,b)=>a.date.localeCompare(b.date)||tmin(a.time)-tmin(b.time));
 
   const box=$("cards");
   const tb=$("tb");
@@ -2762,7 +2884,7 @@ $("prt").onclick=()=>{
 function saveFile(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const H=["م","اليوم","التاريخ الميلادي","التاريخ الهجري","اسم الباحث","الدرجة العلمية","القسم","القاعة","الوقت","اسم المشرف","الملاحظات","رقم جوال الطالب","حالة المعاملة"];
 $("exp").onclick=async()=>{
- const rows=[...data].filter(r=>!isMetaId(r.id) && !deletedIds.has(String(r.id))).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||tmin(a.time)-tmin(b.time));
+ const rows=[...data].filter(r=>!isMetaId(r.id) && !deletedIds.has(String(r.id))).sort((a,b)=>a.date.localeCompare(b.date)||tmin(a.time)-tmin(b.time));
  const aoa=[H].concat(rows.map((r,i)=>[i+1,dayName(r.date),greg(r.date),hijri(r.date),r.name,r.deg,r.dept,r.room,r.time,r.sup,r.note,r.tel,txs(r)==="pending"?"لم تصل":"وصلت"]));
  try{if(typeof XLSX==="undefined"){
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
@@ -2790,4 +2912,512 @@ $("file").onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  if(typeof XLSX==="undefined"){setSt("قراءة ملفات Excel تحتاج اتصالاً بالإنترنت عند فتح الصفحة");e.target.value="";return}
  try{
-  const wb=XLSX.read(await f.arrayBuffer(),{type:"array",
+  const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});let added=0,seq=0;
+  for(const n of wb.SheetNames){
+   const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""});
+   const hi=a.findIndex(r=>r.some(c=>String(c).trim()==="اسم الباحث"));if(hi<0)continue;
+   const ix={};a[hi].forEach((c,k)=>ix[String(c).trim()]=k);
+   const g=(r,k)=>ix[k]===undefined?"":sanitizeText(r[ix[k]],300);
+   for(const r of a.slice(hi+1)){
+    const date=ymd(ix["التاريخ الميلادي"]===undefined?"":r[ix["التاريخ الميلادي"]]),name=g(r,"اسم الباحث");
+    if(!date||!name||name.startsWith("مثال"))continue;
+    const x={id:Date.now()+(seq++),date,name,deg:g(r,"الدرجة العلمية"),dept:g(r,"القسم"),room:(RMAP[g(r,"القاعة")]||g(r,"القاعة")),time:g(r,"الوقت"),sup:g(r,"اسم المشرف"),tel:g(r,"رقم جوال الطالب"),note:g(r,"الملاحظات"),tx:(v=>v?(/لم/.test(v)?"pending":"arrived"):"")(g(r,"حالة المعاملة"))};
+    if(data.some(d=>!isMetaId(d.id)&&d.date===x.date&&d.room===x.room&&d.time===x.time&&d.name===x.name))continue;
+    await put(x);added++}}
+  setSt("تم استيراد "+added+" حجز من الملف")
+ }catch(err){setSt("تعذرت قراءة الملف")}
+ e.target.value=""};
+
+var fileHandle=null,fileOK=false,fTimer=null;
+const FT=[{description:"ملف حجوزات",accept:{"application/json":[".json"]}}],BKEY="munaqashat-lastbackup";
+const hasFS="showSaveFilePicker" in window;
+const payload=()=>JSON.stringify({v:1,saved:new Date().toISOString(),bookings:data.filter(r=>!isMetaId(r.id) && !deletedIds.has(String(r.id)))},null,1);
+function mergeIn(arr){
+ const m=new Map(data.filter(d=>!isMetaId(d.id) && !deletedIds.has(String(d.id))).map(d=>[String(d.id),d]));
+ arr.forEach(r=>{
+   if(r && r.id && r.date && !isMetaId(r.id) && !deletedIds.has(String(r.id))){
+     const norm=nrm(r);
+     m.set(String(norm.id),norm);
+     if(col) col.doc(String(norm.id)).set(norm).catch(()=>{});
+   }
+ });
+ data=[...m.values()];
+ persist();
+ render();
+}
+function parseBk(t){const j=JSON.parse(t);return Array.isArray(j)?j:(j.bookings||[])}
+function scheduleFile(){clearTimeout(fTimer);fTimer=setTimeout(writeFile,400)}
+async function writeFile(){if(!fileHandle||!fileOK)return;
+ try{const w=await fileHandle.createWritable();await w.write(payload());await w.close();
+  localStorage.setItem(BKEY,String(Date.now()));$("fst").textContent="الحفظ التلقائي في الملف «"+fileHandle.name+"» يعمل ✓ آخر حفظ: "+new Date().toLocaleTimeString("ar-SA");remind()}
+ catch(e){fileOK=false;$("fst").textContent="توقف الحفظ في الملف، اضغط «استئناف الحفظ التلقائي»";$("fresume").classList.remove("hide")}}
+function remind(){const t=+localStorage.getItem(BKEY)||0,p=$("pst");
+ const cleanCount=data.filter(r=>!isMetaId(r.id) && !deletedIds.has(String(r.id))).length;
+ if(!cleanCount){p.textContent="";return}
+ const days=Math.floor((Date.now()-t)/864e5);
+ if(!t){p.textContent="⚠ لم تحفظ أي نسخة احتياطية بعد. فعّل الحفظ التلقائي في ملف أو اضغط «نسخة احتياطية».";p.style.color="var(--bad)"}
+ else if(days>=7){p.textContent="⚠ آخر نسخة احتياطية قبل "+days+" يوماً. احفظ نسخة جديدة.";p.style.color="var(--bad)"}
+ else{p.textContent="✓ آخر نسخة احتياطية: "+(days===0?"اليوم":"قبل "+days+" يوماً");p.style.color="var(--mut)"}}
+async function attach(h,load){
+ const perm=await h.requestPermission({mode:"readwrite"});if(perm!=="granted"){$("fst").textContent="لم تُمنح صلاحية الكتابة على الملف";return}
+ fileHandle=h;fileOK=true;await kvSet("fh",h);$("fresume").classList.add("hide");
+ if(load){try{const t=await (await h.getFile()).text();if(t.trim())mergeIn(parseBk(t))}catch(e){$("fst").textContent="تعذرت قراءة الملف"}}
+ await writeFile()}
+if(!hasFS){$("fnew").classList.add("hide");$("fopen").classList.add("hide");$("fst").textContent="الحفظ التلقائي في ملف يعمل على Chrome أو Edge في الكمبيوتر. استخدم «نسخة احتياطية» بدلاً منه."}
+$("fnew").onclick=async()=>{try{const h=await showSaveFilePicker({suggestedName:"munaqashat-data.json",types:FT});await attach(h,false)}catch(e){}};
+$("fopen").onclick=async()=>{try{const [h]=await showOpenFilePicker({types:FT});await attach(h,true)}catch(e){}};
+$("fresume").onclick=async()=>{try{await attach(fileHandle,true)}catch(e){$("fst").textContent="تعذر الاستئناف، افتح الملف من جديد"}};
+$("bk").onclick=()=>{saveFile("munaqashat-backup-"+new Date().toISOString().slice(0,10)+".json",new Blob([payload()],{type:"application/json"}));localStorage.setItem(BKEY,String(Date.now()));remind()};
+$("rs").onclick=()=>$("rsf").click();
+$("rsf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{mergeIn(parseBk(await f.text()));$("fst").textContent="تمت استعادة الحجوزات من النسخة"}catch(err){$("fst").textContent="الملف غير صالح"}e.target.value=""};
+(async()=>{const h=await kvGet("fh");if(h&&!window.CLOUD){fileHandle=h;$("fresume").classList.remove("hide");$("fst").textContent="الملف المرتبط سابقاً: «"+h.name+"». اضغط «استئناف الحفظ التلقائي» لتفعيله في هذه الجلسة."}
+ try{if(navigator.storage&&navigator.storage.persist){const ok=await navigator.storage.persist();$("fst").textContent+=(ok?" · التخزين في المتصفح محمي من الحذف التلقائي ✓":"")}}catch(e){}
+ remind()})();
+
+/* ===== وضع عرض الصورة مباشرة عند تصوير الباركود بالجوال بدون تحويل للموقع ===== */
+const qp=new URLSearchParams(window.location.search);
+if(qp.get("card")==="1"){
+  const r={
+    date:qp.get("d")||"",
+    name:qp.get("n")||"",
+    deg:qp.get("g")||"",
+    dept:qp.get("dp")||"",
+    room:qp.get("rm")||"",
+    time:qp.get("tm")||"",
+    sup:qp.get("sp")||"",
+    tel:qp.get("tl")||"",
+    tx:qp.get("tx")||"arrived",
+    note:qp.get("nt")||""
+  };
+  const colTel=qp.get("ct")||getColleagueTel();
+  const imgUrl=generateCardDataURL(r);
+  const fName="بطاقة-مناقشة-"+(r.name||"باحث").replace(/\s+/g,"-")+".png";
+  if($("main-header")) $("main-header").classList.add("hide");
+  if($("main-footer")) $("main-footer").classList.add("hide");
+  if($("auth-box")) $("auth-box").classList.add("hide");
+  const mainEl=$("main-app");
+  mainEl.classList.remove("hide");
+  mainEl.textContent="";
+  const box=el("div","direct-img-view");
+  const img=document.createElement("img");
+  img.src=imgUrl;
+  img.alt="بطاقة المناقشة";
+  const hint=el("p","","اضغط على «إرسال عبر واتساب لأي شخص» لمشاركة الصورة مباشرة، أو اضغط مطولاً على الصورة لحفظها.");
+  const btnRow=el("div","row");
+  btnRow.style.justifyContent="center";
+
+  const bShare=el("button","wa","إرسال عبر واتساب لأي شخص");
+  bShare.onclick=async()=>{
+    try{
+      const res=await fetch(imgUrl);
+      const blob=await res.blob();
+      const file=new File([blob],fName,{type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:"موعد مناقشة: "+r.name});
+      }else{
+        const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط البطاقة:\n"+window.location.href;
+        window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
+      }
+    }catch(e){
+      const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط البطاقة:\n"+window.location.href;
+      window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
+    }
+  };
+  btnRow.append(bShare);
+
+  if(colTel){
+    const bCol=el("button","sec","📲 إرسال للرقم المحفوظ ("+colTel+")");
+    bCol.onclick=()=>{
+      const waPhone=formatSaWaPhone(colTel);
+      const msg="بطاقة موعد مناقشة علمية:\nالباحث: "+r.name+"\nالتاريخ: "+dayName(r.date)+" "+greg(r.date)+"\nالوقت: "+r.time+"\nالقاعة: "+r.room+"\nرابط البطاقة:\n"+window.location.href;
+      window.open("https://api.whatsapp.com/send?phone="+encodeURIComponent(waPhone)+"&text="+encodeURIComponent(msg),"_blank","noopener");
+    };
+    btnRow.append(bCol);
+  }
+
+  box.append(img,hint,btnRow);
+  mainEl.append(box);
+}else if(qp.get("ad")==="1"){
+  (async()=>{
+    if($("main-header")) $("main-header").classList.add("hide");
+    if($("main-footer")) $("main-footer").classList.add("hide");
+    if($("auth-box")) $("auth-box").classList.add("hide");
+
+    const adId=qp.get("id")||"";
+    const rName=qp.get("n")||"إعلان مناقشة";
+    const colTel=qp.get("ct")||getColleagueTel();
+    const fName="اعلان-مناقشة-"+rName.replace(/\s+/g,"-")+".jpg";
+    const mainEl=$("main-app");
+    mainEl.classList.remove("hide");
+    mainEl.textContent="";
+    const box=el("div","direct-img-view");
+    mainEl.append(box);
+
+    let adSrc="";
+    if(adId){
+      const localRec=data.find(d=>String(d.id)===String(adId));
+      if(localRec && (localRec.adUrl || localRec.adImg)) adSrc=localRec.adUrl || localRec.adImg;
+    }
+    if(!adSrc && adId && /^https?:\/\//.test(CFG.url) && CFG.key && !/^PASTE/.test(CFG.key)){
+      try{
+        const raw=localStorage.getItem(AUTH_KEY);
+        const s=raw?JSON.parse(raw):null;
+        const h={apikey:CFG.key,"Content-Type":"application/json"};
+        if(s && s.access_token) h.Authorization="Bearer "+s.access_token;
+        const rootUrl=CFG.url.replace(/\/$/,"");
+        const res=await fetch(rootUrl+"/rest/v1/bookings?id=eq."+encodeURIComponent(adId)+"&select=data",{headers:h});
+        if(res.ok){
+          const arr=await res.json();
+          if(arr && arr[0] && arr[0].data && (arr[0].data.adUrl || arr[0].data.adImg)){
+            adSrc=arr[0].data.adUrl || arr[0].data.adImg;
+          }
+        }
+      }catch(e){}
+    }
+
+    if(!adSrc){
+      box.append(el("p","","تعذر العثور على صورة الإعلان في هذا الرابط؛ أعد رفع ملف PDF لتوليد باركود جديد."));
+      return;
+    }
+
+    const img=document.createElement("img");
+    img.src=adSrc;
+    img.alt="إعلان المناقشة";
+    const hint=el("p","","اضغط على «إرسال عبر واتساب لأي شخص» لمشاركة صورة الإعلان JPG مباشرة، أو احفظها بالضغط المطول عليها.");
+    const btnRow=el("div","row");
+    btnRow.style.justifyContent="center";
+
+    const bShare=el("button","wa","إرسال عبر واتساب لأي شخص");
+    bShare.onclick=async()=>{
+      try{
+        const res=await fetch(adSrc);
+        const blob=await res.blob();
+        const file=new File([blob],fName,{type:"image/jpeg"});
+        if(navigator.canShare && navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:"إعلان مناقشة: "+rName});
+        }else{
+          const msg="إعلان مناقشة علمية:\n"+rName+"\nرابط الصورة:\n"+window.location.href;
+          window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
+        }
+      }catch(e){
+        const msg="إعلان مناقشة علمية:\n"+rName+"\nرابط الصورة:\n"+window.location.href;
+        window.open("https://api.whatsapp.com/send?text="+encodeURIComponent(msg),"_blank","noopener");
+      }
+    };
+    btnRow.append(bShare);
+
+    if(colTel){
+      const bCol=el("button","sec","📲 إرسال للرقم المحفوظ ("+colTel+")");
+      bCol.onclick=()=>{
+        const waPhone=formatSaWaPhone(colTel);
+        const msg="إعلان مناقشة علمية:\n"+rName+"\nرابط الصورة:\n"+window.location.href;
+        window.open("https://api.whatsapp.com/send?phone="+encodeURIComponent(waPhone)+"&text="+encodeURIComponent(msg),"_blank","noopener");
+      };
+      btnRow.append(bCol);
+    }
+
+    box.append(img,hint,btnRow);
+  })();
+}else{
+  purgeLegacyAdDraftKeys();
+  closeAdModal();
+
+  let idleTimer=null;
+  const resetIdleTimer=()=>{
+    clearTimeout(idleTimer);
+    if(typeof onAutoLogout==="function"){
+      idleTimer=setTimeout(()=>onAutoLogout(),IDLE_TIMEOUT_MS);
+    }
+  };
+  ["click","keydown","mousemove","scroll","touchstart"].forEach(ev=>{
+    window.addEventListener(ev,resetIdleTimer,{passive:true});
+  });
+
+  if(/^https?:\/\//.test(CFG.url)&&CFG.key&&!/^PASTE/.test(CFG.key)){
+   window.CLOUD=true;
+   let first=true,pollTimer=null,refreshTimer=null,session=null;
+   const rootUrl=CFG.url.replace(/\/$/,"");
+   const base=rootUrl+"/rest/v1/bookings";
+
+   const getSession=()=>{
+     try{
+       const raw=localStorage.getItem(AUTH_KEY);
+       if(!raw)return null;
+       const s=JSON.parse(raw);
+       if(!s||!s.access_token)return null;
+       return s;
+     }catch(e){return null}
+   };
+   const saveSession=s=>{
+     session=s;
+     try{
+       if(s)localStorage.setItem(AUTH_KEY,JSON.stringify(s));
+       else localStorage.removeItem(AUTH_KEY);
+     }catch(e){}
+   };
+   const authHeaders=()=>{
+     const h={apikey:CFG.key,"Content-Type":"application/json"};
+     if(session&&session.access_token)h.Authorization="Bearer "+session.access_token;
+     return h;
+   };
+   const refreshSession=async()=>{
+     if(!session||!session.refresh_token)return false;
+     try{
+       const res=await fetch(rootUrl+"/auth/v1/token?grant_type=refresh_token",{
+         method:"POST",
+         headers:{apikey:CFG.key,"Content-Type":"application/json"},
+         body:JSON.stringify({refresh_token:session.refresh_token})
+       });
+       if(!res.ok)return false;
+       const j=await res.json();
+       if(j&&j.access_token){saveSession(j);return true}
+     }catch(e){}
+     return false;
+   };
+   const apiFetch=async(url,opts={})=>{
+     let res=await fetch(url,{...opts,headers:{...authHeaders(),...(opts.headers||{})}});
+     if(res.status===401 && await refreshSession()){
+       res=await fetch(url,{...opts,headers:{...authHeaders(),...(opts.headers||{})}});
+     }
+     return res;
+   };
+
+   window.cloudUpsertMeta=async(metaId,metaVal)=>{
+     if(!session || !session.access_token) return;
+     await apiFetch(base,{
+       method:"POST",
+       headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+       body:JSON.stringify({id:String(metaId),data:{_meta:true,value:metaVal}})
+     });
+   };
+
+   const showLockScreen=msg=>{
+     clearInterval(pollTimer);
+     clearInterval(refreshTimer);
+     clearTimeout(idleTimer);
+     saveSession(null);
+     $("main-app").classList.add("hide");
+     $("logout-btn").classList.add("hide");
+     $("auth-box").classList.remove("hide");
+     setSt("مقفول · بانتظار تسجيل الدخول");
+     if(msg){
+       $("auth-err").textContent=msg;
+       $("auth-err").style.display="block";
+     }
+   };
+
+   onAutoLogout=async()=>{
+     if(!session || !session.access_token) return;
+     try{
+       await fetch(rootUrl+"/auth/v1/logout",{method:"POST",headers:authHeaders()});
+     }catch(e){}
+     showLockScreen("تم تسجيل الخروج تلقائياً بعد 30 دقيقة من عدم الاستخدام.");
+   };
+
+   const unlockApp=()=>{
+     $("auth-err").style.display="none";
+     $("auth-box").classList.add("hide");
+     $("main-app").classList.remove("hide");
+     $("logout-btn").classList.remove("hide");
+     resetIdleTimer();
+     render();
+     pull();
+     clearInterval(pollTimer);
+     clearInterval(refreshTimer);
+     pollTimer=setInterval(pull,60000);
+     refreshTimer=setInterval(()=>{refreshSession()},20*60*1000);
+   };
+
+   const applyCloudBookingsSafely=async(rows)=>{
+     const cloudMap=new Map();
+     rows.forEach(r=>{
+       if(r && r.id && !isMetaId(r.id) && !deletedIds.has(String(r.id))){
+         cloudMap.set(String(r.id),nrm(r));
+       }
+     });
+
+     if(first){
+       first=false;
+       const localOnly=data.filter(d=>!isMetaId(d.id) && !deletedIds.has(String(d.id)) && !cloudMap.has(String(d.id)));
+       if(localOnly.length){
+         for(const r of localOnly){
+           cloudMap.set(String(r.id),r);
+           try{await col.doc(String(r.id)).set(r)}catch(_){}
+         }
+       }
+     }else{
+       data.forEach(d=>{
+         if(d && d.id && !isMetaId(d.id) && !deletedIds.has(String(d.id)) && !cloudMap.has(String(d.id))){
+           const ageMs=Date.now()-(Number(d.id)||0);
+           if(Number(d.id)>1e11 && ageMs>=0 && ageMs<10*60*1000){
+             cloudMap.set(String(d.id),d);
+             col.doc(String(d.id)).set(d).catch(()=>{});
+           }
+         }
+       });
+     }
+
+     data=[...cloudMap.values()];
+     persist();
+     render();
+     if(typeof check==="function") check();
+   };
+
+   const pull=async()=>{
+     if(!session||!session.access_token){showLockScreen();return}
+     try{
+       const x=await apiFetch(base+"?select=data");
+       if(x.status===401){
+         const ok=await refreshSession();
+         if(!ok){showLockScreen("انتهت صلاحية الجلسة، يرجى إعادة تسجيل الدخول.");return}
+         const retry=await fetch(base+"?select=data",{headers:authHeaders()});
+         if(!retry.ok){setSt("الجلسة نشطة · تعذر التحديث الآن");return}
+         const allRaw=(await retry.json()).map(o=>o.data).filter(Boolean);
+         await applyCloudMetaRows(allRaw.filter(d=>isMetaId(d.id)));
+         await applyCloudBookingsSafely(allRaw.filter(d=>!isMetaId(d.id)));
+         setSt("متصل ومؤمّن بحسابك الشخصي ✓");
+         return;
+       }
+       if(x.status===403){
+         setSt("تنبيه صلاحيات (403) · البيانات المحلية محفوظة");
+         return;
+       }
+       if(!x.ok){
+         setSt("الاتصال مستقر جزئياً · بياناتك المحلية محفوظة");
+         return;
+       }
+       const allRaw=(await x.json()).map(o=>o.data).filter(Boolean);
+       await applyCloudMetaRows(allRaw.filter(d=>isMetaId(d.id)));
+       await applyCloudBookingsSafely(allRaw.filter(d=>!isMetaId(d.id)));
+       setSt("متصل ومؤمّن بحسابك الشخصي ✓");
+     }catch(e){
+       render();
+       setSt("وضع عدم الاتصال المؤقت · بياناتك محفوظة على الجهاز");
+     }
+   };
+
+   col={doc:id=>({
+    set:async r=>{
+      const x=await apiFetch(base,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:String(r.id),data:r})});
+      if(x.status===401){
+        const ok=await refreshSession();
+        if(!ok){showLockScreen("انتهت الجلسة، أعد تسجيل الدخول.");throw new Error("انتهت الجلسة")}
+      }
+      if(x.status===403){throw new Error("رفض صلاحية الكتابة (403)")}
+      if(!x.ok){
+        let detail="";
+        try{const j=await x.json();detail=j.message||j.hint||j.details||""}catch(_){}
+        throw new Error(detail||("HTTP "+x.status));
+      }
+      await pull();
+    },
+    delete:async()=>{
+      const x=await apiFetch(base+"?id=eq."+encodeURIComponent(id),{method:"DELETE"});
+      if(x.status===401){
+        const ok=await refreshSession();
+        if(!ok){showLockScreen("انتهت الجلسة، أعد تسجيل الدخول.");return}
+      }
+      if(x.status===403){setSt("رفض صلاحية الحذف (403)");return}
+      if(!x.ok)throw 0;
+      await pull();
+    }
+   })};
+
+   $("auth-form").onsubmit=async e=>{
+     e.preventDefault();
+     const btn=$("auth-submit");
+     const err=$("auth-err");
+     err.style.display="none";
+     btn.disabled=true;
+     btn.textContent="جارٍ التحقق…";
+     try{
+       let raw=$("auth-email").value.trim().toLowerCase().split("@")[0];
+       let email=raw?(raw+"@"+(CFG.userDomain||"gmail.com")):"";
+       const password=$("auth-pass").value;
+       const res=await fetch(rootUrl+"/auth/v1/token?grant_type=password",{
+         method:"POST",
+         headers:{apikey:CFG.key,"Content-Type":"application/json"},
+         body:JSON.stringify({email,password})
+       });
+       const j=await res.json();
+       if(!res.ok||!j.access_token){
+         err.textContent="بيانات الدخول غير صحيحة.";
+         err.style.display="block";
+       }else{
+         $("auth-pass").value="";
+         saveSession(j);
+         first=true;
+         unlockApp();
+       }
+     }catch(ex){
+       err.textContent="تعذر الاتصال بخادم التحقق، تأكد من الاتصال بالإنترنت.";
+       err.style.display="block";
+     }finally{
+       btn.disabled=false;
+       btn.textContent="دخول آمن";
+     }
+   };
+
+   $("logout-btn").onclick=async()=>{
+     try{
+       if(session&&session.access_token){
+         await fetch(rootUrl+"/auth/v1/logout",{method:"POST",headers:authHeaders()});
+       }
+     }catch(e){}
+     showLockScreen("تم تسجيل الخروج وإخفاء البيانات.");
+   };
+
+   ["fnew","fopen","fresume"].forEach(i=>$(i).classList.add("hide"));
+   $("fst").textContent="الحجوزات محمية بحسابك الشخصي في Supabase. «نسخة احتياطية» تحفظ نسخة إضافية على جهازك.";
+
+   session=getSession();
+   if(session&&session.access_token){
+     unlockApp();
+   }else{
+     showLockScreen();
+   }
+  }else{
+    onAutoLogout=()=>{};
+    resetIdleTimer();
+  }
+  setInterval(remind,6e4);
+  const LKEY="munaqashat-notified",SKEY="munaqashat-lead";
+  let notified=[];
+  try{notified=JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){}
+  try{const l=localStorage.getItem(SKEY);if(l!==null)$("lead").value=l}catch(e){}
+  $("lead").onchange=()=>{try{localStorage.setItem(SKEY,$("lead").value)}catch(e){}};
+
+  function notify(r,lead){
+    try{
+      if("Notification" in window && Notification.permission==="granted"){
+        const bodyTxt="مناقشة ("+r.deg+") للباحث "+r.name+" في "+r.room+" عند الساعة "+r.time+(lead>0?" (بعد "+lead+" دقيقة)":"");
+        new Notification("إشعار مناقشة علمية",{body:bodyTxt});
+      }
+    }catch(e){}
+  }
+  function check(){
+    const lead=+$("lead").value,now=Date.now();
+    data.forEach(r=>{
+      if(isMetaId(r.id)||!r.date||!/\d+:\d+\s*(ص|م)/.test(r.time||""))return;
+      const d=parse(r.date);d.setHours(0,0,0,0);
+      const at=d.getTime()+tmin(r.time)*6e4;
+      const trig=at-lead*6e4;
+      const k=r.id+"|"+r.date+"|"+r.time+"|"+lead;
+      if(now>=trig && now<=at+15*6e4 && !notified.includes(k)){
+        notified.push(k);
+        try{localStorage.setItem(LKEY,JSON.stringify(notified.slice(-300)))}catch(e){}
+        notify(r,Math.max(0,Math.round((at-now)/6e4)));
+      }
+    });
+  }
+  $("ntf").onclick=async()=>{let p="unsupported";try{if("Notification" in window)p=await Notification.requestPermission()}catch(e){}
+   $("ntfs").textContent=p==="granted"?"تم تفعيل إشعارات سطح المكتب ✓":"تم تفعيل التنبيهات ✓"};
+  setInterval(check,10000);setTimeout(check,1200);
+  render();
+}
+</script>
+</body>
+</html>
+apps-fileview.texmex_20261210.08_p0
+index.html
+جارٍ عرض index.html.
