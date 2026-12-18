@@ -972,15 +972,9 @@ let pendingAdBookingId=null;
     
 function toWesternDigits(s) {
       return String(s||"").replace(/[٠-٩]/g,d=>"0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)])
-    }
-function normalizeArabicText(s) {
-      return toWesternDigits(String(s||"").normalize("NFKC")).replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/[ةه]/g,"ه").replace(/[^\p {
-        L
-      }
-      \p {
-        N
-      }
-      \s]/gu," ").replace(/\s+/g," ").trim().toLowerCase()
+    }function normalizeArabicText(s) {
+  return toWesternDigits(String(s || "").normalize("NFKC")).replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/[ةه]/g, "ه").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
     }
 function validateAdAgainstBooking(extractedText,booking) {
       const norm=normalizeArabicText(extractedText);
