@@ -76,6 +76,7 @@ button:hover{opacity:.92}
 button:disabled{opacity:.6;cursor:not-allowed}
 button.sec{background:var(--card);color:var(--pri);border:1px solid var(--pri)}
 button.prt{background:#0f766e;color:#fff}
+button.prt-card{background:#0d9488;color:#fff}
 button.ext-btn{background:linear-gradient(135deg,#0d5c63,#134e4a);color:#fff}
 button.chart-btn{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
 button.wa{background:var(--wa);color:#fff}
@@ -1518,6 +1519,26 @@ $("ex-print-btn").onclick=async()=>{
 };
 window.addEventListener("afterprint",()=>document.body.classList.remove("printing-examiner"));
 
+/* ===== طباعة بطاقة الحجز مباشرة عند الضغط على أيقونة الطباعة في البطاقة ===== */
+async function printBookingCard(r){
+  const cardDataUrl=generateCardDataURL(r);
+  const finalImg=$("ex-final-print-img");
+  finalImg.src=cardDataUrl;
+  if(typeof finalImg.decode==="function"){
+    try{await finalImg.decode();}catch(_){}
+  }
+  document.body.classList.remove("printing-chart");
+  document.body.classList.add("printing-examiner");
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      window.print();
+      setTimeout(()=>{
+        document.body.classList.remove("printing-examiner");
+      },400);
+    });
+  });
+}
+
 const isFemaleRoom=room=>/شطر الطالبات|105/.test(room||"");
 const isFemaleWithoutExaminers=r=>isFemaleRoom(r.room) && !r.hasExaminers;
 
@@ -2454,6 +2475,10 @@ function render(){
       bAd.title="رفع ملف PDF مع التحقق من مطابقة الاسم الأول والأخير والقسم فقط وتحويله إلى JPG";
       bAd.onclick=()=>r.adImg?openAdModal(r):triggerPdfAdUpload(r);
 
+      const bPrintCard=el("button","sm prt-card","🖨️ طباعة البطاقة");
+      bPrintCard.title="طباعة بطاقة المناقشة مباشرة";
+      bPrintCard.onclick=()=>printBookingCard(r);
+
       const bSaveAd=el("button","sm ad-save","💾 حفظ الاعلان");
       bSaveAd.title="حفظ صورة الإعلان على جهاز الكمبيوتر";
       bSaveAd.onclick=()=>{
@@ -2481,7 +2506,7 @@ function render(){
         }
       };
 
-      act.append(b1,bWa,bAd,bSaveAd,bDelCard);
+      act.append(b1,bWa,bAd,bPrintCard,bSaveAd,bDelCard);
 
       if(r.adImg){
         const bAdEdit=el("button","sm sec","✏️ تعديل الإعلان");
