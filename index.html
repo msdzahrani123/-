@@ -277,7 +277,8 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
   min-height:18px;
 }
 
-.examiner-print-sheet{
+.examiner-print-sheet,
+.card-print-sheet{
   display:none;
 }
 .examiner-print-sheet img{
@@ -330,7 +331,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .chart-foot-org{display:flex;flex-direction:column;gap:2px}
 .chart-foot-author{font-size:12px;color:#312e81;font-weight:800}
 
-/* شاشة عرض الصورة مباشرة عند فتح الباركود من الجوال */
+/* شاشة عرض الصورة مباشرة عند تصوير الباركود من الجوال */
 .direct-img-view{max-width:680px;margin:16px auto;padding:14px;background:var(--card);border-radius:16px;box-shadow:0 12px 35px rgba(0,0,0,.15);text-align:center;display:flex;flex-direction:column;gap:12px;border:1px solid var(--bd)}
 .direct-img-view img{width:100%;height:auto;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.12);display:block}
 .direct-img-view p{margin:0;font-size:13.5px;color:var(--mut);font-weight:600;line-height:1.6}
@@ -410,6 +411,7 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .m-card.expired .mc-dept{color:#64748b !important}
 .m-card.expired .mc-item{background:rgba(241,245,249,.6) !important;border-color:#e2e8f0 !important}
 .m-card.expired .badge{background:#e2e8f0 !important;color:#64748b !important}
+.m-card.expired .mc-actions{padding-left:96px}
 
 .expired-ribbon{
   position:absolute;
@@ -432,6 +434,18 @@ button.del{background:var(--card);color:var(--bad);border:1px solid var(--bad)}
 .m-card.expired .mc-top{padding-left:105px}
 .mc-locked-msg{font-size:12px;color:#94a3b8;font-weight:600;display:inline-flex;align-items:center;gap:4px}
 
+/* أيقونة طباعة البطاقة المغلقة في يسار البطاقة من الأسفل */
+.mc-expired-print-btn{
+  position:absolute;
+  left:14px;
+  bottom:12px;
+  z-index:3;
+  filter:none !important;
+  opacity:1 !important;
+  background:#0f766e;
+  color:#fff;
+}
+
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .m-card.expired{background:#151a24 !important;border-color:#2a3242 !important;border-top-color:#2a3242 !important}
   :root:not([data-theme="light"]) .expired-ribbon{background:#1e2636;color:#94a3b8;border-color:#334155}
@@ -443,9 +457,34 @@ footer strong{color:var(--pri)}
 .print-only{display:none}
 .print-table-wrap{display:none}
 
+@page card_portrait{size:A4 portrait;margin:10mm}
+
 @media print{
   @page{size:A4 landscape;margin:0}
   body{background:#fff !important;color:#000 !important;font-size:11.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+  body.printing-card{page:card_portrait;margin:0 !important;padding:0 !important;background:#fff !important}
+  body.printing-card > *:not(#card-print-sheet){display:none !important}
+  body.printing-card #card-print-sheet{
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    position:fixed !important;
+    inset:0 !important;
+    width:100vw !important;
+    height:100vh !important;
+    padding:10mm !important;
+    background:#fff !important;
+    z-index:999999 !important;
+  }
+  body.printing-card #card-print-sheet img{
+    max-width:100% !important;
+    max-height:100% !important;
+    width:auto !important;
+    height:auto !important;
+    object-fit:contain !important;
+    display:block !important;
+  }
 
   body.printing-examiner > *:not(#examiner-print-sheet){display:none !important}
   body.printing-examiner{margin:0 !important;padding:0 !important;background:#fff !important}
@@ -466,24 +505,24 @@ footer strong{color:var(--pri)}
     max-height:calc(100vh - 1.5cm) !important;
   }
 
-  body:not(.printing-chart):not(.printing-examiner) header{background:#1f3f8f !important;color:#fff !important;padding:12px 16px;border-bottom:3px solid #c59b27}
-  body:not(.printing-chart):not(.printing-examiner) .hdr-badge,
-  body:not(.printing-chart):not(.printing-examiner) .btn-logout,
-  body:not(.printing-chart):not(.printing-examiner) #form-card,
-  body:not(.printing-chart):not(.printing-examiner) #safe,
-  body:not(.printing-chart):not(.printing-examiner) .bar,
-  body:not(.printing-chart):not(.printing-examiner) .no-print,
-  body:not(.printing-chart):not(.printing-examiner) #warn,
-  body:not(.printing-chart):not(.printing-examiner) .cards-grid,
-  body:not(.printing-chart):not(.printing-examiner) .modal-back,
-  body:not(.printing-chart):not(.printing-examiner) #auth-box{display:none !important}
-  body:not(.printing-chart):not(.printing-examiner) main{max-width:100%;padding:10px 0}
-  body:not(.printing-chart):not(.printing-examiner) .stats{grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
-  body:not(.printing-chart):not(.printing-examiner) .stat-card{border:1px solid #bbb;box-shadow:none;padding:8px 10px;background:#f9fafb !important}
-  body:not(.printing-chart):not(.printing-examiner) .stat-info strong{font-size:16pt;color:#1f3f8f}
-  body:not(.printing-chart):not(.printing-examiner) .card{border:none;box-shadow:none;padding:0;margin:0}
-  body:not(.printing-chart):not(.printing-examiner) .print-only{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px solid #1f3f8f;font-size:12px;color:#333}
-  body:not(.printing-chart):not(.printing-examiner) .print-table-wrap{display:block !important;overflow:visible}
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) header{background:#1f3f8f !important;color:#fff !important;padding:12px 16px;border-bottom:3px solid #c59b27}
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .hdr-badge,
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .btn-logout,
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) #form-card,
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) #safe,
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .bar,
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .no-print,
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) #warn,
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .cards-grid,
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .modal-back,
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) #auth-box{display:none !important}
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) main{max-width:100%;padding:10px 0}
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .stats{grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .stat-card{border:1px solid #bbb;box-shadow:none;padding:8px 10px;background:#f9fafb !important}
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .stat-info strong{font-size:16pt;color:#1f3f8f}
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .card{border:none;box-shadow:none;padding:0;margin:0}
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .print-only{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px solid #1f3f8f;font-size:12px;color:#333}
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) .print-table-wrap{display:block !important;overflow:visible}
   table{border-collapse:collapse;width:100%;border:1px solid #999;font-size:10pt}
   th{background:#1f3f8f !important;color:#fff !important;border:1px solid #1f3f8f;padding:7px 5px;white-space:nowrap}
   td{border:1px solid #ccc;padding:6px 5px;text-align:center;color:#000 !important}
@@ -493,7 +532,7 @@ footer strong{color:var(--pri)}
   tr.conf td{background:#fde8e9 !important}
   tr.exp td{color:#64748b !important;background:#f1f5f9 !important}
   td.wk{background:#fff3cd !important;font-weight:600}
-  body:not(.printing-chart):not(.printing-examiner) footer{border-top:1.5px solid #1f3f8f;padding-top:8px;margin-top:14px;color:#333;background:transparent !important}
+  body:not(.printing-chart):not(.printing-examiner):not(.printing-card) footer{border-top:1.5px solid #1f3f8f;padding-top:8px;margin-top:14px;color:#333;background:transparent !important}
 
   body.printing-chart > *:not(#chart-modal){display:none !important}
   body.printing-chart #chart-modal{position:static !important;display:block !important;background:#fff !important;padding:0 !important;overflow:visible !important}
@@ -631,6 +670,10 @@ footer strong{color:var(--pri)}
 
 <div id="examiner-print-sheet" class="examiner-print-sheet" aria-hidden="true">
   <img id="ex-final-print-img" alt="بطاقة الطباعة">
+</div>
+
+<div id="card-print-sheet" class="card-print-sheet" aria-hidden="true">
+  <img id="card-final-print-img" alt="طباعة بطاقة المناقشة">
 </div>
 
 <div id="share-modal" class="modal-back hide">
@@ -1499,6 +1542,7 @@ async function triggerExaminerPrintWithOptions(roleKey,nameTxt,styleOpts){
   }
 
   document.body.classList.remove("printing-chart");
+  document.body.classList.remove("printing-card");
   document.body.classList.add("printing-examiner");
 
   requestAnimationFrame(()=>{
@@ -1516,7 +1560,11 @@ $("ex-print-btn").onclick=async()=>{
   if(!nameTxt) $("ex-name-input").focus();
   await triggerExaminerPrintWithOptions(selectedRoleKey,nameTxt,getExaminerStyleState());
 };
-window.addEventListener("afterprint",()=>document.body.classList.remove("printing-examiner"));
+window.addEventListener("afterprint",()=>{
+  document.body.classList.remove("printing-examiner");
+  document.body.classList.remove("printing-card");
+  document.body.classList.remove("printing-chart");
+});
 
 const isFemaleRoom=room=>/شطر الطالبات|105/.test(room||"");
 const isFemaleWithoutExaminers=r=>isFemaleRoom(r.room) && !r.hasExaminers;
@@ -1677,6 +1725,26 @@ function generateCardDataURL(r){
   ctx.fillText("العلاقات العامة · نظام إدارة القاعات والمناقشات العلمية",W/2,H-22);
 
   return c.toDataURL("image/png");
+}
+
+async function printBookingCardPortrait(r){
+  const dataUrl=generateCardDataURL(r);
+  const img=$("card-final-print-img");
+  img.src=dataUrl;
+  if(typeof img.decode==="function"){
+    try{await img.decode();}catch(_){}
+  }
+  document.body.classList.remove("printing-chart");
+  document.body.classList.remove("printing-examiner");
+  document.body.classList.add("printing-card");
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      window.print();
+      setTimeout(()=>{
+        document.body.classList.remove("printing-card");
+      },450);
+    });
+  });
 }
 
 function buildCompactUrl(r){
@@ -1861,7 +1929,6 @@ function matchPersonNameInAd(variants,personName){
   const tokens=nameTokens(personName);
   if(!tokens.length) return true;
   if(tokens.length===1) return variants.some(v=>v.includes(tokens[0]));
-  // التحقق من الاسم الأول والاسم الأخير للطالب فقط
   const first=tokens[0];
   const last=tokens[tokens.length-1];
   const hit=t=>variants.some(v=>v.includes(t));
@@ -1880,11 +1947,9 @@ function matchDepartmentInAd(variants,dept){
   return words.length>0 && words.every(w=>variants.some(v=>v.includes(w)));
 }
 
-/* التحقق يقتصر على: الاسم الأول والأخير للطالب + القسم العلمي فقط */
 function validateAdAgainstBooking(extractedText,booking){
   const norm=normalizeArabicText(extractedText);
   if(!norm || norm.length<3){
-    // إذا كان ملف PDF عبارة عن صورة بدون طبقة نصية، نقبله دون رفض
     return {ok:true,mismatches:[],noTextLayer:true};
   }
   const variants=adTextVariants(extractedText);
@@ -2442,6 +2507,10 @@ function render(){
     const act=el("div","mc-actions no-print");
     if(exp){
       act.append(el("span","mc-locked-msg","🔒 مغلقة لانتهاء موعدها"));
+      const bExpPrint=el("button","sm prt mc-expired-print-btn","🖨️ طباعة");
+      bExpPrint.title="طباعة البطاقة بشكل عمودي";
+      bExpPrint.onclick=()=>printBookingCardPortrait(r);
+      card.append(bExpPrint);
     }else{
       const b1=el("button","sm sec","تعديل");
       b1.onclick=()=>edit(r);
@@ -2453,6 +2522,10 @@ function render(){
       const bAd=el("button","sm ad-sec",r.adImg?"🖼️ عرض الإعلان":"🖼️ إضافة الاعلان");
       bAd.title="رفع ملف PDF مع التحقق من مطابقة الاسم الأول والأخير والقسم فقط وتحويله إلى JPG";
       bAd.onclick=()=>r.adImg?openAdModal(r):triggerPdfAdUpload(r);
+
+      const bPrintCard=el("button","sm prt","🖨️ طباعة");
+      bPrintCard.title="طباعة البطاقة بشكل عمودي";
+      bPrintCard.onclick=()=>printBookingCardPortrait(r);
 
       const bSaveAd=el("button","sm ad-save","💾 حفظ الاعلان");
       bSaveAd.title="حفظ صورة الإعلان على جهاز الكمبيوتر";
@@ -2481,7 +2554,7 @@ function render(){
         }
       };
 
-      act.append(b1,bWa,bAd,bSaveAd,bDelCard);
+      act.append(b1,bWa,bAd,bPrintCard,bSaveAd,bDelCard);
 
       if(r.adImg){
         const bAdEdit=el("button","sm sec","✏️ تعديل الإعلان");
@@ -2685,15 +2758,16 @@ $("chart-modal").onclick=e=>{if(e.target===$("chart-modal"))closeChartModal()};
 $("ch-print-btn").onclick=()=>{
   $("chart-render-area").innerHTML=buildChartHtml();
   document.body.classList.remove("printing-examiner");
+  document.body.classList.remove("printing-card");
   document.body.classList.add("printing-chart");
   window.print();
   setTimeout(()=>document.body.classList.remove("printing-chart"),500);
 };
-window.addEventListener("afterprint",()=>document.body.classList.remove("printing-chart"));
 
 $("prt").onclick=()=>{
   document.body.classList.remove("printing-chart");
   document.body.classList.remove("printing-examiner");
+  document.body.classList.remove("printing-card");
   const now=new Date(),iso=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
   const filterLabels={all:"جميع المناقشات المسجلة",phd:"مناقشات درجة الدكتوراه",msc:"مناقشات درجة الماجستير",pend:"المناقشات ذات المعاملات التي لم تصل بعد",exp:"المناقشات المنتهية"};
   $("prt-title").textContent="";
