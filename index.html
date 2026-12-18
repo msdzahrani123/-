@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>حجز مواعيد المناقشات العلمية</title>
+  <link rel="stylesheet" href="styles.css">
+  <style id="dynamic-page-orientation"></style>
+</head>
+<body>
+
+<div id="roles-menu-modal" class="modal-back hide">
+  <div class="modal-box compact-ext">
+    <div class="modal-head">
+      <h3>بطاقات أسماء المناقشين</h3>
+      <button type="button" class="sm sec" id="roles-menu-close">إغلاق</button>
+    </div>
+    <div class="roles-grid">
+      <button type="button" class="role-choice-btn" data-role-key="external">المناقش الخارجي</button>
+      <button type="button" class="role-choice-btn" data-role-key="student">الطالب</button>
+      <button type="button" class="role-choice-btn" data-role-key="internal">المناقش الداخلي</button>
+      <button type="button" class="role-choice-btn" data-role-key="rapporteur">المقرر</button>
+    </div>
+  </div>
+</div>
+
+<div id="examiner-modal" class="modal-back hide">
+  <div class="modal-box compact-ext">
+    <div class="modal-head">
+      <h3 id="ex-modal-title">المناقش الخارجي</h3>
+      <button type="button" class="sm sec" id="ex-close">إغلاق</button>
+    </div>
+    <div>
+      <input type="text" id="ex-name-input" placeholder="اكتب الاسم الجديد هنا" autocomplete="off">
+    </div>
+    <div class="ex-controls-grid">
+      <div class="ex-ctrl-item">
+        <div class="ex-ctrl-top">
+          <label for="ex-font-size" style="margin:0">حجم الخط (حتى 200px)</label>
+          <span class="ex-ctrl-val" id="ex-font-size-val">67px</span>
+        </div>
+        <input type="range" id="ex-font-size" min="28" max="200" value="67">
+      </div>
+      <div class="ex-ctrl-item">
+        <label for="ex-text-dir" style="margin:0">اتجاه النص</label>
+        <select id="ex-text-dir">
+          <option value="rtl" selected>من اليمين إلى اليسار (RTL)</option>
+          <option value="ltr">من اليسار إلى اليمين (LTR)</option>
+          <option value="auto">تلقائي (Auto)</option>
+        </select>
+      </div>
+      <div class="ex-ctrl-item">
+        <div class="ex-ctrl-top">
+          <label for="ex-offset-x" style="margin:0">المسافة الأفقية للنص (يسار / يمين)</label>
+          <span class="ex-ctrl-val" id="ex-offset-x-val">0px</span>
+        </div>
+        <input type="range" id="ex-offset-x" min="-350" max="350" step="5" value="0">
+      </div>
+      <div class="ex-ctrl-item">
+        <div class="ex-ctrl-top">
+          <label for="ex-offset-y" style="margin:0">المسافة الرأسية للنص (أعلى / أسفل)</label>
+          <span class="ex-ctrl-val" id="ex-offset-y-val">0px</span>
+        </div>
+        <input type="range" id="ex-offset-y" min="-250" max="250" step="5" value="0">
+      </div>
+      <div class="tpl-move-box">
+        <div class="ex-ctrl-top">
+          <span>تحريك موضع القالب (أعلى / أسفل / يمين / يسار)</span>
+          <span class="ex-ctrl-val" id="ex-tpl-pos-val">أفقي: 0px · رأسي: 0px</span>
+        </div>
+        <div class="tpl-move-btns">
+          <button type="button" id="ex-tpl-up">⬆️ للأعلى</button>
+          <button type="button" id="ex-tpl-down">⬇️ للأسفل</button>
+          <button type="button" id="ex-tpl-right">➡️ لليمين</button>
+          <button type="button" id="ex-tpl-left">⬅️ لليسار</button>
+          <button type="button" id="ex-tpl-center">🎯 توسيط</button>
+        </div>
+      </div>
+      <div class="tpl-move-box">
+        <div class="ex-ctrl-top">
+          <span>زيادة / تقليل مقاسات القالب (يمين / يسار / فوق / تحت)</span>
+          <button type="button" class="sm sec" id="ex-tpl-size-reset" style="padding:3px 8px;font-size:11.5px">🔄 ضبط المقاسات</button>
+        </div>
+        <div class="tpl-size-grid">
+          <div class="tpl-edge-ctrl"><span class="tpl-edge-lbl">حجم اليمين: <b id="ex-size-right-val">0px</b></span><div class="tpl-edge-actions"><button type="button" id="ex-size-right-plus">➕</button><button type="button" id="ex-size-right-minus">➖</button></div></div>
+          <div class="tpl-edge-ctrl"><span class="tpl-edge-lbl">حجم اليسار: <b id="ex-size-left-val">0px</b></span><div class="tpl-edge-actions"><button type="button" id="ex-size-left-plus">➕</button><button type="button" id="ex-size-left-minus">➖</button></div></div>
+          <div class="tpl-edge-ctrl"><span class="tpl-edge-lbl">حجم الأعلى (فوق): <b id="ex-size-top-val">0px</b></span><div class="tpl-edge-actions"><button type="button" id="ex-size-top-plus">➕</button><button type="button" id="ex-size-top-minus">➖</button></div></div>
+          <div class="tpl-edge-ctrl"><span class="tpl-edge-lbl">حجم الأسفل (تحت): <b id="ex-size-bottom-val">0px</b></span><div class="tpl-edge-actions"><button type="button" id="ex-size-bottom-plus">➕</button><button type="button" id="ex-size-bottom-minus">➖</button></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ex-preview-box" id="ex-preview-box"><img id="ex-preview-img" alt="معاينة البطاقة"></div>
+    <div id="ex-status-note" class="ex-status-note"></div>
+    <div class="modal-btns" id="ex-action-btns">
+      <button type="button" class="sm ext-btn" id="ex-print-btn">🖨️ طباعة</button>
+      <button type="button" class="sm lock-btn" id="ex-lock-dims-btn">📌 تثبيت المقاسات</button>
+      <button type="button" class="sm sec" id="ex-clear-btn">مسح الاسم</button>
+      <button type="button" class="sm sec" id="ex-reset-style-btn">إعادة ضبط الكل</button>
+      <button type="button" class="sm ad-btn" id="ex-pick-tpl-btn">🖼️ حفظ وتثبيت القالب</button>
+    </div>
+    <input type="file" id="ex-tpl-file" accept="image/*" class="hide">
+  </div>
+</div>
+
+<div id="examiner-print-sheet" class="examiner-print-sheet" aria-hidden="true">
+  <img id="ex-final-print-img" alt="بطاقة الطباعة">
+</div>
+
+<div id="share-modal" class="modal-back hide">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="sm-title">بطاقة المناقشة وباركود الإرسال</h3><button type="button" class="sm sec" id="sm-close">إغلاق</button></div>
+    <div class="modal-split"><div class="card-img-box"><img id="sm-card-img" alt="بطاقة بيانات المناقشة"></div><div class="qr-wrap"><div id="sm-qr-box"></div><div class="qr-hint" id="sm-qr-hint">وجّه كاميرا جوالك نحو الباركود لتظهر لك هذه البطاقة جاهزة على جوالك وترسلها عبر واتساب لمن تريد</div></div></div>
+    <div class="modal-btns"><button type="button" class="sm wa" id="sm-dl-img">حفظ البطاقة كصورة (PNG)</button><button type="button" class="sm sec" id="sm-share-btn">مشاركة الصورة مباشرة</button><button type="button" class="sm" id="sm-wa-colleague" style="display:none">📲 إرسال للمختص</button></div>
+  </div>
+</div>
+
+<div id="ad-modal" class="modal-back hide">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="ad-title">الإعلان (JPG) وباركود الإرسال</h3><button type="button" class="sm sec" id="ad-close">إغلاق</button></div>
+    <div id="ad-notice" class="ad-notice ok hide"></div>
+    <div class="modal-split"><div class="card-img-box"><img id="ad-img-preview" alt="صورة إعلان المناقشة"></div><div class="qr-wrap"><div id="ad-qr-box"></div><div class="qr-hint" id="ad-qr-hint">صوّر الباركود بكاميرا الجوال لفتح صورة الإعلان JPG مباشرة وإرسالها عبر واتساب لأي شخص</div></div></div>
+    <div class="modal-btns"><button type="button" class="sm ad-save" id="ad-save-pc-btn">💾 حفظ الاعلان</button><button type="button" class="sm ad-btn" id="ad-edit-btn">✏️ تعديل الإعلان (PDF)</button><button type="button" class="sm del" id="ad-del-btn">🗑️ حذف الإعلان</button><button type="button" class="sm ad-sec" id="ad-dl-btn">حفظ الإعلان (JPG)</button><button type="button" class="sm wa" id="ad-share-btn">إرسال عبر واتساب لأي شخص</button><button type="button" class="sm sec" id="ad-wa-colleague" style="display:none">📲 إرسال للرقم المحفوظ</button></div>
+  </div>
+</div>
+
+<div id="chart-modal" class="modal-back hide">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>📊 التخطيط البياني للمناقشات العلمية</h3><button type="button" class="sm sec" id="ch-close">إغلاق</button></div>
+    <div id="chart-render-area"></div>
+    <div class="modal-btns"><button type="button" class="sm chart-btn" id="ch-print-btn">🖨️ طباعة التخطيط البياني</button><button type="button" class="sm sec" id="ch-close-2">إغلاق النافذة</button></div>
+  </div>
+</div>
+
+<input type="file" id="ad-pdf-input" accept="application/pdf,.pdf" class="hide">
+
+<header id="main-header">
+  <div class="hdr-inner">
+    <div class="hdr-brand">
+      <div class="hdr-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+      <div>
+        <div class="hdr-sub">العلاقات العامة · نظام إدارة القاعات والمناقشات</div>
+        <h1>حجز مواعيد المناقشات العلمية</h1>
+        <p>أدخل التاريخ الميلادي وسيظهر اليوم والتاريخ الهجري تلقائياً · <span id="st">جارٍ الاتصال…</span></p>
+      </div>
+    </div>
+    <div class="hdr-actions"><div class="hdr-badge" id="today-badge"></div><button type="button" class="btn-logout hide" id="logout-btn">🔒 تسجيل خروج</button></div>
+  </div>
+</header>
+
+<section id="auth-box" class="auth-wrap hide" aria-label="تسجيل الدخول">
+  <h2>🔐 دخول خاص لصاحب الحساب</h2>
+  <p>يتم قفل الجلسة تلقائياً بعد 30 دقيقة من عدم الاستخدام لحماية البيانات.</p>
+  <form id="auth-form" autocomplete="on">
+    <div class="auth-field"><label for="auth-email">اسم المستخدم</label><input type="text" id="auth-email" required dir="ltr" style="text-align:left" placeholder="username"></div>
+    <div class="auth-field"><label for="auth-pass">كلمة المرور</label><input type="password" id="auth-pass" required dir="ltr" style="text-align:left" placeholder="••••••••"></div>
+    <button type="submit" id="auth-submit" style="width:100%;justify-content:center;margin-top:6px">دخول آمن</button>
+    <div id="auth-err" class="auth-err"></div>
+  </form>
+</section>
+
+<main id="main-app">
+  <section class="stats" aria-label="إحصائيات المناقشات">
+    <div class="stat-card active" id="st-all"><div class="stat-info"><span>إجمالي المناقشات</span><strong id="c-all">0</strong></div><div class="stat-icon">📊</div></div>
+    <div class="stat-card phd" id="st-phd"><div class="stat-info"><span>درجة الدكتوراه</span><strong id="c-phd">0</strong></div><div class="stat-icon">🎓</div></div>
+    <div class="stat-card msc" id="st-msc"><div class="stat-info"><span>درجة الماجستير</span><strong id="c-msc">0</strong></div><div class="stat-icon">📜</div></div>
+    <div class="stat-card pend-card" id="st-pend"><div class="stat-info"><span>معاملات لم تصل</span><strong id="c-pend">0</strong></div><div class="stat-icon">⏳</div></div>
+    <div class="stat-card exp-card" id="st-exp"><div class="stat-info"><span>مناقشات منتهية</span><strong id="c-exp">0</strong></div><div class="stat-icon">✔️</div></div>
+  </section>
+
+  <section class="card" id="form-card">
+    <h2 id="ftitle">حجز جديد</h2>
+    <div class="grid">
+      <div><label>التاريخ الميلادي</label><input type="date" id="date"></div>
+      <div><label>اليوم</label><div class="auto" id="day">—</div></div>
+      <div><label>التاريخ الهجري</label><div class="auto" id="hij">—</div></div>
+      <div><label>اسم الباحث</label><input id="name"></div>
+      <div><label>الدرجة العلمية (ماجستير 3 ساعات · دكتوراه 5 ساعات)</label><select id="deg"><option value="">اختر…</option><option>ماجستير</option><option>دكتوراه</option></select></div>
+      <div><label>القسم</label><select id="dept"></select></div>
+      <div><label>القاعة</label><select id="room"></select><input id="roomX" class="hide" placeholder="اكتب رقم القاعة" style="margin-top:6px"><label class="female-opt hide" id="fem-wrap"><input type="checkbox" id="has-examiners"> يوجد مناقشون في شطر الطالبات</label></div>
+      <div><label>الوقت (9:00 ص – 9:00 م)</label><select id="time"></select><input id="timeX" class="hide" placeholder="اكتب الوقت" style="margin-top:6px"></div>
+      <div><label>اسم المشرف</label><input id="sup"></div>
+      <div><label>رقم جوال الطالب</label><input id="tel" type="tel" inputmode="tel" dir="ltr" style="text-align:right"></div>
+      <div><label>حالة المعاملة</label><select id="tx"><option value="pending">لم تصل بعد</option><option value="arrived">وصلت</option></select></div>
+      <div style="grid-column:1/-1"><label>الملاحظات</label><textarea id="note" rows="2"></textarea></div>
+    </div>
+    <div class="colleague-box">
+      <div class="colleague-fields">
+        <label for="colleague-tel">📢 نشر الإعلان:</label>
+        <input id="colleague-tel" type="tel" inputmode="tel" dir="ltr" style="text-align:right" placeholder="05XXXXXXXX">
+        <button type="button" class="ad-btn sm" id="upload-pdf-ad-btn">🖼️ إضافة الاعلان</button>
+        <span class="colleague-hint" id="colleague-st"></span>
+      </div>
+    </div>
+    <div class="qr-opt-bar">
+      <label class="wa-chk"><input type="checkbox" id="wa-auto" checked> إظهار بطاقة الباركود تلقائياً بعد حفظ أي مناقشة جديدة (باستثناء شطر الطالبات بدون مناقشين)</label>
+    </div>
+    <div id="warn"></div>
+    <div class="row">
+      <button id="save">حفظ الحجز</button>
+      <button class="wa" id="save-wa" type="button">حفظ وإظهار باركود البطاقة</button>
+      <button class="sec hide" id="cancel">إلغاء التعديل</button>
+    </div>
+  </section>
+
+  <section class="card" id="safe">
+    <h2>حماية البيانات والنسخ الاحتياطي للكود</h2>
+    <div class="row" style="margin-top:0">
+      <button class="sec" id="fnew">حفظ تلقائي في ملف جديد</button>
+      <button class="sec" id="fopen">فتح ملف حفظ موجود</button>
+      <button class="hide" id="fresume">استئناف الحفظ التلقائي</button>
+      <button class="sec" id="bk">نسخة احتياطية</button>
+      <button class="sec" id="rs">استعادة نسخة</button><input type="file" id="rsf" accept=".json" class="hide">
+    </div>
+    <div class="code-backup-box" id="code-backup-box">
+      <div class="code-backup-row">
+        <label for="backup-email-input" style="margin:0;white-space:nowrap">📧 البريد الإلكتروني المثبت للنسخة الاحتياطية:</label>
+        <input type="email" id="backup-email-input" dir="ltr" style="text-align:left" placeholder="name@example.com">
+        <button type="button" class="sm lock-btn" id="lock-email-btn">📌 تثبيت البريد</button>
+        <button type="button" class="sm mail-btn" id="save-send-code-btn">💾 حفظ نسخة احتياطية من الكود وإرسالها</button>
+      </div>
+      <div id="code-backup-status" style="font-size:12.5px;color:var(--mut);font-weight:600">يتم تلقائياً في يوم 27 ميلادي من كل شهر ميلادي حفظ نسخة احتياطية من الكود وتجهيز/إرسالها إلى البريد المثبت بدون أي أمر.</div>
+    </div>
+    <p id="fst" style="margin:8px 0 0;font-size:13px;color:var(--mut)"></p>
+    <p id="pst" style="margin:4px 0 0;font-size:13px;font-weight:600"></p>
+  </section>
+
+  <section class="card">
+    <div class="print-only"><span id="prt-title"><strong>جدول مواعيد المناقشات العلمية المسجلة</strong></span><span id="prt-date"></span></div>
+    <div class="bar">
+      <input id="q" placeholder="بحث بالاسم أو المشرف أو القاعة…">
+      <select id="fdept" style="max-width:220px"></select>
+      <button type="button" class="ext-btn" id="open-roles-menu-btn">🪪 بطاقات اسماء المناقشين</button>
+      <button type="button" class="chart-btn" id="open-chart-btn">📊 التخطيط البياني</button>
+      <button type="button" class="prt" id="prt">طباعة الجدول</button>
+      <button type="button" class="sec" id="imp">استيراد من Excel</button><input type="file" id="file" accept=".xlsx,.xls" class="hide"><button type="button" class="sec" id="exp">تصدير إلى Excel</button>
+      <select id="lead" style="max-width:165px"><option value="0">تنبيه عند الموعد</option><option value="15" selected>قبل 15 دقيقة</option><option value="30">قبل 30 دقيقة</option><option value="60">قبل ساعة</option></select><button type="button" class="sec" id="ntf">تفعيل التنبيهات</button><span style="font-size:12.5px;color:var(--mut)" id="ntfs"></span>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div id="cp" class="hide" style="margin-bottom:10px"><div id="cpm" style="color:var(--bad);font-weight:600;margin-bottom:6px"></div><textarea id="cpt" rows="5" dir="ltr" readonly></textarea></div>
+    <div id="cards" class="cards-grid"></div>
+    <div class="print-table-wrap">
+      <table>
+        <thead><tr><th>م</th><th>اليوم</th><th>الميلادي</th><th>الهجري</th><th>الباحث</th><th>الدرجة</th><th>القسم</th><th>القاعة</th><th>الوقت</th><th>المشرف</th><th>الجوال</th><th>المعاملة</th><th>الملاحظات</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <p id="empty" style="text-align:center;color:var(--mut);padding:20px 0">لا توجد حجوزات بعد.</p>
+  </section>
+</main>
+
+<footer id="main-footer">جميع الحقوق محفوظة &copy; 2026 <strong>(ماجد الزهراني)</strong></footer>
+
+<!-- المكتبات الخارجية -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- ملف التطبيق المرتب -->
+<script src="app.js"></script>
+</body>
+</html>
