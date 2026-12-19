@@ -457,7 +457,7 @@ footer strong{color:var(--pri)}
 .print-only{display:none}
 .print-table-wrap{display:none}
 
-@page card_portrait{size:A4 portrait;margin:10mm}
+@page card_portrait{size:A4 portrait;margin:0}
 
 @media print{
   @page{size:A4 landscape;margin:0}
@@ -1722,7 +1722,7 @@ function generateCardDataURL(r){
   ctx.textAlign="center";
   ctx.fillStyle="#64748b";
   ctx.font="600 15px 'Segoe UI', Tahoma, Arial";
-  ctx.fillText("العلاقات العامة · نظام إدارة القاعات والمناقشات العلمية",W/2,H-22);
+  ctx.fillText("العلاقات العامة · نظام إدارة القاعات والمناقشات العلمية (ماجد الزهراني)",W/2,H-22);
 
   return c.toDataURL("image/png");
 }
@@ -2360,7 +2360,7 @@ async function handleSave(forceShowQr){
     adDeptWarning:""
   };
   const w=$("warn");
-  if(!r.date||!r.name||!r.room||!r.time||!r.deg){w.textContent="أكمل الحقول الأساسية: التاريخ، اسم الباحث، الدرجة العلمية، القاعة، الوقت.";w.style.display="block";return}
+  if(!r.date||!r.name||!r.room||!r.time||!r.deg){w.textContent="أكمل الحقول الأساسية: التاريخ، اسم الباحث، الدجة العلمية، القاعة، الوقت.";w.style.display="block";return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)){w.textContent="صيغة التاريخ غير صحيحة.";w.style.display="block";return}
   if(isPastDate(r.date)){showPastDateAlert(r.date);w.scrollIntoView({behavior:"smooth",block:"center"});return}
   const c=conflict(r);
